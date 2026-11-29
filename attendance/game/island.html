@@ -1751,7 +1751,7 @@ function stepTown(dt,t){
   // スピードアップ
   if(BOOST&&Date.now()>BOOST.until){BOOST=null;toast('🍞 スピードアップ おわり');}
   if(BOOST&&meObj&&Math.random()<dt*6){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.08),new THREE.MeshBasicMaterial({color:0xffe066}));s.position.set(P.x+rnd(-.4,.4),meObj.position.y+.2,P.z+rnd(-.4,.4));s.userData={vx:0,vy:2,vz:0,l:.5};scene.add(s);FX.push(s);}
-  stepCars(dt,t);stepWork(dt,t);stepBox(dt,t);stepEnergy(dt,t);stepLife(dt,t);stepKeiba(dt,t);stepSea(dt,t);stepStairs(dt,t);stepTower(dt,t);stepBiz(dt,t);stepTools(dt,t);stepPark(dt,t);stepBoat(dt,t);stepDream(dt,t);stepPhone(dt,t);stepHawaii(dt,t);stepJet(dt,t);stepJetOthers();
+  stepCars(dt,t);stepWork(dt,t);stepBox(dt,t);stepEnergy(dt,t);stepLife(dt,t);stepKeiba(dt,t);stepSea(dt,t);stepStairs(dt,t);stepTower(dt,t);stepBiz(dt,t);stepTools(dt,t);stepPark(dt,t);stepBoat(dt,t);stepDream(dt,t);stepPhone(dt,t);stepHawaii(dt,t);stepJet(dt,t);stepJetOthers();stepResort(dt,t);
 }
 const TOWN_IDLE=['いい てんき','パン かいに いこう','マルシェ たのしみ','きょうも げんき！','ふんすい きれい','くるま ほしいなあ'];
 const TOWN_TALK=['パンや ケーキを たべると しばらく はやく はしれるよ','マルシェは どようと にちように ひらくよ','こうばんで みちあんないを してくれるよ','くるまやで じぶんの くるまが かえるよ','タクシーは まちの ひがしと ひろばに あるよ','まちめぐりバスは 30コインで のれるよ','ようふくやで めずらしい ぼうしが かえるよ','レストランの テラスで みんなと ごはんが たべられるよ'];
@@ -3608,7 +3608,7 @@ function hwH(x,z){const lx=x-HW.x,lz=z-HW.z,r=Math.hypot(lx,lz),a=Math.atan2(lz,
 {const _h=hgt;hgt=function(x,z){if(inHawaii(x,z))return hwH(x,z);return _h(x,z);};}
 function onAirport(x,z){if(Math.abs(x-AP.x)<AP.hw&&Math.abs(z-AP.z)<AP.hd+.6)return true;return Math.abs(x-AP.br.x0)<AP.br.w/2+.3&&z<AP.br.z0+3&&z>AP.br.z1-3;}
 {const _op=onPier;onPier=function(x,z){return _op(x,z)||onAirport(x,z);};}
-{const _cw=clampWalk;clampWalk=function(x,z){if(onAirport(x,z)&&!DRIVE)return[x,z];if(!DRIVE&&onAirport(P.x,P.z)&&Math.hypot(x,z)>R+20)return[P.x,P.z];if(inHawaii(x,z)){const lx=x-HW.x,lz=z-HW.z,r=Math.hypot(lx,lz),Rr=hwRr(Math.atan2(lz,lx));const lim=DRIVE?Rr-1:Rr+24;if(r<=lim)return[x,z];const k=lim/r;return[HW.x+lx*k,HW.z+lz*k];}return _cw(x,z);};}
+{const _cw=clampWalk;clampWalk=function(x,z){if(onAirport(x,z)&&!DRIVE)return[x,z];if(!DRIVE&&onAirport(P.x,P.z)&&Math.hypot(x,z)>R+20&&Math.hypot(x-P.x,z-P.z)<3)return[P.x,P.z];if(inHawaii(x,z)){const lx=x-HW.x,lz=z-HW.z,r=Math.hypot(lx,lz),Rr=hwRr(Math.atan2(lz,lx));const lim=DRIVE?Rr-1:Rr+24;if(r<=lim)return[x,z];const k=lim/r;return[HW.x+lx*k,HW.z+lz*k];}return _cw(x,z);};}
 {const _ya=yAt;yAt=function(x,z){if(inHawaii(x,z)){if(isWaterAt(x,z))return SEAY-1.25+Math.sin(performance.now()/500+x)*.06;if(HWX.decks)for(const d of HWX.decks)if(Math.abs(x-d.x)<d.hw&&Math.abs(z-d.z)<d.hd)return d.y;return Math.max(hwH(x,z),-.3);}return _ya(x,z);};}
 {const _ni=nearInfra;nearInfra=function(x,z,m=0){if(Math.abs(x-AP.x)<AP.hw+6+m&&Math.abs(z-AP.z)<AP.hd+6+m)return true;if(Math.abs(x)<6+m&&z<-180&&z>-240)return true;return _ni(x,z,m);};}
 Object.assign(ITEMS,{aloha:{n:'アロハシャツ',e:'👕',p:800},lei:{n:'レイ',e:'🌺',p:300},nuts:{n:'マカダミアナッツ',e:'🥜',p:400},pine:{n:'パイナップル',e:'🍍',p:250},coco:{n:'ココナッツ',e:'🥥',p:200},mango:{n:'マンゴー',e:'🥭',p:220},shave:{n:'かきごおり',e:'🍧',p:150},uku:{n:'ウクレレ',e:'🪕',p:1500}});
@@ -3647,7 +3647,7 @@ function buildAirport(){const g=new THREE.Group();scene.add(g);const D=(w,h,d,c,
 function buildHawaii(){const G=new THREE.Group();scene.add(G);HWX.g=G;
   const S=2*(HW.R+60),N=150;const geo=new THREE.PlaneGeometry(S,S,N,N);geo.rotateX(-Math.PI/2);const pa=geo.attributes.position,col=[];
   for(let i=0;i<pa.count;i++){const x=pa.getX(i)+HW.x,z=pa.getZ(i)+HW.z,h=hwH(x,z);pa.setY(i,h);const lx=x-HW.x,lz=z-HW.z,r=Math.hypot(lx,lz),e=hwRr(Math.atan2(lz,lx))-r,d=Math.hypot(lx+32,lz+30);
-    let c;if(h<-.2)c=[.84,.78,.6];else if(e<8)c=[.96,.9,.72];else if(h>9)c=d<10?[.25,.2,.2]:[.42,.36,.32];else if(h>5)c=[.45,.62,.32];else c=[.36,.74,.36];const n=(Math.sin(x*1.7)*Math.cos(z*1.3))*.03;col.push(c[0]+n,c[1]+n,c[2]+n);}
+    let c;if(h<-.2)c=[.84,.78,.6];else if(e<8||(lz>74&&Math.abs(lx)<58&&e<34))c=[.96,.9,.72];else if(h>9)c=d<10?[.25,.2,.2]:[.42,.36,.32];else if(h>5)c=[.45,.62,.32];else c=[.36,.74,.36];const n=(Math.sin(x*1.7)*Math.cos(z*1.3))*.03;col.push(c[0]+n,c[1]+n,c[2]+n);}
   geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();const gm=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));gm.position.set(HW.x,0,HW.z);gm.receiveShadow=true;scene.add(gm);HWX.vis.push(gm,G);
   const B=(w,h,d,c,x,y,z,ry=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='number'?lam(c):c);const p=HWL(x,z);m.position.set(p.x,y,p.z);m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;G.add(m);return m;};
   const Cy=(r1,r2,h,c,x,y,z,seg=12)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),typeof c==='number'?lam(c):c);const p=HWL(x,z);m.position.set(p.x,y,p.z);m.castShadow=true;G.add(m);return m;};
@@ -3676,14 +3676,8 @@ function buildHawaii(){const G=new THREE.Group();scene.add(G);HWX.g=G;
     B(10,7,20,0xfff8f0,50,3.85,0);B(10.6,.5,20.6,0x2f9e44,50,7.6,0);const gl=new THREE.Mesh(new THREE.BoxGeometry(.1,3,18),new THREE.MeshPhongMaterial({color:0x5fa8d3,shininess:120,transparent:true,opacity:.75}));const q=HWL(44.95,0);gl.position.set(q.x,3,q.z);G.add(gl);
     Sg('✈️ アロハ くうこう',7,1.1,'#2f9e44','#fff3bf',44.9,6.4,0,-Math.PI/2);for(const z of[-11,11]){addSolid(HW.x+50,HW.z+z*.5,5.2);}addSolid(HW.x+50,HW.z,5.2);addSolid(HW.x+50,HW.z+7,4);addSolid(HW.x+50,HW.z-7,4);
     const pl=planeMesh();const pp=HWL(70,40);pl.position.set(pp.x,.38,pp.z);pl.rotation.y=Math.PI;scene.add(pl);HWX.planes.haw=pl;HWX.vis.push(pl);HWX.counter=HWL(42.5,0);}
-  // アロハ リゾート(ホテル)
-  {const hx=0,hz=56,w=26,d=10,H=17;B(w,H,d,0xfff4e6,hx,H/2+.35,hz);for(let y=3.2;y<H;y+=2.6){B(w+.4,.18,d+1.6,0xffffff,hx,y+.35,hz);}
-    const wm=new THREE.MeshLambertMaterial({color:0x5c7cfa,emissive:0x000000});(scene.userData.wins=scene.userData.wins||[]).push(wm);
-    for(let y=4.4;y<H;y+=2.6)for(let x=-w/2+1.4;x<=w/2-1.4;x+=1.8){const wi=new THREE.Mesh(new THREE.BoxGeometry(1,1.3,.06),wm);const p=HWL(hx+x,hz+d/2+.03);wi.position.set(p.x,y,p.z);G.add(wi);}
-    B(8,.3,4,0xff8787,hx,3.6,hz+d/2+2);for(const x of[-3.6,3.6])Cy(.15,.15,3.3,0xffffff,hx+x,1.95,hz+d/2+3.8);Sg('🌺 アロハ リゾート 🌺',9,1.3,'#ff6b9a','#ffffff',hx,H-1.2,hz+d/2+.12);
-    for(let k=-12;k<=12;k+=4)addSolid(HW.x+hx+k,HW.z+hz,5.4);HWX.hotel=HWL(hx,hz+d/2+4);
-    // プール
-    const pool=new THREE.Mesh(new THREE.BoxGeometry(12,.1,6),new THREE.MeshPhongMaterial({color:0x4dd4ff,shininess:140}));const pp=HWL(-22,48);pool.position.set(pp.x,.42,pp.z);G.add(pool);B(13,.2,7,0xffffff,-22,.3,48);}
+  // アロハ リゾート(ホテル)は resort.js で つくる
+  HWX.hotel=HWL(0,55.2);
   // ビーチ(パラソル・ねころび いす)
   for(const lx of[-36,-26,-16,-6,6,16,26,36]){const lz=84;const c=pick([0xff6b6b,0xffd43b,0x4dabf7,0x69db7c]);Cy(.05,.05,2.6,0xffffff,lx,1.6,lz);const um=new THREE.Mesh(new THREE.ConeGeometry(1.6,.7,10),lam(c));const p=HWL(lx,lz);um.position.set(p.x,2.9,p.z);G.add(um);
     for(const s of[-1,1]){B(.8,.15,1.9,0xffffff,lx+s*1.1,.6,lz+1.2);B(.8,.6,.12,0xffffff,lx+s*1.1,.85,lz+.25).rotation.x=-.5;const q=HWL(lx+s*1.1,lz+1.2);SEATS.push({x:q.x,z:q.z,y:1.05,face:0,n:'ビーチ チェア'});}}
@@ -3700,7 +3694,7 @@ function buildHawaii(){const G=new THREE.Group();scene.add(G);HWX.g=G;
     looks.forEach((ap,i)=>{const d=makeAvatar(ap,null);d.position.set(p.x-3+i*3,1.15,p.z);d.rotation.y=0;const sk=new THREE.Mesh(new THREE.CylinderGeometry(.42,.6,.55,12,1,true),new THREE.MeshLambertMaterial({color:0x9fd36b,side:THREE.DoubleSide}));sk.position.y=.75;d.add(sk);
       const le=new THREE.Mesh(new THREE.TorusGeometry(.3,.07,6,14),lam(0xff8fab));le.rotation.x=Math.PI/2;le.position.y=1.42;d.add(le);scene.add(d);HWX.vis.push(d);HWX.dancers.push(d);});}
   // かんこうきゃく(NPC)
-  HWX.tour=[];const spots=[HWX.hotel,...HWX.shops,HWL(-10,82),HWL(20,82),HWL(0,20),HWL(-30,50),HWL(40,10)];const rs=seeded(17);
+  HWX.tour=[];const spots=[HWL(0,65),...HWX.shops,HWL(-10,82),HWL(20,82),HWL(0,20),HWL(-26,57),HWL(40,10)];const rs=seeded(17);
   for(let k=0;k<7;k++){const ap={skin:Math.floor(rs()*4),hair:Math.floor(rs()*4),hairC:Math.floor(rs()*7),shirt:Math.floor(rs()*10),pants:Math.floor(rs()*10),hat:Math.floor(rs()*5)};const a=makeAvatar(ap,null);const s=spots[k%spots.length];a.position.set(s.x+rs()*4,yAt(s.x,s.z),s.z+rs()*4);scene.add(a);
     const le=new THREE.Mesh(new THREE.TorusGeometry(.3,.07,6,14),lam(pick([0xff8fab,0xffd43b,0xb197fc])));le.rotation.x=Math.PI/2;le.position.y=1.42;a.add(le);HWX.vis.push(a);HWX.tour.push({g:a,x:a.position.x,z:a.position.z,tg:pick(spots),w:rs()*3});}
   mergeStatic(G);}
@@ -3774,7 +3768,7 @@ function stepHawaii(dt,t){stepFlight(dt,t);stepTour(dt,t);const inH=inHawaii(P.x
   if(HWX.lava){HWX.lava.material.color.setHSL(.04+Math.sin(t*2)*.01,1,.5+Math.sin(t*3)*.06);HWX.lavaL.material.opacity=.7+Math.sin(t*4)*.25;}
   for(const s of HWX.smoke){s.t+=dt*.08;if(s.t>1)s.t-=1;s.m.position.set(s.x+Math.sin(s.t*6+s.x)*2*s.t,s.y+2+s.t*22,s.z+s.t*6);s.m.scale.setScalar(.8+s.t*4);s.m.material.opacity=.45*(1-s.t);}
   const nearStage=Math.hypot(P.x-HWX.stage.x,P.z-HWX.stage.z)<60;if(nearStage)HWX.dancers.forEach((d,i)=>{const u=d.userData;const ph=t*3+i;u.arms.forEach((a,j)=>{a.rotation.z=(j?-1:1)*(1.2+Math.sin(ph+j*Math.PI)*.5);a.rotation.x=Math.sin(ph*.5+j)*.4;});d.rotation.z=Math.sin(ph*.5)*.08;d.position.x+=Math.sin(ph*.5)*.004;if(u.legs)u.legs.forEach((l,j)=>l.rotation.x=Math.sin(ph+j*Math.PI)*.25);});
-  for(const v of HWX.tour){const dx=v.tg.x-v.x,dz=v.tg.z-v.z,d=Math.hypot(dx,dz);if(v.w>0){v.w-=dt;animAvatar(v.g,dt,false,1);}else if(d<2){v.w=3+Math.random()*6;v.tg=pick([HWX.hotel,...HWX.shops,HWL(-10,82),HWL(20,82),HWL(0,20),HWL(-30,50)]);if(Math.random()<.3){SAVE.haw.rev+=0;}}
+  for(const v of HWX.tour){const dx=v.tg.x-v.x,dz=v.tg.z-v.z,d=Math.hypot(dx,dz);if(v.w>0){v.w-=dt;animAvatar(v.g,dt,false,1);}else if(d<2){v.w=3+Math.random()*6;v.tg=pick([HWL(0,65),...HWX.shops,HWL(-10,82),HWL(20,82),HWL(0,20),HWL(-26,57),HWL(30,70),HWL(-30,76)]);if(Math.random()<.3){SAVE.haw.rev+=0;}}
     else{const sp=1.4;v.x+=dx/d*sp*dt;v.z+=dz/d*sp*dt;v.g.rotation.y=Math.atan2(dx,dz);animAvatar(v.g,dt,true,sp);}v.g.position.set(v.x,yAt(v.x,v.z),v.z);}
   if(SURF){if(SURF.t0==null)SURF.t0=t;SURF.jt=Math.max(0,(SURF.jt||0)-dt);const e=t-SURF.t0;const w=isWaterAt(P.x,P.z);
     if(w){P.z-=dt*2.2;const y=SEAY+.12+Math.sin(t*2.2+P.z*.3)*.25+(SURF.jt>0?Math.sin((.8-SURF.jt)/.8*Math.PI)*1.2:0);SURF.board.position.set(P.x,y,P.z);SURF.board.rotation.set(Math.sin(t*2)*.08,P.r,0);
@@ -3804,6 +3798,8 @@ function stepHawaii(dt,t){stepFlight(dt,t);stepTour(dt,t);const inH=inHawaii(P.x
   if(onAirport(P.x,P.z))return 'きんこんかん くうこう';return _w();};}
 {const _d=destList;destList=function(){const D=_d();D.push({n:'✈️ くうこう',x:0,z:-186});return D;};}
 {const _fw=facingWater;facingWater=function(){if(inHawaii(P.x,P.z)){if(SWIM||SURF)return false;const fx=P.x+Math.sin(P.r)*3,fz=P.z+Math.cos(P.r)*3;return !isWaterAt(P.x,P.z)&&isWaterAt(fx,fz);}return _fw();};}
+// ハワイでは きせつの おちば・ゆきは ださない
+setInterval(()=>{if(typeof PART!=='undefined'&&PART)PART.visible=!inHawaii(P.x,P.z);},800);
 
 // ===================== プライベートジェット(じぶんで そうじゅう) =====================
 const JET_PRICE=200000,JET_FUEL=300;
@@ -3878,8 +3874,220 @@ function stepJetOthers(){for(const [,o] of OTHERS){if(o.jet){if(!o.jetG){o.jetG=
 function buildJetSpots(){const s=signMesh('🛩️ プライベート ジェット',4.4,.8,'#d4a373','#ffffff');s.position.set(AP.x-24,2.4,AP.z+8.7);scene.add(s);
   const s2=signMesh('🛩️ プライベート ジェット',4.4,.8,'#d4a373','#ffffff');s2.position.set(HW.x+54,2.6,HW.z+46);s2.rotation.y=-Math.PI/2;scene.add(s2);HWX.vis.push(s2);jetPark();}
 
-initScene();initTrans();initTown();initInsure();buildTower();buildPark();buildMarina();buildDream();buildStreetLamps();buildAirport();buildHawaii();buildJetSpots();initGfx();buildShores();addVillagers();resize();dayNight();applySeason();setInterval(dayNight,30000);setInterval(()=>{if(!OVR&&(seasonOf(new Date())!==SEASON||eventOf(new Date())!==EVENT))applySeason();},600000);editorShow();requestAnimationFrame(frame);
-window.ISL={get JET(){return JET},jetStart,jetLand,jetMenu,JETP,yAt,onPier,houseBlock,townBlock,bizBlock,SOLID,resolve,HW,AP,HWX,fly,get FL(){return FL},get SURF(){return SURF},get TOUR(){return TOUR},surfStart,tourStart,inHawaii,hwH,get scene(){return scene},get renderer(){return renderer},PH,get CAMM(){return CAMM},openPhone,camStart,camEnd,takePhoto,photoList,callTaxi,mailSend,openBigMap,closeBigMap,whereNow,BM,DL,DQ,get DR(){return DR},rideStart,hotelMenu,dayNight,setNow(v){OVR=v;dayNight();},NIGHTVIS,MAR,BOATS,get BOAT(){return BOAT},boardBoat,leaveBoat,marinaMenu,DOCKED,get fishing(){return fishing},P,R,isWaterAt,get SWIM(){return SWIM},PK,PQ,parkStart,parkAction,get PU(){return PU},setTool,get TOOL(){return TOOL},dig,spear,nearSFish,SFISH,openToolShop,TRD,tradeRecv,openTradeTo,inKeibaArea,KB,HOLES,ITEMS,OTHERS,SAVE,action,contextAction,hit,LOTS,get LOTDATA(){return LOTDATA},TREES,openShop,lotAction,renderLot,IN,VG,enterHouse,talkOpen,openCal,applySeason,placeStart,confirmPlace,roomMenu,get INDOOR(){return INDOOR},get TALK(){return TALK},setOVR(v){OVR=v;applySeason();},houseMenu,HL,TRAIN,SHIP,STA,PIERS,SI,get RIDE(){return RIDE},transAction,trainNow,shipNow,openBank,checkLoan,loanOwed,BANK,SHOPS,NPCCARS,get BUS(){return BUS},TOWNP,openShopK,townAction,enterCar,exitCar,get DRIVE(){return DRIVE},get MYCAR(){return MYCAR},openTaxi,TAXI_STANDS,BUS_STOPS,get GUIDE(){return GUIDE},openMarche,TLIGHT,CH,get CHB(){return CHB},startJob,get JOB(){return JOB},chPanel,depBal,JOBS,jobAction,addEnergy,LOTI,LOTT,BIZ,bizAccum,bizMenu,bizBuildMenu,TW,get TWR(){return TWR},openInsure,insDaily,INS,get SIT(){return SIT},STEPS,SEATS,stepAt,get SWIM(){return SWIM},isWaterAt,setAxe,get axeOn(){return axeOn},KB,kNow,raceInfo,openKeiba,settleBets,get KBG(){return KBG},KHORSE,openFamily,tryBaby,getSick,myAge,checkAge,marry,lifeRecv,KIDG,openEat,energyMul,RING,get BOXF(){return BOXF},boxStart,openBoxing,BOXWAIT,get BOXW(){return BOXW}};
+// ===================== アロハ リゾート(ロビー・スイート・プール) ／ にぎやかな ハワイ =====================
+const RZ={lob:{x0:-12.9,x1:12.9,z0:51,z1:61.2},deck:{x0:-38,x1:-14,z0:42,z1:54,y:.9},pool:{x0:-35,x1:-17,z0:44.5,z1:51.5,s:.8}};
+const SU={x:HW.x,z:HW.z-300,y:30,hw:9,hd:6};
+Object.assign(ITEMS,{drink:{n:'トロピカル ドリンク',e:'🍹',p:150}});if(typeof EAT!=='undefined')EAT.drink=15;
+const RS={up:null,glow:[],dolph:[],boats:[],bub:[],tv:null,tvOn:false,swim:[],sl:null};let SLIDE=null,ELEV=null;
+const lx_=x=>x-HW.x,lz_=z=>z-HW.z;
+function inLobby(x,z){const a=lx_(x),b=lz_(z);return a>RZ.lob.x0&&a<RZ.lob.x1&&b>RZ.lob.z0&&b<RZ.lob.z1;}
+function inPool(x,z){const a=lx_(x),b=lz_(z),p=RZ.pool;return a>p.x0&&a<p.x1&&b>p.z0&&b<p.z1;}
+function onDeck(x,z){const a=lx_(x),b=lz_(z),d=RZ.deck;return a>d.x0&&a<d.x1&&b>d.z0&&b<d.z1;}
+function inSuite(x,z){return Math.abs(x-SU.x)<SU.hw+1&&Math.abs(z-SU.z)<SU.hd+1;}
+{const _iw=isWaterAt;isWaterAt=function(x,z){if(inHawaii(x,z)){if(inSuite(x,z))return false;if(inPool(x,z))return true;if(onDeck(x,z)||inLobby(x,z))return false;}return _iw(x,z);};}
+{const _ya=yAt;yAt=function(x,z){if(inHawaii(x,z)){if(inSuite(x,z))return SU.y;if(inPool(x,z))return RZ.pool.s-1+Math.sin(performance.now()/500+x)*.05;if(onDeck(x,z))return RZ.deck.y;}return _ya(x,z);};}
+{const _cw=clampWalk;clampWalk=function(x,z){if(inSuite(x,z)||(inSuite(P.x,P.z)&&Math.hypot(x-P.x,z-P.z)<3)){return[Math.max(SU.x-SU.hw+.6,Math.min(SU.x+SU.hw-.6,x)),Math.max(SU.z-SU.hd+.6,Math.min(SU.z+SU.hd-.7,z))];}return _cw(x,z);};}
+{const _fw=facingWater;facingWater=function(){if(inHawaii(P.x,P.z)){const fx=P.x+Math.sin(P.r)*3,fz=P.z+Math.cos(P.r)*3;if(inPool(fx,fz)||onDeck(P.x,P.z)||inSuite(P.x,P.z))return false;}return _fw();};}
+function marbleTex(){return canvasTex(256,256,(c,w,h)=>{for(let y=0;y<4;y++)for(let x=0;x<4;x++){c.fillStyle=(x+y)%2?'#f3ece0':'#e6dccb';c.fillRect(x*64,y*64,64,64);}c.strokeStyle='rgba(180,160,130,.35)';c.lineWidth=1;for(let k=0;k<14;k++){c.beginPath();c.moveTo(Math.random()*256,Math.random()*256);c.bezierCurveTo(Math.random()*256,Math.random()*256,Math.random()*256,Math.random()*256,Math.random()*256,Math.random()*256);c.stroke();}c.strokeStyle='#c9a227';c.lineWidth=2;c.strokeRect(1,1,254,254);});}
+function carpetTex(col1,col2){return canvasTex(128,128,(c,w,h)=>{c.fillStyle=col1;c.fillRect(0,0,w,h);c.strokeStyle=col2;c.lineWidth=6;c.strokeRect(10,10,108,108);c.lineWidth=2;c.strokeRect(22,22,84,84);c.fillStyle=col2;for(let k=0;k<4;k++){c.beginPath();c.arc(64,64,8+k*10,0,7);c.stroke();}});}
+function buildResort(){const G=new THREE.Group();scene.add(G);HWX.vis.push(G);const DY=new THREE.Group();scene.add(DY);HWX.vis.push(DY);
+  const M=(c,o)=>typeof c==='number'?lam(c):c;
+  const B=(w,h,d,c,lx,y,lz,par=G,ry=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(HW.x+lx,y,HW.z+lz);m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;par.add(m);return m;};
+  const Cy=(r1,r2,h,c,lx,y,lz,par=G,seg=14)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),M(c));m.position.set(HW.x+lx,y,HW.z+lz);m.castShadow=true;par.add(m);return m;};
+  const Sp=(r,c,lx,y,lz,par=G)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),M(c));m.position.set(HW.x+lx,y,HW.z+lz);par.add(m);return m;};
+  const Sg=(t,w,h,bg,fg,lx,y,lz,ry=0,par=G)=>{const s=signMesh(t,w,h,bg,fg);s.position.set(HW.x+lx,y,HW.z+lz);s.rotation.y=ry;par.add(s);return s;};
+  const glow=(lx,y,lz,sc=2.4,col=0xffd08a)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:col,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.set(sc,sc,1);sp.position.set(HW.x+lx,y,HW.z+lz);scene.add(sp);sp.visible=false;RS.glow.push(sp);return sp;};
+  const plant=(lx,lz,y=.35,par=G)=>{Cy(.35,.28,.6,0xc9a26b,lx,y+.3,lz,par,10);for(let k=0;k<6;k++){const l=new THREE.Mesh(new THREE.BoxGeometry(.18,.04,1.1),lam(0x2f9e44));const a=k/6*6.28;l.position.set(HW.x+lx+Math.sin(a)*.4,y+1.05,HW.z+lz+Math.cos(a)*.4);l.rotation.order='YXZ';l.rotation.set(-.6,a,0);par.add(l);}Cy(.05,.05,.8,0x6b4226,lx,y+.8,lz,par,6);};
+  const sofa=(lx,lz,ry,col=0xf5e6c8)=>{const g=new THREE.Group();g.position.set(HW.x+lx,.35,HW.z+lz);g.rotation.y=ry;G.add(g);const b=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),lam(c));m.position.set(x,y,z);m.castShadow=true;g.add(m);};
+    b(2.4,.45,.9,col,0,.22,0);b(2.4,.6,.22,col,0,.6,-.36);for(const x of[-1.15,1.15])b(.2,.55,.9,col,x,.4,0);for(const x of[-.6,.6])b(1.05,.12,.75,0xfff8e7,x,.5,.05);const q=new THREE.Vector3(0,0,.1).applyAxisAngle(new THREE.Vector3(0,1,0),ry);SEATS.push({x:HW.x+lx+q.x,z:HW.z+lz+q.z,y:1.05,face:ry,n:'ソファ'});addSolid(HW.x+lx,HW.z+lz,.9);};
+  // ===== ホテル(そとがわ・うえの かい) =====
+  const up=new THREE.Group();scene.add(up);HWX.vis.push(up);RS.up=up;
+  {const w=26,d=10,y0=.35+4.6,H=12.6;const m=new THREE.Mesh(new THREE.BoxGeometry(w,H,d),lam(0xfff4e6));m.position.set(HW.x,y0+H/2,HW.z+56);m.castShadow=true;up.add(m);
+    const wm=new THREE.MeshLambertMaterial({color:0x5c7cfa,emissive:0x000000});scene.userData.wins.push(wm);
+    for(let y=y0+1.2;y<y0+H-.5;y+=2.6){const sl=new THREE.Mesh(new THREE.BoxGeometry(w+.4,.18,d+1.8),lam(0xffffff));sl.position.set(HW.x,y-1,HW.z+56);up.add(sl);
+      for(let x=-w/2+1.4;x<=w/2-1.4;x+=1.8){const wi=new THREE.Mesh(new THREE.BoxGeometry(1,1.3,.06),wm);wi.position.set(HW.x+x,y+.2,HW.z+61.03);up.add(wi);}
+      const rl=new THREE.Mesh(new THREE.BoxGeometry(w+.4,.05,.05),lam(0xd4a373));rl.position.set(HW.x,y-.3,HW.z+61.85);up.add(rl);}
+    const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.8,.5,d+.8),lam(0xd4a373));roof.position.set(HW.x,y0+H+.25,HW.z+56);up.add(roof);
+    for(const x of[-9,9]){const p=new THREE.Mesh(new THREE.ConeGeometry(2.4,3,4),lam(0x2f9e44));p.position.set(HW.x+x,y0+H+2,HW.z+56);p.rotation.y=Math.PI/4;up.add(p);}
+    const sg=signMesh('🌺 アロハ リゾート 🌺',10,1.4,'#ff6b9a','#ffffff');sg.position.set(HW.x,y0+H-1,HW.z+61.1);up.add(sg);}
+  // ===== ロビー(なかに はいれる) =====
+  {const L=RZ.lob;const fl=new THREE.Mesh(new THREE.PlaneGeometry(25.6,10),new THREE.MeshLambertMaterial({map:marbleTex()}));fl.material.map.wrapS=fl.material.map.wrapT=THREE.RepeatWrapping;fl.material.map.repeat.set(6,2.4);fl.rotation.x=-Math.PI/2;fl.position.set(HW.x,.37,HW.z+56.1);fl.receiveShadow=true;G.add(fl);
+    const wall=0xfff0dc;B(26,4.6,.3,wall,0,2.65,51.15);for(const s of[-1,1])B(.3,4.6,10,wall,s*12.85,2.65,56.1);B(26,.3,10.4,0xfff8ee,0,4.95,56.1,up);
+    const gm=new THREE.MeshPhongMaterial({color:0x9fd3ef,shininess:140,transparent:true,opacity:.35});for(const [x0,x1] of[[-12.85,-2.4],[2.4,12.85]]){B(x1-x0,4.2,.1,gm,(x0+x1)/2,2.45,60.95);B(x1-x0,.25,.25,0xd4a373,(x0+x1)/2,4.6,60.95);B(x1-x0,.25,.25,0xd4a373,(x0+x1)/2,.48,60.95);}
+    for(const x of[-12.6,-7.6,-2.5,2.5,7.6,12.6])Cy(.28,.32,4.4,0xfff8ee,x,2.55,60.7);
+    Sg('🌺 ALOHA RESORT',4.6,.8,'#d4a373','#ffffff',0,4.15,61.15);B(8,.3,4,0xff8787,0,3.9,63,up);for(const x of[-3.6,3.6])Cy(.15,.15,3.5,0xffffff,x,2.1,64.8);
+    // じゅうたん・シャンデリア
+    const rug=new THREE.Mesh(new THREE.PlaneGeometry(4,9),new THREE.MeshLambertMaterial({map:carpetTex('#b02a37','#e8c547')}));rug.rotation.x=-Math.PI/2;rug.position.set(HW.x,.38,HW.z+57);G.add(rug);
+    for(const [cx,cz] of[[-6,57],[6,57],[0,55.5]]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.9,.06,6,24),lam(0xe8c547));ring.rotation.x=Math.PI/2;ring.position.set(HW.x+cx,4.1,HW.z+cz);G.add(ring);Cy(.02,.02,.6,0xe8c547,cx,4.5,cz);
+      for(let k=0;k<10;k++){const a=k/10*6.28;const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.1),new THREE.MeshBasicMaterial({color:0xfff4d6}));cr.position.set(HW.x+cx+Math.cos(a)*.9,3.85,HW.z+cz+Math.sin(a)*.9);G.add(cr);}Sp(.25,new THREE.MeshBasicMaterial({color:0xfff4d6}),cx,3.9,cz);glow(cx,3.9,cz,3.4,0xffe2a8).userData.always=1;}
+    // フロント
+    B(7.4,1.1,1.1,0x8a5a3b,0,.9,53.7);B(7.6,.1,1.3,0xe8c547,0,1.5,53.7);Sg('🛎️ フロント RECEPTION',5,.7,'#8a5a3b','#fff3bf',0,3.2,51.32);
+    for(let x=-3;x<=3;x+=1)addSolid(HW.x+x,HW.z+53.6,.7);Sp(.12,0xe8c547,1.8,1.6,53.6);
+    const rc=makeAvatar({skin:1,hair:2,hairC:0,shirt:0,pants:7,hat:0},null);rc.position.set(HW.x-1,.37,HW.z+52.5);DY.add(rc);RS.recep=rc;const rc2=makeAvatar({skin:2,hair:1,hairC:1,shirt:0,pants:7,hat:0},null);rc2.position.set(HW.x+1.5,.37,HW.z+52.5);DY.add(rc2);RS.recep2=rc2;
+    // エレベーター
+    for(const ex of[8.2,10.6]){B(1.9,3,.12,0xc0c6cc,ex,1.85,51.36);B(2.2,.18,.15,0xe8c547,ex,3.45,51.36);B(.06,3,.14,0x868e96,ex,1.85,51.4);}Sg('🛗 エレベーター',3.4,.6,'#495057','#ffffff',9.4,3.9,51.35);
+    // ソファ・かんようしょくぶつ
+    sofa(-8,55.5,0);sofa(-8,58.6,Math.PI);sofa(8,58.6,Math.PI);B(1.2,.4,.8,0x8a5a3b,-8,.55,57.05);Sp(.25,0xff8fab,-8,.95,57.05);B(1.2,.4,.8,0x8a5a3b,8,.55,57.05);Sp(.25,0xffd43b,8,.95,57.05);
+    for(const [x,z] of[[-11.8,52.2],[11.8,57],[-11.8,60],[11.8,60],[-4.6,52.2],[4.6,52.2]])plant(x,z);
+    for(const [x,c] of[[-9,'#2a9d8f'],[-6,'#e76f51'],[4,'#f4a261']]){const fr=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.1),new THREE.MeshLambertMaterial({map:canvasTex(64,40,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#8ecae6');gr.addColorStop(.6,c);gr.addColorStop(1,'#ffd166');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#023047';g.beginPath();g.arc(w*.7,h*.35,5,0,7);g.fill();g.strokeStyle='#d4a373';g.lineWidth=4;g.strokeRect(0,0,w,h);})}));fr.position.set(HW.x+x,2.9,HW.z+51.32);G.add(fr);}
+    // かべの あたり はんてい
+    for(let x=-12.5;x<=12.5;x+=1)addSolid(HW.x+x,HW.z+51.1,.5);for(const s of[-1,1])for(let z=51.5;z<=60.9;z+=1)addSolid(HW.x+s*12.9,HW.z+z,.5);
+    for(let x=-12.5;x<=12.5;x+=.9)if(Math.abs(x)>2.6)addSolid(HW.x+x,HW.z+61,.45);
+    HWX.elev=HWL(9.4,53);}
+  // ===== プール =====
+  {const d=RZ.deck,p=RZ.pool,y=d.y;const tile=0xf8f1e5;
+    B(d.x1-d.x0,y-.35,p.z0-d.z0,tile,(d.x0+d.x1)/2,(y+.35)/2,(d.z0+p.z0)/2);B(d.x1-d.x0,y-.35,d.z1-p.z1,tile,(d.x0+d.x1)/2,(y+.35)/2,(p.z1+d.z1)/2);B(p.x0-d.x0,y-.35,p.z1-p.z0,tile,(d.x0+p.x0)/2,(y+.35)/2,(p.z0+p.z1)/2);B(d.x1-p.x1,y-.35,p.z1-p.z0,tile,(p.x1+d.x1)/2,(y+.35)/2,(p.z0+p.z1)/2);
+    const pf=new THREE.Mesh(new THREE.PlaneGeometry(p.x1-p.x0,p.z1-p.z0),new THREE.MeshLambertMaterial({map:canvasTex(128,64,(c,w,h)=>{c.fillStyle='#4fc3e8';c.fillRect(0,0,w,h);c.fillStyle='#2b8fb8';for(let k=1;k<4;k++)c.fillRect(0,k*h/4-1,w,3);})}));pf.rotation.x=-Math.PI/2;pf.position.set(HW.x+(p.x0+p.x1)/2,.37,HW.z+(p.z0+p.z1)/2);G.add(pf);
+    const wtr=new THREE.Mesh(new THREE.BoxGeometry(p.x1-p.x0,.05,p.z1-p.z0),new THREE.MeshPhongMaterial({color:0x3bc9db,shininess:160,transparent:true,opacity:.62,depthWrite:false}));wtr.position.set(HW.x+(p.x0+p.x1)/2,p.s,HW.z+(p.z0+p.z1)/2);wtr.renderOrder=2;DY.add(wtr);RS.pw=wtr;
+    for(const [x0,x1,z0,z1] of[[p.x0,p.x1,p.z0-.15,p.z0],[p.x0,p.x1,p.z1,p.z1+.15],[p.x0-.15,p.x0,p.z0,p.z1],[p.x1,p.x1+.15,p.z0,p.z1]])B(x1-x0,.06,z1-z0,0x1c7ed6,(x0+x1)/2,y+.03,(z0+z1)/2);
+    for(let x=p.x0+2;x<p.x1-1;x+=4)glow(x,.5,p.z0+.4,2,0x66d9ff);
+    // ねころび いす・パラソル
+    for(const x of[-35,-30.5,-26,-21.5,-17]){const lz=52.8;B(.8,.15,1.8,0xffffff,x,y+.3,lz);B(.8,.6,.12,0xffffff,x,y+.55,lz-.85).rotation.x=-.5;SEATS.push({x:HW.x+x,z:HW.z+lz,y:y+.7,face:Math.PI,n:'プールサイド チェア'});}
+    for(const x of[-32.8,-23.8]){Cy(.05,.05,2.4,0xffffff,x,y+1.2,52.8);const um=new THREE.Mesh(new THREE.ConeGeometry(1.6,.6,10),lam(0xffffff));um.position.set(HW.x+x,y+2.5,HW.z+52.8);G.add(um);const st=new THREE.Mesh(new THREE.ConeGeometry(1.62,.61,10,1,true,0,Math.PI/5),lam(0x20c997,{}));st.position.copy(um.position);G.add(st);}
+    // プールバー
+    B(3,1.1,1.2,0x8a5a3b,-36.6,y+.55,46.5,G,Math.PI/2);const rf=new THREE.Mesh(new THREE.ConeGeometry(2.4,1.2,6),lam(0xc8a96b));rf.position.set(HW.x-36.6,y+3,HW.z+46.5);G.add(rf);for(const z of[45.2,47.8])Cy(.08,.08,2.4,0x8a5a3b,-36.6,y+1.2,z);
+    Sg('🍹 プール バー',2.6,.55,'#20c997','#ffffff',-35.9,y+2.1,46.5,Math.PI/2);RS.bar=HWL(-35.2,46.5);addSolid(HW.x-36.6,HW.z+46.5,1);
+    // ウォーター スライダー
+    {const tx=-15.6,tz=43.2;Cy(.7,.8,4,0xffffff,tx,y+2,tz);B(1.8,.15,1.8,0x4dabf7,tx,y+4.05,tz);for(let k=0;k<5;k++)B(.9,.08,.3,0xadb5bd,tx+.9,y+.4+k*.8,tz-.6+k*.0);
+      const cv=new THREE.CatmullRomCurve3([[tx,y+4.2,tz],[tx-1.5,y+3.8,tz-1.6],[tx-3.4,y+3.1,tz-1],[tx-4,y+2.4,tz+1],[tx-2.6,y+1.7,tz+2.6],[tx-4.2,y+1.1,tz+3.6],[tx-6.4,y+.1,tz+3.4]].map(([x,yy,z])=>new THREE.Vector3(HW.x+x,yy,HW.z+z)));
+      const tb=new THREE.Mesh(new THREE.TubeGeometry(cv,60,.42,8,false),new THREE.MeshLambertMaterial({color:0xff922b,side:THREE.DoubleSide,transparent:true,opacity:.92}));G.add(tb);RS.sl={cv,base:HWL(tx+1.6,tz+1.4)};addSolid(HW.x+tx,HW.z+tz,.9);
+      Sg('🌊 スライダー',2.4,.5,'#ff922b','#ffffff',tx+1.5,y+2.2,tz+.9);}
+    // プールで およぐ ひと
+    for(const [x,z] of[[-28,47],[-22,49]]){const a=makeAvatar({skin:Math.floor(Math.random()*4),hair:1,hairC:2,shirt:3,pants:2,hat:0},null);a.position.set(HW.x+x,p.s-1,HW.z+z);DY.add(a);RS.swim.push({g:a,x,z,ph:Math.random()*6});}
+    Sg('🏊 プール',2.4,.55,'#1c7ed6','#ffffff',-26,y+1.2,42.1);}
+  // ===== スイート ルーム(エレベーターで いく) =====
+  {const S=new THREE.Group();S.position.set(SU.x,SU.y,SU.z);scene.add(S);HWX.vis.push(S);RS.suite=S;const b=(w,h,d,c,x,y,z,ry=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;S.add(m);return m;};
+    const W=SU.hw*2,D=SU.hd*2;b(W+1,.6,D+1,0xd8cfc4,0,-.3,0);const cp=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshLambertMaterial({map:canvasTex(64,64,(c,w,h)=>{c.fillStyle='#efe3d0';c.fillRect(0,0,w,h);c.fillStyle='rgba(180,150,110,.25)';for(let k=0;k<64;k+=8)c.fillRect(0,k,w,1);})}));cp.material.map.wrapS=cp.material.map.wrapT=THREE.RepeatWrapping;cp.material.map.repeat.set(6,4);cp.rotation.x=-Math.PI/2;cp.position.y=.02;S.add(cp);
+    const wc=0xfff7ec;b(W,3.6,.25,wc,0,1.8,-SU.hd);b(.25,3.6,D,wc,-SU.hw,1.8,0);b(.25,3.6,D,wc,SU.hw,1.8,0);b(W,.3,.3,0xd4a373,0,3.55,-SU.hd+.2);
+    const gl=new THREE.MeshPhongMaterial({color:0xbfe6ff,shininess:150,transparent:true,opacity:.22});b(W,3.4,.08,gl,0,1.7,SU.hd);for(let x=-SU.hw;x<=SU.hw;x+=3)b(.12,3.5,.12,0xd4a373,x,1.75,SU.hd);b(W,.12,.14,0xd4a373,0,3.5,SU.hd);b(W,.12,.14,0xd4a373,0,.06,SU.hd);
+    const rug=new THREE.Mesh(new THREE.PlaneGeometry(5,3.6),new THREE.MeshLambertMaterial({map:carpetTex('#1d3557','#e8c547')}));rug.rotation.x=-Math.PI/2;rug.position.set(-4,.03,-2.2);S.add(rug);
+    // ベッド
+    b(3.6,.55,3,0xffffff,4,.4,-3.9);b(3.7,.3,3.1,0x8a5a3b,4,.15,-3.9);b(3.8,1.6,.25,0x8a5a3b,4,1,-5.55);b(3.5,.12,1.4,0xd4a373,4,.72,-3);for(const x of[3.1,4.9])b(1.2,.25,.6,0xfffdf6,x,.8,-5);
+    for(const x of[1.6,6.4]){b(.8,.6,.7,0x8a5a3b,x,.3,-5.2);const lp=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,.45,10),new THREE.MeshBasicMaterial({color:0xfff1c1}));lp.position.set(x,.95,-5.2);S.add(lp);}
+    // テレビ・ソファ
+    b(3.2,.5,.6,0x343a40,-4,.25,-5.4);const tv=new THREE.Mesh(new THREE.BoxGeometry(3.1,1.8,.1),lam(0x111111));tv.position.set(-4,1.5,-5.58);S.add(tv);RS.tvc=document.createElement('canvas');RS.tvc.width=320;RS.tvc.height=180;RS.tvt=new THREE.CanvasTexture(RS.tvc);RS.tvM=new THREE.MeshBasicMaterial({color:0x0b0b0b});const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.9,1.62),RS.tvM);scr.position.set(-4,1.5,-5.52);S.add(scr);RS.tv=scr;
+    {const g=new THREE.Group();g.position.set(-4,0,-1.4);g.rotation.y=Math.PI;S.add(g);const sb=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),lam(c));m.position.set(x,y,z);g.add(m);};sb(3,.45,.9,0x1d3557,0,.22,0);sb(3,.6,.22,0x1d3557,0,.6,-.36);for(const x of[-1.4,1.4])sb(.2,.55,.9,0x1d3557,x,.4,0);for(const x of[-.75,.75])sb(1.3,.12,.75,0x2b4c7e,x,.5,.05);}
+    SEATS.push({x:SU.x-4,z:SU.z-1.5,y:SU.y+.7,face:Math.PI,n:'ソファ'});b(1.6,.4,.9,0xd4a373,-4,.3,-3);
+    // ジャグジー
+    {const j=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.6,.7,24),lam(0xffffff));j.position.set(5.6,.35,3.4);S.add(j);const jw=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,.06,24),new THREE.MeshPhongMaterial({color:0x66d9ff,shininess:150,transparent:true,opacity:.8}));jw.position.set(5.6,.66,3.4);S.add(jw);RS.jw=jw;
+      for(let k=0;k<14;k++){const bb=new THREE.Mesh(new THREE.SphereGeometry(.06,6,4),new THREE.MeshBasicMaterial({color:0xffffff}));S.add(bb);RS.bub.push({m:bb,a:Math.random()*6.28,r:Math.random()*1.1,t:Math.random()});}}
+    // テーブル・ミニバー・はな
+    b(1.6,.08,1.6,0x8a5a3b,0,.8,3.2);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.08,.2,.8,8),lam(0x8a5a3b));leg.position.set(0,.4,3.2);S.add(leg);for(const x of[-1.1,1.1])b(.5,.5,.5,0xd4a373,x,.25,3.2);
+    const fb=new THREE.Mesh(new THREE.SphereGeometry(.35,10,6,0,Math.PI*2,0,Math.PI/2),lam(0xffffff));fb.rotation.x=Math.PI;fb.position.set(0,1.05,3.2);S.add(fb);for(const [c,dx] of[[0xffd43b,-.12],[0xff6b6b,.12],[0x69db7c,0]]){const f=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),lam(c));f.position.set(dx,1.02,3.2+(dx?0:.1));S.add(f);}
+    b(.7,1.6,2,0x495057,8.5,.8,0);b(.72,.12,2.02,0xe8c547,8.5,1.62,0);for(let k=0;k<4;k++){const bt=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,.35,8),lam([0xff6b6b,0x69db7c,0xffd43b,0x4dabf7][k]));bt.position.set(8.5,1.85,-.6+k*.4);S.add(bt);}
+    for(const [x,z] of[[-8.3,-5.3],[8.3,-5.3],[-8.3,5.3],[2.2,5.3]]){const pt=new THREE.Mesh(new THREE.CylinderGeometry(.35,.28,.6,10),lam(0xc9a26b));pt.position.set(x,.3,z);S.add(pt);for(let k=0;k<6;k++){const l=new THREE.Mesh(new THREE.BoxGeometry(.18,.04,1.1),lam(0x2f9e44));const a=k/6*6.28;l.position.set(x+Math.sin(a)*.4,1.05,z+Math.cos(a)*.4);l.rotation.order='YXZ';l.rotation.set(-.6,a,0);S.add(l);}}
+    for(const [x,c] of[[-6,'#e76f51'],[-1.6,'#2a9d8f']]){const fr=new THREE.Mesh(new THREE.PlaneGeometry(2,1.2),new THREE.MeshLambertMaterial({map:canvasTex(64,40,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#ffb4a2');gr.addColorStop(.55,c);gr.addColorStop(1,'#264653');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='#e8c547';g.lineWidth=4;g.strokeRect(0,0,w,h);})}));fr.position.set(x,2.5,-SU.hd+.14);S.add(fr);}
+    // シャンデリア
+    {const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.06,6,24),lam(0xe8c547));ring.rotation.x=Math.PI/2;ring.position.set(0,3.2,0);S.add(ring);for(let k=0;k<12;k++){const a=k/12*6.28;const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.1),new THREE.MeshBasicMaterial({color:0xfff4d6}));cr.position.set(Math.cos(a),2.95,Math.sin(a));S.add(cr);}}
+    // ドア(エレベーター)
+    b(.12,2.8,1.8,0xc0c6cc,-SU.hw+.16,1.4,2.5);b(.14,.18,2,0xe8c547,-SU.hw+.18,2.9,2.5);
+    const sg=signMesh('👑 ロイヤル スイート',4,.7,'#d4a373','#ffffff');sg.position.set(0,3.2,-SU.hd+.15);S.add(sg);
+    for(const [x,z,r] of[[4,-3.9,1.9],[-4,-5.4,.9],[5.6,3.4,1.6],[0,3.2,.9],[8.5,0,.8],[-4,-3,.6]])addSolid(SU.x+x,SU.z+z,r);}
+  // ===== にぎやかに =====
+  // ヤシ・ハイビスカス・いわ
+  const hib=[0xff6b6b,0xff8fab,0xffd43b,0xfff3bf,0xf783ac];const rr=seeded(321);
+  const bush=(lx,lz)=>{const y=Math.max(.35,hwH(HW.x+lx,HW.z+lz));Sp(.7+rr()*.3,0x2f9e44,lx,y+.5,lz).scale.y=.75;for(let k=0;k<5;k++)Sp(.14,hib[Math.floor(rr()*hib.length)],lx+(rr()-.5)*1.1,y+.75+rr()*.3,lz+(rr()-.5)*1.1);};
+  for(let x=-12;x<=12;x+=3)bush(x,63.3);for(let x=-46;x<=40;x+=6){if(Math.abs(x+4)<3)continue;bush(x,24.5);}for(const [x,z] of[[-40,42],[-40,54],[-12,42],[-12,54],[16,44],[16,52],[30,44],[30,52],[40,24],[-48,30],[-48,44],[20,64],[-20,64],[36,62],[-30,66]])bush(x,z);
+  for(let k=0;k<26;k++){const a=rr()*6.28,R0=hwRr(a);const r=R0-rr()*6-1;const lx=Math.cos(a)*r,lz=Math.sin(a)*r;if(lz>60&&Math.abs(lx)<60)continue;if(lx>36&&Math.abs(lz)<60)continue;const s=.5+rr()*1.2;const rk=new THREE.Mesh(new THREE.DodecahedronGeometry(s),lam(0x7d7068));rk.position.set(HW.x+lx,hwH(HW.x+lx,HW.z+lz)+s*.4,HW.z+lz);rk.rotation.set(rr()*3,rr()*3,0);rk.castShadow=true;G.add(rk);}
+  for(let k=0;k<14;k++){const a=rr()*6.28,d=10+rr()*16;const lx=-32+Math.cos(a)*d,lz=-30+Math.sin(a)*d;const s=.6+rr();const rk=new THREE.Mesh(new THREE.DodecahedronGeometry(s),lam(0x3b3330));rk.position.set(HW.x+lx,hwH(HW.x+lx,HW.z+lz)+s*.3,HW.z+lz);G.add(rk);}
+  // いしだたみの みち
+  const path=(x0,z0,x1,z1,w=3)=>{const len=Math.hypot(x1-x0,z1-z0);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,len),new THREE.MeshLambertMaterial({map:canvasTex(64,64,(c,W,H)=>{c.fillStyle='#e9dcc9';c.fillRect(0,0,W,H);c.strokeStyle='#cbb89d';c.lineWidth=2;for(let y=0;y<H;y+=16)for(let x=(y/16)%2*8;x<W;x+=16)c.strokeRect(x,y,16,16);})}));m.material.map.wrapS=m.material.map.wrapT=THREE.RepeatWrapping;m.material.map.repeat.set(w/2,len/2);m.rotation.x=-Math.PI/2;m.rotation.z=-Math.atan2(x1-x0,z1-z0)+0;m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,Math.atan2(x1-x0,z1-z0),0);
+    m.rotation.order='XYZ';const g=new THREE.Group();g.position.set(HW.x+(x0+x1)/2,.39,HW.z+(z0+z1)/2);g.rotation.y=Math.atan2(x1-x0,z1-z0);const pm=new THREE.Mesh(new THREE.PlaneGeometry(w,len),m.material);pm.rotation.x=-Math.PI/2;g.add(pm);G.add(g);};
+  path(42,0,4,28,3.4);path(-46,30.5,42,30.5,4);path(0,30,0,51,3.2);path(0,61,0,76,4);path(-46,72,46,72,3);
+  // ALOHA ゲート
+  {for(const s of[-1,1]){Cy(.35,.4,5,0x8a5a3b,-48,2.85,30.5+s*2.6);const tc=new THREE.Mesh(new THREE.ConeGeometry(.7,.9,8),lam(0xc8a96b));tc.position.set(HW.x-48,5.6,HW.z+30.5+s*2.6);G.add(tc);}B(.5,.6,6,0x8a5a3b,-48,4.9,30.5);Sg('🌺 ALOHA ストリート 🌺',5.6,.8,'#ff6b9a','#ffffff',-47.7,4.9,30.5,Math.PI/2);}
+  // ティキ たいまつ(よる ひかる)
+  for(const [x,z] of[[-44,70],[-30,70],[-16,70],[16,70],[30,70],[44,70],[-40,27],[-20,27],[20,27],[36,27],[-6,62.5],[6,62.5],[-14,41],[-38,41]]){const y=Math.max(.35,hwH(HW.x+x,HW.z+z));Cy(.07,.1,2.2,0x6b4226,x,y+1.1,z,G,6);Cy(.18,.12,.35,0x3b2a1a,x,y+2.3,z,G,8);
+    const fl=new THREE.Mesh(new THREE.ConeGeometry(.16,.5,8),new THREE.MeshBasicMaterial({color:0xffa94d}));fl.position.set(HW.x+x,y+2.7,HW.z+z);DY.add(fl);RS.glow.push(fl);fl.visible=false;glow(x,y+2.7,z,2.6,0xffa94d);}
+  // うみの いえ
+  for(const [x,c,t] of[[-30,0x20c997,'🍹 うみの いえ'],[30,0xff922b,'🍉 うみの いえ']]){const z=77;B(5,.25,3.4,0xc8a96b,x,.5,z);for(const dx of[-2.2,2.2])for(const dz of[-1.4,1.4])Cy(.1,.1,2.8,0x8a5a3b,x+dx,1.9,z+dz,G,6);const rf=new THREE.Mesh(new THREE.ConeGeometry(3.6,1.4,4),lam(0xc8a96b));rf.rotation.y=Math.PI/4;rf.position.set(HW.x+x,3.9,HW.z+z);G.add(rf);B(4.4,1,.6,c,x,1.1,z+1.2);Sg(t,3.4,.6,'#ffffff','#343a40',x,2.7,z+1.75);addSolid(HW.x+x,HW.z+z,2.3);(RS.huts=RS.huts||[]).push(HWL(x,z+3));}
+  // ビーチで ひなたぼっこ する ひと
+  for(const [x,z] of[[-37.1,85.2],[-14.9,85.2],[17.1,85.2]]){const a=makeAvatar({skin:Math.floor(rr()*4),hair:Math.floor(rr()*4),hairC:Math.floor(rr()*7),shirt:Math.floor(rr()*10),pants:Math.floor(rr()*10),hat:2},null);a.position.set(HW.x+x,.85,HW.z+z+.3);a.rotation.set(-1.25,Math.PI,0);DY.add(a);}
+  // ヨット・イルカ
+  for(const [x,z,c] of[[-60,135,0xff6b6b],[40,142,0x4dabf7],[95,112,0xffd43b],[-110,60,0x69db7c]]){const g=new THREE.Group();g.position.set(HW.x+x,SEAY,HW.z+z);DY.add(g);const h=new THREE.Mesh(new THREE.BoxGeometry(1.4,.6,4),lam(0xffffff));h.position.y=.2;g.add(h);const m2=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,5,6),lam(0xdee2e6));m2.position.y=2.7;g.add(m2);
+    const sl=new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.6,.1),new THREE.Vector3(0,5,.1),new THREE.Vector3(0,.6,1.9)]),new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide}));sl.geometry.computeVertexNormals();g.add(sl);g.rotation.y=rr()*6;RS.boats.push({g,ph:rr()*6,x:HW.x+x,z:HW.z+z});}
+  for(let k=0;k<3;k++){const g=new THREE.Group();const bd=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),lam(0x7a8a99));bd.scale.set(.6,.6,2.2);g.add(bd);const fn=new THREE.Mesh(new THREE.ConeGeometry(.25,.6,4),lam(0x7a8a99));fn.position.set(0,.45,0);g.add(fn);const tl=new THREE.Mesh(new THREE.BoxGeometry(1,.06,.35),lam(0x7a8a99));tl.position.z=-1.1;g.add(tl);g.visible=false;DY.add(g);RS.dolph.push({g,t:k*2.3,cx:HW.x-20+k*25,cz:HW.z+128+k*6});}
+  // かんこうきゃくを ふやす
+  {const spots=()=>pick([HWL(0,66),...HWX.shops,HWL(-10,82),HWL(20,82),HWL(0,20),HWL(-26,57),HWL(30,70),HWL(-30,76),HWL(30,80),HWL(-40,34)]);
+    for(let k=0;k<5;k++){const ap={skin:Math.floor(rr()*4),hair:Math.floor(rr()*4),hairC:Math.floor(rr()*7),shirt:Math.floor(rr()*10),pants:Math.floor(rr()*10),hat:Math.floor(rr()*5)};const a=makeAvatar(ap,null);const s=spots();a.position.set(s.x,.35,s.z);scene.add(a);HWX.vis.push(a);
+      const le=new THREE.Mesh(new THREE.TorusGeometry(.3,.07,6,14),lam(pick([0xff8fab,0xffd43b,0xb197fc,0x69db7c])));le.rotation.x=Math.PI/2;le.position.y=1.42;a.add(le);HWX.tour.push({g:a,x:s.x,z:s.z,tg:spots(),w:rr()*4});}}
+  mergeStatic(G);}
+// ---------- ホテルの フロント ----------
+hawHotel=function(){const dk=new Date().toDateString();SAVE.hotel=SAVE.hotel||{};const key=SAVE.hotel.hkey&&SAVE.hotel.hkey.d===dk?SAVE.hotel.hkey:null;
+  shopPanel('🛎️ アロハ リゾート フロント',key?`<p>おかえりなさいませ。<br>${key.t==='suite'?'👑 ロイヤル スイート':'🌅 オーシャンビュー'}の かぎを おもちです。</p><p class="sm">おくの 🛗エレベーターで おへやへ どうぞ。${key.slept?'（きょうは もう おやすみに なりました）':'ベッドで ねると エネルギー まんたん。'}</p>`:
+   `<p>アロハ〜！ ようこそ アロハ リゾートへ。</p><div class="shop"><button data-hr="ocean">🌅 オーシャンビュー<small>3,000コイン ／ うみが みえる へや・⚡まんたん・フルーツ</small></button><button data-hr="suite">👑 ロイヤル スイート<small>10,000コイン ／ ジャグジー・ミニバー・⚡まんたん・ケーキ</small></button></div><p class="sm">チェックインしたら おくの 🛗エレベーターで おへやへ。プールは ホテルの にしがわ だよ。</p>`);
+  $('#panel').onclick=e=>{const b=e.target.closest('[data-hr]');if(!b)return;const t=b.dataset.hr;if(!pay(t==='suite'?10000:3000))return;SAVE.hotel.hkey={d:dk,t,slept:0};SAVE.haw.rev+=t==='suite'?10000:3000;save();sfx.big();emote(RS.recep,'happy');bubble(RS.recep,'ごゆっくり どうぞ！');
+    bigCard('🔑','チェックイン かんりょう！','おくの 🛗エレベーターで おへやへ');$('#panel').classList.remove('show');};};
+function hotelKey(){const k=SAVE.hotel&&SAVE.hotel.hkey;return k&&k.d===new Date().toDateString()?k:null;}
+function elevTo(dest){if(ELEV)return;ELEV=1;BLOCK=true;const ov=document.createElement('div');ov.style.cssText='position:absolute;inset:0;z-index:30;background:#2b2f33;color:#ffe8a8;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 22px "M PLUS Rounded 1c",sans-serif;opacity:0;transition:opacity .4s';
+  ov.innerHTML=`<div style="font-size:60px">🛗</div><div>${dest==='suite'?'⬆️ 30かい スイートへ':'⬇️ ロビーへ'}</div>`;$('#app').appendChild(ov);requestAnimationFrame(()=>ov.style.opacity=1);tone(880,880,.12,'sine',.05);tone(660,660,.15,'sine',.05,.18);
+  setTimeout(()=>{if(dest==='suite'){P.x=SU.x-SU.hw+1.6;P.z=SU.z+2.5;P.r=Math.PI/2;}else{P.x=HWX.elev.x;P.z=HWX.elev.z+.6;P.r=0;}tone(1046,1046,.2,'sine',.05);},700);
+  setTimeout(()=>{ov.style.opacity=0;setTimeout(()=>ov.remove(),450);ELEV=null;BLOCK=false;if(dest==='suite'){toast('👑 ロイヤル スイートへ ようこそ！');speak('すてきな おへや！');}},1400);}
+function waterSlide(){SLIDE={t0:null};RIDE={k:'slide'};BLOCK=true;sfx.pop();speak('いくよー！');}
+function resortAction(){if(ELEV)return{label:'🛗 …',run:()=>{}};if(SLIDE)return{label:'🌊 すべってる！',run:()=>{}};if(RIDE||DRIVE||!inHawaii(P.x,P.z))return null;
+  if(inSuite(P.x,P.z)){const S=(x,z,r)=>Math.hypot(P.x-(SU.x+x),P.z-(SU.z+z))<r;
+    if(S(-SU.hw+.6,2.5,2.2))return{label:'🛗 ロビーへ もどる',run:()=>elevTo('lobby')};
+    if(S(4,-3.9,2.8)){const k=hotelKey();return{label:'🛏️ ねる',run:()=>{const kk=hotelKey();if(!kk){toast('チェックインが ひつようだよ');return;}if(kk.slept){toast('きょうは もう ねたよ');return;}kk.slept=1;save();hotelSleep(kk.t==='suite'?'suite':'std');if(kk.t!=='suite')setTimeout(()=>{addItem('mango');addItem('pine');},2700);}};}
+    if(S(-4,-5,2.2)){const n=TVCH.length;return{label:RS.ch?`📺 ${RS.ch}ch ${TVCH[RS.ch-1].n} → つぎ`:'📺 テレビを つける',run:()=>tvNext()};}
+    if(S(5.6,3.4,2.4))return{label:'🛁 ジャグジー',run:()=>{const kk=hotelKey();emote(meObj,'happy');bubble(meObj,'あ〜 ごくらく〜');if(kk&&!kk.jac){kk.jac=1;SAVE.en=Math.min(100,(SAVE.en||0)+10);save();toast('⚡ ＋10 さっぱり！');}}};
+    if(S(8.5,0,2))return{label:'🍹 ミニバー',run:()=>{const kk=hotelKey();if(!kk){toast('チェックイン してね');return;}if(kk.bar){toast('きょうの ミニバーは もう のんだよ');return;}kk.bar=1;save();addItem('drink',kk.t==='suite'?3:1);sfx.get();toast('🍹 トロピカル ドリンクを もらった');}};
+    return null;}
+  if(HWX.elev&&Math.hypot(P.x-HWX.elev.x,P.z-HWX.elev.z)<2.6)return{label:'🛗 おへやへ（エレベーター）',run:()=>{if(!hotelKey()){toast('🛎️ さきに フロントで チェックイン してね');return;}elevTo('suite');}};
+  if(RS.bar&&Math.hypot(P.x-RS.bar.x,P.z-RS.bar.z)<2.4)return{label:'🍹 プール バー',run:()=>{if(!pay(300))return;addItem('drink');SAVE.haw.rev+=300;save();sfx.coin();toast('🍹 トロピカル ドリンクを かった！');}};
+  if(RS.sl&&Math.hypot(P.x-RS.sl.base.x,P.z-RS.sl.base.z)<2.2&&!SWIM)return{label:'🌊 ウォーター スライダー',run:waterSlide};
+  if(RS.huts)for(const h of RS.huts)if(Math.hypot(P.x-h.x,P.z-h.z)<2.6)return{label:'🏖️ うみの いえ',run:()=>{shopPanel('🏖️ うみの いえ',`<div class="shop"><button data-hh2="drink">🍹 トロピカル ドリンク<small>300コイン</small></button><button data-hh2="shave">🍧 かきごおり<small>300コイン</small></button><button data-hh2="pine">🍍 パイナップル<small>500コイン</small></button></div>`);
+    $('#panel').onclick=e=>{const b=e.target.closest('[data-hh2]');if(!b)return;const k=b.dataset.hh2,p=k==='pine'?500:300;if(!pay(p))return;addItem(k);SAVE.haw.rev+=p;save();sfx.coin();toast(`${ITEMS[k].e} ${ITEMS[k].n}を かった！`);};}};
+  return null;}
+{const _va=v3Action;v3Action=function(){const a=resortAction();if(a)return a;if(SLIDE||ELEV)return null;return _va();};}
+{const _w=whereNow;whereNow=function(){if(inSuite(P.x,P.z))return 'アロハ リゾート・スイート';if(inLobby(P.x,P.z))return 'アロハ リゾート・ロビー';if(inPool(P.x,P.z)||onDeck(P.x,P.z))return 'アロハ リゾート・プール';return _w();};}
+function stepResort(dt,t){if(!RS.up)return;const inH=inHawaii(P.x,P.z),night=!!scene.userData.night;
+  RS.up.visible=inH&&!inLobby(P.x,P.z);for(const g of RS.glow)g.visible=inH&&(night||g.userData.always===1&&inLobby(P.x,P.z));
+  if(!inH)return;
+  if(inSuite(P.x,P.z)&&!CAMM){const tg=new THREE.Vector3(P.x,SU.y+(CAMZ?4.6:12.5),P.z+(CAMZ?8:13.5));if(!RS.cam||RS.cam.distanceTo(tg)>40)RS.cam=tg.clone();RS.cam.lerp(tg,Math.min(1,dt*5));camera.position.copy(RS.cam);camera.lookAt(P.x,SU.y+1,P.z+1);}else RS.cam=null;
+  if(RS.pw)RS.pw.material.opacity=.58+Math.sin(t*1.5)*.05;
+  stepTV(dt,t);
+  for(const b of RS.bub){b.t+=dt*.8;if(b.t>1){b.t=0;b.a=Math.random()*6.28;b.r=Math.random()*1.1;}b.m.position.set(5.6+Math.cos(b.a)*b.r,.66+b.t*.25,3.4+Math.sin(b.a)*b.r);b.m.scale.setScalar(1-b.t*.6);}
+  for(const s of RS.swim){s.ph+=dt;s.g.position.set(HW.x+s.x+Math.sin(s.ph*.4)*5,RZ.pool.s-.95+Math.sin(s.ph*2)*.05,HW.z+s.z+Math.cos(s.ph*.3));s.g.rotation.y=Math.cos(s.ph*.4)>0?Math.PI/2:-Math.PI/2;s.g.userData.arms.forEach((a,i)=>a.rotation.x=Math.sin(s.ph*5+i*Math.PI)*2.2);}
+  for(const b of RS.boats){b.g.position.y=SEAY-.1+Math.sin(t*1.2+b.ph)*.15;b.g.rotation.z=Math.sin(t*.9+b.ph)*.06;b.g.position.x=b.x+Math.sin(t*.05+b.ph)*12;}
+  for(const d of RS.dolph){d.t+=dt;const c=d.t%6;if(c<1.4){const k=c/1.4;d.g.visible=true;d.g.position.set(d.cx+k*7,SEAY+Math.sin(k*Math.PI)*2.4-.3,d.cz);d.g.rotation.set(-Math.cos(k*Math.PI)*.9,Math.PI/2,0);if(c<dt*1.5)splash(d.cx,d.cz,6);}else d.g.visible=false;}
+  if(RS.recep&&Math.hypot(P.x-RS.recep.position.x,P.z-RS.recep.position.z)<20){animAvatar(RS.recep,dt,false,1);animAvatar(RS.recep2,dt,false,1);}
+  if(SLIDE&&meObj){if(SLIDE.t0==null)SLIDE.t0=t;const k=Math.min(1,(t-SLIDE.t0)/3.2);const p=RS.sl.cv.getPointAt(k),tg=RS.sl.cv.getTangentAt(Math.min(.999,k));meObj.position.set(p.x,p.y-.15,p.z);meObj.rotation.set(0,Math.atan2(tg.x,tg.z),0);sitPose(meObj,true);meObj.userData.arms.forEach(a=>{a.rotation.x=-2.8;a.rotation.z=0;});P.x=p.x;P.z=p.z;
+    if(k<.05&&!SLIDE.s){SLIDE.s=1;bubble(meObj,'ひゃっほー！');}if(k>=1){SLIDE=null;RIDE=null;BLOCK=false;splash(P.x,P.z,16);noiseHit(.3,500,.15);P.x=HW.x-22.5;P.z=HW.z+46.6;meObj.rotation.set(0,P.r,0);emote(meObj,'happy');}}}
+{const _ss=stepSeason;stepSeason=function(dt,t){_ss(dt,t);if(PART&&inHawaii(P.x,P.z))PART.visible=false;};}
+
+// ---------- テレビ(プログラムで うごく ばんぐみ) ----------
+const TVCH=[{n:'てんきよほう',say:'ハワイの てんきよほう。きょうも あしたも はれ！'},{n:'うみの なか',say:'うみの なかの せかいです'},{n:'しまの ニュース',say:'きんこんかん ニュースの じかんです'},{n:'フラ ショー',say:'フラ ショーを おたのしみください'},{n:'ライブカメラ',say:'ビーチの ライブカメラです'}];
+function tvNext(){RS.ch=(RS.ch||0)+1;if(RS.ch>TVCH.length){RS.ch=0;RS.tvM.map=null;RS.tvM.color.set(0x0b0b0b);RS.tvM.needsUpdate=true;tone(300,120,.12,'sine',.04);return;}
+  RS.tvM.color.set(0xffffff);RS.tvM.map=RS.ch===5?tvRT().texture:RS.tvt;RS.tvM.needsUpdate=true;RS.tvT=0;tone(700,900,.06,'square',.03);speak(TVCH[RS.ch-1].say);}
+function tvRT(){if(!RS.rt){RS.rt=new THREE.WebGLRenderTarget(320,180);RS.lc=new THREE.PerspectiveCamera(55,16/9,.5,400);}return RS.rt;}
+const TVF={fish:Array.from({length:9},(_,i)=>({x:Math.random()*320,y:30+Math.random()*120,v:20+Math.random()*40,c:['#ff922b','#ffd43b','#74c0fc','#ff8787','#b2f2bb'][i%5],s:.7+Math.random()*.8}))};
+function stepTV(dt,t){if(!RS.ch||!inSuite(P.x,P.z))return;RS.tvT=(RS.tvT||0)+dt;
+  if(RS.ch===5){if(RS.tvT>.25){RS.tvT=0;const lc=RS.lc;const a=t*.05;lc.position.set(HW.x+Math.sin(a)*30,9,HW.z+112+Math.cos(a)*4);lc.lookAt(HW.x,4,HW.z+60);
+      const sv=meObj.visible;renderer.setRenderTarget(RS.rt);renderer.render(scene,lc);renderer.setRenderTarget(null);}return;}
+  if(RS.tvT<1/15)return;RS.tvT=0;const c=RS.tvc.getContext('2d'),W=320,H=180;c.save();
+  if(RS.ch===1){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#4dabf7');g.addColorStop(1,'#d0ebff');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle='#ffd43b';c.beginPath();c.arc(70,70,26+Math.sin(t*3)*2,0,7);c.fill();c.strokeStyle='#ffd43b';c.lineWidth=4;for(let k=0;k<8;k++){const a=k/8*6.28+t;c.beginPath();c.moveTo(70+Math.cos(a)*34,70+Math.sin(a)*34);c.lineTo(70+Math.cos(a)*44,70+Math.sin(a)*44);c.stroke();}
+    c.fillStyle='#fff';for(const [x,y,r] of[[160,50,18],[180,45,22],[200,52,16]]){c.beginPath();c.arc((x+t*15)%380-30,y,r,0,7);c.fill();}
+    c.fillStyle='#1c3a7a';c.font='bold 22px sans-serif';c.fillText('ハワイの てんき',150,110);c.font='bold 30px sans-serif';c.fillStyle='#e03131';c.fillText('はれ 28℃',150,148);c.fillStyle='#1c7ed6';c.font='bold 16px sans-serif';c.fillText('なみ：おだやか  かぜ：よわい',20,170);}
+  else if(RS.ch===2){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1c7ed6');g.addColorStop(1,'#0b3d6b');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.globalAlpha=.25;c.fillStyle='#fff';for(let k=0;k<6;k++){c.beginPath();c.moveTo(k*60+Math.sin(t+k)*10,0);c.lineTo(k*60+40,H);c.lineTo(k*60+20,H);c.fill();}c.globalAlpha=1;
+    c.fillStyle='#e9c46a';c.fillRect(0,H-18,W,18);for(let k=0;k<6;k++){c.fillStyle='#2f9e44';const x=20+k*55;c.beginPath();c.moveTo(x,H-18);c.quadraticCurveTo(x+Math.sin(t*2+k)*10,H-60,x+6,H-80);c.lineWidth=5;c.strokeStyle='#2f9e44';c.stroke();}
+    for(const f of TVF.fish){f.x+=f.v*dt*4;if(f.x>360)f.x=-40;const y=f.y+Math.sin(t*2+f.v)*6;c.fillStyle=f.c;c.beginPath();c.ellipse(f.x,y,16*f.s,9*f.s,0,0,7);c.fill();c.beginPath();c.moveTo(f.x-14*f.s,y);c.lineTo(f.x-26*f.s,y-8*f.s);c.lineTo(f.x-26*f.s,y+8*f.s);c.fill();c.fillStyle='#000';c.beginPath();c.arc(f.x+8*f.s,y-2*f.s,2,0,7);c.fill();}
+    c.fillStyle='rgba(255,255,255,.7)';for(let k=0;k<10;k++){const bx=(k*37)%W,by=H-((t*30+k*40)%H);c.beginPath();c.arc(bx,by,3,0,7);c.fill();}}
+  else if(RS.ch===3){c.fillStyle='#1c3a7a';c.fillRect(0,0,W,H);c.fillStyle='#e03131';c.fillRect(0,0,W,28);c.fillStyle='#fff';c.font='bold 18px sans-serif';c.fillText('きんこんかん ニュース',10,20);
+    c.fillStyle='#ffe8cc';c.beginPath();c.arc(70,92,24,0,7);c.fill();c.fillStyle='#343a40';c.beginPath();c.arc(70,80,25,Math.PI,0);c.fill();c.fillStyle='#495057';c.fillRect(40,118,60,40);c.fillStyle='#000';c.fillRect(60,92,4,4);c.fillRect(76,92,4,4);c.fillRect(64,104+Math.abs(Math.sin(t*8))*3,12,3);
+    c.fillStyle='#fff';c.font='bold 15px sans-serif';const news=[`ハワイの かんこうきゃく ふえる`,`きょうの らいとう ${SAVE.haw.vis}かい`,`アロハ リゾート だいにんき`,`キラウエかざん けむり すこし`];c.fillText(news[Math.floor(t/4)%news.length],120,85);c.fillText(new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}),120,110);
+    c.fillStyle='#ffd43b';c.fillRect(0,H-26,W,26);c.fillStyle='#1c3a7a';c.font='bold 15px sans-serif';const tk='　📢 きんこんかん島から ハワイ島へ ひこうき まいにち うんこう ちゅう　🌺 プールの スライダー オープン！　🏝️ うみの いえで かきごおり はんばい ちゅう';c.fillText(tk,W-((t*60)%(W+900)),H-8);}
+  else if(RS.ch===4){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#ff922b');g.addColorStop(.6,'#f783ac');g.addColorStop(1,'#5f3dc4');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle='#ffd43b';c.beginPath();c.arc(W/2,H*.62,40,Math.PI,0);c.fill();c.fillStyle='#2b2140';c.fillRect(0,H*.62,W,H);
+    for(let k=0;k<3;k++){const x=80+k*80,sw=Math.sin(t*3+k)*6,y=H*.62;c.fillStyle='#1a1028';c.beginPath();c.arc(x+sw*.3,y-62,9,0,7);c.fill();c.fillRect(x-5+sw*.5,y-54,10,24);
+      c.strokeStyle='#1a1028';c.lineWidth=5;for(const s of[-1,1]){c.beginPath();c.moveTo(x+sw*.5,y-50);c.quadraticCurveTo(x+s*16,y-56+Math.sin(t*3+k+s)*10,x+s*28,y-48+Math.sin(t*3+k+s*1.5)*14);c.stroke();}
+      c.fillStyle='#2f9e44';c.beginPath();c.moveTo(x-12+sw,y-30);c.lineTo(x+12+sw,y-30);c.lineTo(x+16+sw*1.4,y-8);c.lineTo(x-16+sw*1.4,y-8);c.fill();c.fillStyle='#1a1028';c.fillRect(x-6,y-8,4,8);c.fillRect(x+2,y-8,4,8);}
+    c.fillStyle='#fff';c.font='bold 18px sans-serif';c.fillText('🌺 フラ ショー',10,24);}
+  c.restore();RS.tvt.needsUpdate=true;}
+
+initScene();initTrans();initTown();initInsure();buildTower();buildPark();buildMarina();buildDream();buildStreetLamps();buildAirport();buildHawaii();buildJetSpots();buildResort();initGfx();buildShores();addVillagers();resize();dayNight();applySeason();setInterval(dayNight,30000);setInterval(()=>{if(!OVR&&(seasonOf(new Date())!==SEASON||eventOf(new Date())!==EVENT))applySeason();},600000);editorShow();requestAnimationFrame(frame);
+window.ISL={RZ,SU,RS,inSuite,inPool,elevTo,waterSlide,get SLIDE(){return SLIDE},hawHotel:()=>hawHotel(),get JET(){return JET},jetStart,jetLand,jetMenu,JETP,yAt,onPier,houseBlock,townBlock,bizBlock,SOLID,resolve,HW,AP,HWX,fly,get FL(){return FL},get SURF(){return SURF},get TOUR(){return TOUR},surfStart,tourStart,inHawaii,hwH,get scene(){return scene},get renderer(){return renderer},PH,get CAMM(){return CAMM},openPhone,camStart,camEnd,takePhoto,photoList,callTaxi,mailSend,openBigMap,closeBigMap,whereNow,BM,DL,DQ,get DR(){return DR},rideStart,hotelMenu,dayNight,setNow(v){OVR=v;dayNight();},NIGHTVIS,MAR,BOATS,get BOAT(){return BOAT},boardBoat,leaveBoat,marinaMenu,DOCKED,get fishing(){return fishing},P,R,isWaterAt,get SWIM(){return SWIM},PK,PQ,parkStart,parkAction,get PU(){return PU},setTool,get TOOL(){return TOOL},dig,spear,nearSFish,SFISH,openToolShop,TRD,tradeRecv,openTradeTo,inKeibaArea,KB,HOLES,ITEMS,OTHERS,SAVE,action,contextAction,hit,LOTS,get LOTDATA(){return LOTDATA},TREES,openShop,lotAction,renderLot,IN,VG,enterHouse,talkOpen,openCal,applySeason,placeStart,confirmPlace,roomMenu,get INDOOR(){return INDOOR},get TALK(){return TALK},setOVR(v){OVR=v;applySeason();},houseMenu,HL,TRAIN,SHIP,STA,PIERS,SI,get RIDE(){return RIDE},transAction,trainNow,shipNow,openBank,checkLoan,loanOwed,BANK,SHOPS,NPCCARS,get BUS(){return BUS},TOWNP,openShopK,townAction,enterCar,exitCar,get DRIVE(){return DRIVE},get MYCAR(){return MYCAR},openTaxi,TAXI_STANDS,BUS_STOPS,get GUIDE(){return GUIDE},openMarche,TLIGHT,CH,get CHB(){return CHB},startJob,get JOB(){return JOB},chPanel,depBal,JOBS,jobAction,addEnergy,LOTI,LOTT,BIZ,bizAccum,bizMenu,bizBuildMenu,TW,get TWR(){return TWR},openInsure,insDaily,INS,get SIT(){return SIT},STEPS,SEATS,stepAt,get SWIM(){return SWIM},isWaterAt,setAxe,get axeOn(){return axeOn},KB,kNow,raceInfo,openKeiba,settleBets,get KBG(){return KBG},KHORSE,openFamily,tryBaby,getSick,myAge,checkAge,marry,lifeRecv,KIDG,openEat,energyMul,RING,get BOXF(){return BOXF},boxStart,openBoxing,BOXWAIT,get BOXW(){return BOXW}};
 
 if(isBanned())showBan();
 
