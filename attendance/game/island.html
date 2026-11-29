@@ -465,7 +465,7 @@ function frame(){
     // 通信
     netT+=dt;const st=`${P.x.toFixed(1)},${P.z.toFixed(1)},${P.r.toFixed(1)}`;
     if(net.ch&&((netT>(BOXF?.1:.25)&&st!==lastSent)||netT>3)){netT=0;lastSent=st;net.send('p',{id:ME.id,n:SAVE.name,ap:SAVE.ap,x:+P.x.toFixed(2),z:+P.z.toFixed(2),r:+P.r.toFixed(2),m:P.v>0?1:0,c:DRIVE?{m:DRIVE.m,c:DRIVE.c}:0,e:Math.round(SAVE.en||0)});}
-    $('#act').textContent=contextAction();
+    if((GT.af=(GT.af||0)+1)%4===0)$('#act').textContent=contextAction();
   }
   // ほかの人
   for(const [id,o] of OTHERS){if(t-o.seen>12&&!o.bot){scene.remove(o.g);OTHERS.delete(id);continue;}
@@ -482,7 +482,7 @@ function frame(){
     b.g.children.forEach(w=>w.rotation.y=w.userData.s*Math.abs(Math.sin(b.t*14))*1.2);b.g.rotation.y=Math.atan2(b.vx,b.vz);}
   // 海の波
   water.userData.foam.material.opacity=.35+Math.sin(t*1.5)*.15;water.userData.foam.scale.setScalar(1+Math.sin(t*1.5)*.006);
-  stepFish(dt);stepTrees(dt);stepBall(dt);stepLots(dt);stepTrans(dt,t);stepTown(dt,t);stepVillagers(dt,t);stepSeason(dt,t);drawMap();
+  stepFish(dt);stepTrees(dt);stepBall(dt);stepLots(dt);stepTrans(dt,t);stepTown(dt,t);stepVillagers(dt,t);stepSeason(dt,t);if((GT.mf=(GT.mf||0)+1)%3===0)drawMap();
   stepGfx(dt,t);draw(scene,camera);requestAnimationFrame(frame);
 }
 // ---- にぎやか(コンピュータの住人) ----
@@ -2414,7 +2414,7 @@ $('#chat').onclick=()=>{$('#phr').classList.toggle('show');if($('#phr').classLis
 $('#clog').onclick=()=>{$('#clog').classList.toggle('open');drawLog();};
 
 // ===================== gfx: グラフィック きょうか =====================
-let Q=localStorage.kk_isl_q||'high';
+let Q=localStorage.kk_isl_q2||'low';
 let COMP=null,RPASS=null,BLOOM=null,SKY=null,STARS=null,CLOUDS=null,SPARK=null,WATERU=null,SUNSPR=null,MOONSPR=null;
 const GT={t:0};
 // アニメ風の トゥーン シェーディング
@@ -2495,12 +2495,12 @@ function buildComposer(){
   COMP.addPass(new THREE.ShaderPass(GRADE));COMP.setSize(w,h);
 }
 function draw(sc,cam){if(Q==='high'&&COMP){RPASS.scene=sc;RPASS.camera=cam;BLOOM.strength=sc===scene?(scene.userData.night?.7:.22):.3;BLOOM.threshold=scene.userData.night?.8:.93;COMP.render();}else renderer.render(sc,cam);}
-function applyQ(){renderer.setPixelRatio(Q==='high'?Math.min(1.75,window.devicePixelRatio||1):Math.min(1,window.devicePixelRatio||1));
+function applyQ(){GT.noSh=0;sun.castShadow=true;renderer.setPixelRatio(Q==='high'?Math.min(1.75,window.devicePixelRatio||1):Math.min(1,window.devicePixelRatio||1));
   sun.shadow.mapSize.set(Q==='high'?2048:1024,Q==='high'?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
   if(Q==='high'&&!COMP)buildComposer();if(GRASS)GRASS.visible=Q==='high';resize();if(COMP)COMP.setSize(window.innerWidth,window.innerHeight);
   $('#qb').textContent=Q==='high'?'✨':'🔋';$('#qb').title=Q==='high'?'きれい モード':'かるい モード';}
 window.addEventListener('resize',()=>{if(COMP)COMP.setSize(window.innerWidth,window.innerHeight);});
-$('#qb').onclick=()=>{Q=Q==='high'?'low':'high';localStorage.kk_isl_q=Q;applyQ();toast(Q==='high'?'✨ きれい モード':'🔋 かるい モード（うごきが かるく なるよ）');};
+$('#qb').onclick=()=>{Q=Q==='high'?'low':'high';localStorage.kk_isl_q2=Q;applyQ();toast(Q==='high'?'✨ きれい モード':'🔋 かるい モード（うごきが かるく なるよ）');};
 // あさ・ひる・ゆうがた・よるの そら
 {const _dn=dayNight;dayNight=function(){_dn();if(!SKY)return;
   const d=NOW(),h=d.getHours()+d.getMinutes()/60;const day=Math.max(0,Math.min(1,Math.sin((h-6)/12*Math.PI)*1.4));
@@ -2522,7 +2522,10 @@ function stepGfx(dt,t){GT.t=t;if(WATERU)WATERU.value=t;WINDU.value=t;
   // 木の ゆれ
   for(let i=0;i<TREES.length;i++){const tr=TREES[i];if(tr.dead||tr.shake>0)continue;tr.crown.rotation.z=Math.sin(t*1.1+i*1.7)*.022;tr.crown.rotation.x=Math.cos(t*.9+i)*.015;}
   // かるさ チェック
-  GT.n=(GT.n||0)+1;GT.acc=(GT.acc||0)+dt;if(GT.acc>5){const fps=GT.n/GT.acc;GT.n=0;GT.acc=0;if(Q==='high'&&fps<24){GT.low=(GT.low||0)+1;if(GT.low>=2){Q='low';localStorage.kk_isl_q=Q;applyQ();toast('🔋 うごきを かるく したよ（✨で もどせる）');}}else GT.low=0;}
+  GT.n=(GT.n||0)+1;GT.acc=(GT.acc||0)+dt;if(GT.acc>5){const fps=GT.n/GT.acc;GT.n=0;GT.acc=0;if(Q==='high'&&fps<34){GT.low=(GT.low||0)+1;if(GT.low>=2){Q='low';localStorage.kk_isl_q2=Q;applyQ();toast('🔋 うごきを かるく したよ（✨で もどせる）');}}else GT.low=0;
+    if(Q==='low'&&!RIDE){if(fps<30){GT.lc=(GT.lc||0)+1;if(GT.lc>=2){GT.lc=0;
+      if(sun.castShadow){sun.castShadow=false;GT.noSh=1;toast('🔋 かげを けして かるく したよ');}
+      else if(renderer.getPixelRatio()>.8){renderer.setPixelRatio(.75);resize();toast('🔋 がめんを すこし あらく して かるく したよ');}}}else GT.lc=0;}}
 }
 function initGfx(){buildSky();upgradeWater();addGrass();addWind();renderer.shadowMap.type=THREE.PCFSoftShadowMap;const sc=sun.shadow.camera;sc.left=-26;sc.right=26;sc.top=26;sc.bottom=-26;sc.updateProjectionMatrix();sun.shadow.radius=3;applyQ();dayNight();}
 
@@ -3295,6 +3298,16 @@ function dreamAction(){
   if(Math.hypot(P.x-DQ.hotel.door.x,P.z-DQ.hotel.door.z)<3)return{label:'ホテル 🏨',run:hotelMenu};
   return null;}
 {const _va=v3Action;v3Action=function(){const a=dreamAction();if(a)return a;return _va();};}
+// ---------- ドリームランドの 1おくコイン たからばこ(ひとり 1かい だけ) ----------
+const GOKU={x:DL.x-20.5,z:DL.z-1.5,coins:100000000,g:null};
+function buildGoku(){try{const c=fbuild('chest');c.scale.setScalar(1.7);c.position.set(GOKU.x,hgt(GOKU.x,GOKU.z),GOKU.z);c.rotation.y=Math.PI/2;scene.add(c);GOKU.g=c;addSolid(GOKU.x,GOKU.z,1);
+  const bm=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,14,12,1,true),new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));bm.position.set(0,7,0);bm.scale.set(1/1.7,1/1.7,1/1.7);c.add(bm);GOKU.beam=bm;
+  if(c.userData.gold)c.userData.gold.visible=!SAVE.goku;bm.visible=!SAVE.goku;}catch(e){}}
+{const _bd=buildDream;buildDream=function(){_bd.apply(this,arguments);buildGoku();};}
+function gokuAction(){if(!GOKU.g||Math.hypot(P.x-GOKU.x,P.z-GOKU.z)>3.4)return null;
+  if(SAVE.goku)return{label:'たからばこ（からっぽ）',run:()=>toast('たからばこは もう からっぽ。ひとり 1かいだけ だよ')};
+  return{label:'たからばこを あける 🧰✨',run:()=>{if(SAVE.goku)return;SAVE.goku=1;SAVE.coins+=GOKU.coins;save();updateHud();sfx.big();stars(GOKU.x,2,GOKU.z);stars(GOKU.x,3,GOKU.z);if(GOKU.beam)GOKU.beam.visible=false;if(GOKU.g.userData.gold)GOKU.g.userData.gold.visible=false;bigCard('🧰💰',`${GOKU.coins.toLocaleString()}コイン ゲット！`,'ひとり 1かいだけ。もう からっぽ');speak('いちおくコイン みつけました');}};}
+{const _vg=v3Action;v3Action=function(){const a=gokuAction();if(a)return a;return _vg();};}
 function rideLite(on){try{if(on){if(DQ.lite)return;DQ.lite={far:camera.far,ff:scene.fog.far,sh:sun.castShadow,pr:renderer.getPixelRatio()};camera.far=180;camera.updateProjectionMatrix();scene.fog.far=Math.min(scene.fog.far,175);sun.castShadow=false;renderer.setPixelRatio(Math.min(1,devicePixelRatio||1));if(typeof resize==='function')resize();}
   else if(DQ.lite){const L=DQ.lite;DQ.lite=null;camera.far=L.far;camera.updateProjectionMatrix();scene.fog.far=L.ff;sun.castShadow=L.sh;renderer.setPixelRatio(L.pr);if(typeof resize==='function')resize();}}catch(e){}}
 function rideStart(k){if(DR)return;if(SAVE.en!=null&&SAVE.en<5){toast('つかれすぎ… すこし やすもう');return;}if(!pay(RIDES[k].p))return;if(typeof TOOL!=='undefined'&&TOOL)setTool(null);
