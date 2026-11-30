@@ -115,6 +115,9 @@ for(let r=0;r<6;r++)for(let c=6;c<8;c++)_addLot(100+r*2+(c-6),c,r,'biz');
 // 新しい しょうぎょうち(南東と東はし): 番号は 200〜 と 300〜(いまの とちの 番号は かえない)
 for(let r=7;r<=10;r++){const cs=r===7?[1,2,3,4,5,6,7]:r===8?[1,2,3,4,5,6]:r===9?[1,2,3,4,5]:[2,3,4];cs.forEach(c=>_addLot(200+(r-7)*10+c,c,r,'biz'));}
 for(let r=0;r<6;r++)_addLot(300+r,8,r,'biz');
+// とうきょう エリア(とおくの べつマップ x=-3000): 400〜421=しょうぎょうち / 430〜440=たくち
+const TK={x:-3000,z:0,hw:120,hd:80};function inTokyo(x,z){return x<-1500;}
+for(let r=0;r<11;r++){const z=TK.z-70+r*14;for(let c=0;c<2;c++){const L={i:400+r*2+c,cx:TK.x+14+c*14,cz:z,t:'biz',f:c?1:-1};LOTS.push(L);LOTI[L.i]=L;}{const L={i:430+r,cx:TK.x-14,cz:z,t:'home',f:-1};LOTS.push(L);LOTI[L.i]=L;}}
 const LOTT={home:{n:'たくち',p:1000,max:3,tiles:8},farm:{n:'のうち',p:800,max:2,tiles:24},biz:{n:'しょうぎょうち',p:3000,max:2,tiles:0}};
 const LOTW=12;const inLotArea=(x,z)=>(x>36&&x<150&&z<62&&z>-38)||(x>50&&x<150&&z>=62&&z<118)||(x>=150&&x<164&&z>-38&&z<48);
 let renderer,scene,camera,sun,hemi,clock=new THREE.Clock();
@@ -3788,7 +3791,7 @@ function hawAction(){if(FL)return{label:'ひこうちゅう ✈️',run:()=>{}};
 {const _ct=callTaxi;callTaxi=function(){if(inHawaii(P.x,P.z)){toast('ハワイでは タクシーは ないよ（あるこう！）');return;}return _ct();};}
 // ---------- まいフレーム ----------
 function stepHawaii(dt,t){stepFlight(dt,t);stepTour(dt,t);const inH=inHawaii(P.x,P.z);
-  if(water&&!FL&&!(typeof JET!=='undefined'&&JET)){const wx=inH?HW.x:0;if(water.position.x!==wx)water.position.x=wx;}
+  if(water&&!FL&&!(typeof JET!=='undefined'&&JET)){const wx=inH?HW.x:(inTokyo(P.x,P.z)?TK.x:0);if(water.position.x!==wx)water.position.x=wx;}
   const vis=inH||!!FL||(typeof JET!=='undefined'&&JET&&P.x>1400);if(HWX.shown!==vis){HWX.shown=vis;HWX.vis.forEach(o=>o.visible=vis);}
   if(!inH)return;
   if(HWX.foam)HWX.foam.material.uniforms.t.value=t;
@@ -3826,7 +3829,7 @@ function stepHawaii(dt,t){stepFlight(dt,t);stepTour(dt,t);const inH=inHawaii(P.x
 {const _d=destList;destList=function(){const D=_d();D.push({n:'✈️ くうこう',x:0,z:-186});return D;};}
 {const _fw=facingWater;facingWater=function(){if(inHawaii(P.x,P.z)){if(SWIM||SURF)return false;const fx=P.x+Math.sin(P.r)*3,fz=P.z+Math.cos(P.r)*3;return !isWaterAt(P.x,P.z)&&isWaterAt(fx,fz);}return _fw();};}
 // ハワイでは きせつの おちば・ゆきは ださない
-setInterval(()=>{if(typeof PART!=='undefined'&&PART)PART.visible=!inHawaii(P.x,P.z);},800);
+setInterval(()=>{if(typeof PART!=='undefined'&&PART)PART.visible=!inHawaii(P.x,P.z)&&!inTokyo(P.x,P.z);},800);
 
 // ===================== プライベートジェット(じぶんで そうじゅう) =====================
 const JET_PRICE=200000,JET_FUEL=300;
@@ -4105,7 +4108,7 @@ function stepResort(dt,t){if(!RS.up)return;const inH=inHawaii(P.x,P.z),night=!!s
   if(RS.recep&&Math.hypot(P.x-RS.recep.position.x,P.z-RS.recep.position.z)<20){animAvatar(RS.recep,dt,false,1);animAvatar(RS.recep2,dt,false,1);}
   if(SLIDE&&meObj){if(SLIDE.t0==null)SLIDE.t0=t;const k=Math.min(1,(t-SLIDE.t0)/3.2);const p=RS.sl.cv.getPointAt(k),tg=RS.sl.cv.getTangentAt(Math.min(.999,k));meObj.position.set(p.x,p.y-.15,p.z);meObj.rotation.set(0,Math.atan2(tg.x,tg.z),0);sitPose(meObj,true);meObj.userData.arms.forEach(a=>{a.rotation.x=-2.8;a.rotation.z=0;});P.x=p.x;P.z=p.z;
     if(k<.05&&!SLIDE.s){SLIDE.s=1;bubble(meObj,'ひゃっほー！');}if(k>=1){SLIDE=null;RIDE=null;BLOCK=false;splash(P.x,P.z,16);noiseHit(.3,500,.15);P.x=HW.x-22.5;P.z=HW.z+46.6;meObj.rotation.set(0,P.r,0);emote(meObj,'happy');}}}
-{const _ss=stepSeason;stepSeason=function(dt,t){_ss(dt,t);if(PART&&inHawaii(P.x,P.z))PART.visible=false;};}
+{const _ss=stepSeason;stepSeason=function(dt,t){_ss(dt,t);if(PART&&(inHawaii(P.x,P.z)||inTokyo(P.x,P.z)))PART.visible=false;};}
 
 // ---------- テレビ(プログラムで うごく ばんぐみ) ----------
 const TVCH=[{n:'てんきよほう',say:'ハワイの てんきよほう。きょうも あしたも はれ！'},{n:'うみの なか',say:'うみの なかの せかいです'},{n:'しまの ニュース',say:'きんこんかん ニュースの じかんです'},{n:'フラ ショー',say:'フラ ショーを おたのしみください'},{n:'ライブカメラ',say:'ビーチの ライブカメラです'}];
@@ -4138,6 +4141,62 @@ function stepTV(dt,t){if(!RS.ch||!inSuite(P.x,P.z))return;RS.tvT=(RS.tvT||0)+dt;
     c.fillStyle='#fff';c.font='bold 18px sans-serif';c.fillText('🌺 フラ ショー',10,24);}
   c.restore();RS.tvt.needsUpdate=true;}
 
+
+// ===================== とうきょう エリア(ハワイと おなじ とおくの べつマップ → 島は おもくならない) =====================
+const TKX={g:null,built:0,busy:false};
+function inTkRect(x,z){return Math.abs(x-TK.x)<TK.hw&&Math.abs(z-TK.z)<TK.hd;}
+{const _h=hgt;hgt=function(x,z){if(inTokyo(x,z))return inTkRect(x,z)?.3:-1.2;return _h(x,z);};}
+{const _ya=yAt;yAt=function(x,z){if(inTokyo(x,z))return inTkRect(x,z)?.3:-1.2;return _ya(x,z);};}
+{const _iw=isWaterAt;isWaterAt=function(x,z){if(inTokyo(x,z))return !inTkRect(x,z);return _iw(x,z);};}
+{const _cw=clampWalk;clampWalk=function(x,z){if(inTokyo(x,z))return[Math.max(TK.x-TK.hw+1,Math.min(TK.x+TK.hw-1,x)),Math.max(TK.z-TK.hd+1,Math.min(TK.z+TK.hd-1,z))];return _cw(x,z);};}
+{const _cd=canDig;canDig=function(){return !inTokyo(P.x,P.z)&&_cd();};}
+{const _fw=facingWater;facingWater=function(){if(inTokyo(P.x,P.z))return false;return _fw();};}
+{const _ct=callTaxi;callTaxi=function(){if(inTokyo(P.x,P.z)){toast('とうきょうは あるいて いこう！');return;}return _ct();};}
+{const _w=whereNow;whereNow=function(){if(inTokyo(P.x,P.z))return 'とうきょう 🗼';return _w();};}
+{const _o=openBigMap;openBigMap=function(){if(inTokyo(P.x,P.z)){toast('🗼 とうきょう：ひだりうえの ちいさな ちずを みてね');return;}return _o();};}
+{const _dm=drawMap;drawMap=function(){if(!inTokyo(P.x,P.z))return _dm();const c=mctx,W=c.canvas.width,H=c.canvas.height,s=W/150;const X=x=>W/2+(x-P.x)*s,Z=z=>H/2+(z-P.z)*s;
+  c.fillStyle='#4d9fd6';c.fillRect(0,0,W,H);c.fillStyle='#9aa0a8';c.fillRect(X(TK.x-TK.hw),Z(TK.z-TK.hd),TK.hw*2*s,TK.hd*2*s);c.fillStyle='#3b3f46';c.fillRect(X(TK.x-6),Z(TK.z-TK.hd),12*s,TK.hd*2*s);
+  for(const L of LOTS){if(L.cx>-1500)continue;const D=LOTDATA[L.i];c.fillStyle=D?(D.mine?'#ffd43b':'#c9a26b'):(L.t==='biz'?'#ffe8cc':'#a9e08a');c.fillRect(X(L.cx-LOTW/2),Z(L.cz-LOTW/2),LOTW*s,LOTW*s);}
+  c.fillStyle='#ff4d4d';c.beginPath();c.arc(W/2,H/2,4.5,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();};}
+function tkWinTex(emi){const t=canvasTex(128,256,(c,W,H)=>{c.fillStyle=emi?'#000':'#cfd3da';c.fillRect(0,0,W,H);const rr=seeded(77);
+  for(let r=0;r<16;r++)for(let k=0;k<8;k++){const lit=rr()<.55;c.fillStyle=emi?(lit?'#ffe9a8':'#000'):(lit?'#ffe9a8':'#5f7da3');c.fillRect(k*16+3,r*16+3,10,9);}});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+function buildTokyo(){if(TKX.built)return;TKX.built=1;const G=new THREE.Group();scene.add(G);TKX.g=G;
+  const mt=tkWinTex(false),me=tkWinTex(true);const mats=[0xd0d4da,0x9fc3e6,0xe3d5bf,0x8f98a8].map(c=>new THREE.MeshLambertMaterial({color:c,map:mt,emissive:0xffffff,emissiveMap:me,emissiveIntensity:.4}));
+  const tower=(x,z,w,d,h,mi,solid=true)=>{const g=new THREE.BoxGeometry(w,h,d);const uv=g.attributes.uv;
+    for(let f=0;f<6;f++){const ext=f<2?d:w;for(let v=0;v<4;v++){const i=f*4+v;if(f===2||f===3)uv.setXY(i,.01,.01);else uv.setXY(i,uv.getX(i)*ext/10,uv.getY(i)*h/16);}}
+    const m=new THREE.Mesh(g,mats[mi%4]);m.position.set(TK.x+x,h/2+.3,TK.z+z);G.add(m);if(solid)addSolid(TK.x+x,TK.z+z,Math.max(w,d)/2*1.05);return m;};
+  const flat=(w,d,c,x,z,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.06,d),lam(c));m.position.set(TK.x+x,y,TK.z+z);m.receiveShadow=true;G.add(m);return m;};
+  flat(TK.hw*2,TK.hd*2,0x9aa0a8,0,0,.3);flat(12,TK.hd*2,0x3b3f46,0,0,.34);flat(2,TK.hd*2,0xc4c8cf,-7,0,.35);flat(2,TK.hd*2,0xc4c8cf,7,0,.35);
+  flat(26,TK.hd*2-6,0x8fc66f,21,0,.33);flat(14,TK.hd*2-6,0x8fc66f,-14,0,.33);flat(86,TK.hd*2-6,0xa9d98a,-75,0,.33);
+  for(let z=-76;z<=76;z+=8)flat(.3,3,0xffffff,0,z,.37);
+  for(const cz of[-35,0,35])for(let k=-4;k<=4;k++)flat(1,5,0xffffff,k*1.3,cz,.37);
+  const rr=seeded(321);const hs=[28,40,32,55,36,48,30,62,44,34,52,38];let n=0;
+  for(const x of[55,80,105])for(const z of[-55,-18,18,55])tower(x,z,16+rr()*8,16+rr()*8,hs[n%12],n++);
+  for(let x=-110;x<=110;x+=28){tower(x,-92,20,14,30+rr()*40,n++,false);tower(x+14,92,20,14,30+rr()*40,n++,false);}
+  for(let z=-70;z<=70;z+=35){tower(-134,z,14,20,30+rr()*35,n++,false);tower(134,z,14,20,30+rr()*35,n++,false);}
+  const rd=lam(0xe8472b),wh=lam(0xffffff);const tx=TK.x-72,tz=TK.z-12;
+  const cyl=(r1,r2,h,m,y)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,4),m);c.position.set(tx,y,tz);c.rotation.y=Math.PI/4;G.add(c);};
+  cyl(4.5,12,26,rd,13.3);cyl(2.4,4.5,18,wh,35.3);cyl(1.2,2.4,14,rd,51.3);cyl(.25,1.2,16,wh,66.3);addSolid(tx,tz,7);
+  const sg=signMesh('🗼 とうきょうタワー',9,1.4,'#e8472b','#ffffff');sg.position.set(tx,3,tz+13);G.add(sg);
+  const tm=lam(0x8d6e4a),lm=lam(0x2f9e44);for(let k=0;k<14;k++){const x=-112+rr()*84,z=-70+rr()*140;if(Math.hypot(x-(-72),z-(-12))<14)continue;const t1=new THREE.Mesh(new THREE.CylinderGeometry(.2,.28,2,6),tm);t1.position.set(TK.x+x,1.3,TK.z+z);G.add(t1);const t2=new THREE.Mesh(new THREE.ConeGeometry(1.6,4,8),lm);t2.position.set(TK.x+x,4,TK.z+z);G.add(t2);addSolid(TK.x+x,TK.z+z,.5);}
+  for(let z=-72;z<=72;z+=24){streetLamp(TK.x-9,TK.z+z,G);streetLamp(TK.x+9,TK.z+z,G);}
+  const arch=signMesh('✈️ くうこう（きんこんかん島へ かえる）',9,1.2,'#1c7ed6','#ffffff');arch.position.set(TK.x,3.2,TK.z+76);arch.rotation.y=Math.PI;G.add(arch);
+  for(const sx of[-4.2,4.2]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,3.4,6),lam(0x495057));p.position.set(TK.x+sx,1.7,TK.z+76);G.add(p);}
+  const sn=signMesh('🗼 ようこそ とうきょうへ！ ひがしの たてものの うらは ビルがい',9,1.2,'#343a40','#ffe066');sn.position.set(TK.x,3,TK.z-72);G.add(sn);
+  mergeStatic(G);G.visible=false;}
+setTimeout(()=>{const s=signMesh('🎫 とうきょう いき',4.2,.8,'#e03131','#ffffff');s.position.set(AP.x-42,2.4,AP.z+9.4);scene.add(s);for(const sx of[-1.9,1.9]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.4,6),lam(0x495057));p.position.set(AP.x-42+sx,1.2,AP.z+9.4);scene.add(p);}},0);
+function tkGo(dir){if(TKX.busy||FL||RIDE||DRIVE)return;if(!pay(500))return;TKX.busy=true;sfx.big();
+  const ov=document.createElement('div');ov.style.cssText='position:absolute;inset:0;z-index:30;background:linear-gradient(#3d9bf5,#bfe3ff);display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:0;transition:opacity .5s;font:800 24px "M PLUS Rounded 1c",sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.4)';
+  ov.innerHTML=`<div style="font-size:90px">✈️</div><div>${dir==='to'?'🗼 とうきょうへ ひこうちゅう…':'🏝️ きんこんかん島へ ひこうちゅう…'}</div>`;$('#app').appendChild(ov);requestAnimationFrame(()=>ov.style.opacity=1);
+  speak(dir==='to'?'とうきょうへ しゅっぱつ します':'きんこんかん島へ もどります');if(typeof TOOL!=='undefined'&&TOOL)setTool(null);
+  setTimeout(()=>{if(dir==='to'){buildTokyo();P.x=TK.x;P.z=TK.z+66;if(TKX.g)TKX.g.visible=true;}else{P.x=AP.x-34;P.z=AP.z+12;}[P.x,P.z]=resolve(P.x,P.z);
+    if(water)water.position.x=dir==='to'?TK.x:0;camera.position.set(P.x,9,P.z+12);if(typeof loadLotsSoon==='function')loadLotsSoon();},1400);
+  setTimeout(()=>{ov.style.opacity=0;setTimeout(()=>ov.remove(),700);TKX.busy=false;if(dir==='to')bigCard('🗼','とうきょうに ついた！','みちの ひがしと にしに とちが あるよ');else bigCard('🏝️','おかえりなさい','');},2600);}
+function tokyoAction(){if(TKX.busy)return{label:'ひこうちゅう ✈️',run:()=>{}};
+  if(inTokyo(P.x,P.z)){if(Math.hypot(P.x-TK.x,P.z-(TK.z+72))<5)return{label:'✈️ きんこんかん島へ 500🪙',run:()=>tkGo('back')};return null;}
+  if(onAirport(P.x,P.z)&&Math.hypot(P.x-(AP.x-42),P.z-(AP.z+11))<3)return{label:'🗼 とうきょういき 500🪙',run:()=>tkGo('to')};return null;}
+{const _va=v3Action;v3Action=function(){const a=tokyoAction();if(a)return a;return _va();};}
+setInterval(()=>{if(TKX.g)TKX.g.visible=inTokyo(P.x,P.z);},500);
 initScene();initTrans();initTown();initInsure();buildTower();buildPark();buildMarina();buildDream();buildStreetLamps();buildAirport();buildHawaii();buildJetSpots();buildResort();initGfx();buildShores();addVillagers();resize();dayNight();applySeason();setInterval(dayNight,30000);setInterval(()=>{if(!OVR&&(seasonOf(new Date())!==SEASON||eventOf(new Date())!==EVENT))applySeason();},600000);editorShow();requestAnimationFrame(frame);
 window.ISL={RZ,SU,RS,inSuite,inPool,elevTo,waterSlide,get SLIDE(){return SLIDE},hawHotel:()=>hawHotel(),get JET(){return JET},jetStart,jetLand,jetMenu,JETP,yAt,onPier,houseBlock,townBlock,bizBlock,SOLID,resolve,HW,AP,HWX,fly,get FL(){return FL},get SURF(){return SURF},get TOUR(){return TOUR},surfStart,tourStart,inHawaii,hwH,get scene(){return scene},get renderer(){return renderer},PH,get CAMM(){return CAMM},openPhone,camStart,camEnd,takePhoto,photoList,callTaxi,mailSend,openBigMap,closeBigMap,whereNow,BM,DL,DQ,get DR(){return DR},rideStart,hotelMenu,dayNight,setNow(v){OVR=v;dayNight();},NIGHTVIS,MAR,BOATS,get BOAT(){return BOAT},boardBoat,leaveBoat,marinaMenu,DOCKED,get fishing(){return fishing},P,R,isWaterAt,get SWIM(){return SWIM},PK,PQ,parkStart,parkAction,get PU(){return PU},setTool,get TOOL(){return TOOL},dig,spear,nearSFish,SFISH,openToolShop,TRD,tradeRecv,openTradeTo,inKeibaArea,KB,HOLES,ITEMS,OTHERS,SAVE,action,contextAction,hit,LOTS,get LOTDATA(){return LOTDATA},TREES,openShop,lotAction,renderLot,IN,VG,enterHouse,talkOpen,openCal,applySeason,placeStart,confirmPlace,roomMenu,get INDOOR(){return INDOOR},get TALK(){return TALK},setOVR(v){OVR=v;applySeason();},houseMenu,HL,TRAIN,SHIP,STA,PIERS,SI,get RIDE(){return RIDE},transAction,trainNow,shipNow,openBank,checkLoan,loanOwed,BANK,SHOPS,NPCCARS,get BUS(){return BUS},TOWNP,openShopK,townAction,enterCar,exitCar,get DRIVE(){return DRIVE},get MYCAR(){return MYCAR},openTaxi,TAXI_STANDS,BUS_STOPS,get GUIDE(){return GUIDE},openMarche,TLIGHT,CH,get CHB(){return CHB},startJob,get JOB(){return JOB},chPanel,depBal,JOBS,jobAction,addEnergy,LOTI,LOTT,BIZ,bizAccum,bizMenu,bizBuildMenu,TW,get TWR(){return TWR},openInsure,insDaily,INS,get SIT(){return SIT},STEPS,SEATS,stepAt,get SWIM(){return SWIM},isWaterAt,setAxe,get axeOn(){return axeOn},KB,kNow,raceInfo,openKeiba,settleBets,get KBG(){return KBG},KHORSE,openFamily,tryBaby,getSick,myAge,checkAge,marry,lifeRecv,KIDG,openEat,energyMul,RING,get BOXF(){return BOXF},boxStart,openBoxing,BOXWAIT,get BOXW(){return BOXW}};
 
