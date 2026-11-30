@@ -2780,7 +2780,7 @@ function stepBiz(dt,t){bizCT-=dt;
 }
 
 // ===================== どうぐ: おの・スコップ・モリ ／ どうぐや ／ もちものを うる =====================
-const TOOLS={axe:{n:'おの',e:'🪓',p:800,d:'木が 2かいで きれて もくざい ＋2'},shovel:{n:'スコップ',e:'🪏',p:600,d:'じめんを ほると たからものが でるかも'},gshovel:{n:'きんのスコップ',e:'🌟',p:18000,d:'ドリームランドの ふしぎな くさを ほれる！ふつうの 30ばいの ねだん'},mori:{n:'モリ',e:'🔱',p:1000,d:'うみで およぎながら さかなを つく'}};
+const TOOLS={axe:{n:'おの',e:'🪓',p:800,d:'木が 2かいで きれて もくざい ＋2'},shovel:{n:'スコップ',e:'🪏',p:600,d:'じめんを ほると たからものが でるかも'},gshovel:{n:'きんのスコップ',e:'🌟',p:18000,d:'ピカピカに ひかる とくべつな スコップ'},mori:{n:'モリ',e:'🔱',p:1000,d:'うみで およぎながら さかなを つく'}};
 Object.assign(ITEMS,{kaseki:{n:'かせき',e:'🦴',p:1200},tsubo:{n:'むかしの つぼ',e:'🏺',p:800},kinka:{n:'きんか',e:'🪙',p:3000},hoseki:{n:'ほうせき',e:'💎',p:5000},mimizu:{n:'みみず',e:'🪱',p:20}});
 let TOOL=null,toolMesh=null,digCD=0,moriCD=0;const HOLES=[];
 function shovelMesh(gold){const g=new THREE.Group();const MC=gold?0xffd43b:0x868e96;const h=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.9,8),lam(0xa0703c));g.add(h);
@@ -2795,7 +2795,7 @@ function toolAttach(){if(!meObj)return;const u=meObj.userData;if(!u.arms)return;
   if(TOOL==='shovel'||TOOL==='gshovel'||TOOL==='mori'){const m=TOOL==='mori'?moriMesh():shovelMesh(TOOL==='gshovel');m.position.set(0,-.5,.12);m.rotation.set(Math.PI/2,0,0);m.traverse(o=>{if(o.isMesh)o.castShadow=true;});arm.add(m);arm.userData.tool=m;}}
 function toolBtn(){$('#axeb').textContent=TOOL?TOOLS[TOOL].e:'🧰';$('#axeb').classList.toggle('on',!!TOOL);}
 function setTool(k){if(k&&!SAVE.tools[k])k=null;TOOL=k;if(k==='axe'){setAxe(true);}else{if(axeOn)setAxe(false);}toolAttach();toolBtn();
-  if(k==='shovel')toast('🪏 スコップを もった！ じめんで「ほる」');if(k==='gshovel')toast('🌟 きんのスコップを もった！ ふしぎな くさを ほってみよう');if(k==='mori')toast('🔱 モリを もった！ うみで およいで さかなを つこう');if(!k)toast('🧰 どうぐを しまった');}
+  if(k==='shovel')toast('🪏 スコップを もった！ じめんで「ほる」');if(k==='gshovel')toast('🌟 きんのスコップを もった！');if(k==='mori')toast('🔱 モリを もった！ うみで およいで さかなを つこう');if(!k)toast('🧰 どうぐを しまった');}
 $('#axeb').onclick=()=>{const own=Object.keys(TOOLS).filter(k=>SAVE.tools[k]);if(!own.length){toast('おみせの「どうぐ」で かえるよ');return;}
   const list=[null,...own];const i=list.indexOf(TOOL);setTool(list[(i+1)%list.length]);sfx.pop();};
 setInterval(()=>{if(TOOL==='axe'&&!axeOn)TOOL=null;if(meObj&&(TOOL==='shovel'||TOOL==='gshovel'||TOOL==='mori')&&!meObj.userData.arms[1].userData.tool)toolAttach();toolBtn();},600);
@@ -3317,7 +3317,7 @@ function buildGoku(){try{const g=new THREE.Group();const cols=[0x7bd84a,0x56c02e
 {const _bd=buildDream;buildDream=function(){_bd.apply(this,arguments);buildGoku();};}
 function gokuAction(){if(!GOKU.g||Math.hypot(P.x-GOKU.x,P.z-GOKU.z)>2.4)return null;
   if(SAVE.goku)return null;
-  if(TOOL!=='gshovel')return{label:'ふしぎな くさ 🌿',run:()=>toast(TOOL==='shovel'?'🌿 ふつうの スコップじゃ かたくて ほれない…。「きんのスコップ」が ひつよう！':'🌿 ここだけ くさが ふさふさ…。おみせの「どうぐ」で きんのスコップを かおう！')};
+  if(TOOL!=='gshovel')return{label:'くさ 🌿',run:()=>toast('🌿 ふさふさの くさだ')};
   return{label:'ここを ほる 🌟',run:()=>{if(SAVE.goku||digCD>0)return;digCD=1.5;SAVE.goku=1;
     noiseHit(.15,500,.12);setTimeout(()=>noiseHit(.12,400,.1),220);emote(meObj,'jump');SAVE.en=Math.max(0,(SAVE.en||0)-.6);
     setTimeout(()=>{SAVE.coins+=GOKU.coins;save();updateHud();if(GOKU.g)GOKU.g.visible=false;gokuHole();sfx.big();stars(GOKU.x,2,GOKU.z);stars(GOKU.x,3,GOKU.z);bigCard('💰🪏',`${GOKU.coins.toLocaleString()}コイン ほりあてた！`,'ひとり 1かいだけ。もう からっぽ');speak('いちおくコイン ほりあてました');},450);}};}
