@@ -464,7 +464,7 @@ function frame(){
     sun.position.set(tx+30,50,tz+20);sun.target.position.set(tx,0,tz);
     // 通信
     netT+=dt;const st=`${P.x.toFixed(1)},${P.z.toFixed(1)},${P.r.toFixed(1)}`;
-    if(net.ch&&((netT>(BOXF?.12:.6)&&st!==lastSent)||netT>6)){netT=0;lastSent=st;net.send('p',{id:ME.id,n:SAVE.name,ap:SAVE.ap,x:+P.x.toFixed(2),z:+P.z.toFixed(2),r:+P.r.toFixed(2),m:P.v>0?1:0,c:DRIVE?{m:DRIVE.m,c:DRIVE.c}:0,e:Math.round(SAVE.en||0)});}
+    if(net.ch&&((netT>(BOXF?.12:.6)&&st!==lastSent)||netT>6)){netT=0;lastSent=st;net.send('p',{id:ME.id,n:SAVE.name,ap:SAVE.ap,x:+P.x.toFixed(2),z:+P.z.toFixed(2),r:+P.r.toFixed(2),m:P.v>0?1:0,c:DRIVE?{m:DRIVE.m,c:DRIVE.c}:0,e:Math.round(SAVE.en||0),k:Math.round(SAVE.coins||0)});}
     if((GT.af=(GT.af||0)+1)%4===0)$('#act').textContent=contextAction();
   }
   // ほかの人
@@ -513,7 +513,7 @@ const net={ch:null,
     if(p.id===ME.id)return;
     if(ev==='p'){let o=OTHERS.get(p.id);
       if(!o||o.apKey!==JSON.stringify(p.ap)+p.n){if(o)scene.remove(o.g);const g=makeAvatar(p.ap,p.n);scene.add(g);o={g,x:p.x,z:p.z,cx:p.x,cz:p.z,r:p.r,m:0,apKey:JSON.stringify(p.ap)+p.n};OTHERS.set(p.id,o);if(me)toast(`👋 ${p.n}さんが きました`);}
-      o.x=p.x;o.z=p.z;o.r=p.r;o.m=p.m;o.name=p.n;o.car=p.c||null;if(p.e!=null)o.en=p.e;o.seen=performance.now()/1000;}
+      o.x=p.x;o.z=p.z;o.r=p.r;o.m=p.m;o.name=p.n;o.car=p.c||null;if(p.e!=null)o.en=p.e;if(p.k!=null)o.k=p.k;o.seen=performance.now()/1000;}
     else if(ev==='say'){const o=OTHERS.get(p.id);if(o){bubble(o.g,p.t);sfx.talk();}}
     else if(ev==='emo'){const o=OTHERS.get(p.id);if(o)emote(o.g,p.e);}
     else if(ev==='poke'){if(p.to===ME.id&&meObj){emote(meObj,'oops');bubble(meObj,'わっ！');tone(300,600,.15,'square',.05);}const o=OTHERS.get(p.id);if(o)emote(o.g,p.e);}
@@ -2121,9 +2121,9 @@ function enBar(g,val){if(!g||val==null)return;const u=g.userData;const v=Math.ro
 setInterval(()=>{if(!me)return;enBar(meObj,SAVE.en);if(INDOOR&&IN.av)enBar(IN.av,SAVE.en);
   for(const [id,o] of OTHERS){if(o.bot){if(o.en==null)o.en=40+((id.charCodeAt(id.length-1)*29)%58);o.en=Math.max(20,o.en-(o.m?.05:.01));}if(o.en!=null)enBar(o.g,o.en);}},1000);
 $('#people').style.cursor='pointer';
-$('#people').onclick=()=>{const rows=[[SAVE.name+'（じぶん）',SAVE.en]];for(const [,o] of OTHERS)rows.push([(o.name||'だれか')+(o.bot?' 🤖':'')+(o.ag!=null?` ${o.ag}さい`:'')+(o.sp?'💍':''),o.en]);
+$('#people').onclick=()=>{const rows=[[SAVE.name+'（じぶん）',SAVE.en,SAVE.coins]];for(const [,o] of OTHERS)rows.push([(o.name||'だれか')+(o.bot?' 🤖':'')+(o.ag!=null?` ${o.ag}さい`:'')+(o.sp?'💍':''),o.en,o.k]);
   const bar=v=>{if(v==null)return '<small>？</small>';const c=v>=60?'#40c057':v>=30?'#fab005':'#fa5252';return `<span style="display:inline-block;width:90px;height:12px;background:#e9ecef;border-radius:6px;overflow:hidden;vertical-align:middle"><b style="display:block;height:100%;width:${Math.round(v)}%;background:${c}"></b></span> ${Math.round(v)}`;};
-  shopPanel(`👥 いま しまに いる ひと（${rows.length}にん）`,`<ul>${rows.map(r=>`<li>${(r[1]==null?'❔':r[1]>=60?'😊':r[1]>=30?'😐':r[1]>0?'😫':'😵')} ${esc(r[0])}<small>${bar(r[1])}</small></li>`).join('')}</ul><p class="sm">つかれている ひとが いたら、たべものを わけて あげよう！</p>`);};
+  shopPanel(`👥 いま しまに いる ひと（${rows.length}にん）`,`<ul>${rows.map(r=>`<li>${(r[1]==null?'❔':r[1]>=60?'😊':r[1]>=30?'😐':r[1]>0?'😫':'😵')} ${esc(r[0])}<small>${bar(r[1])}</small><br><small>🪙 ${r[2]==null?'？':Number(r[2]).toLocaleString()} コイン</small></li>`).join('')}</ul><p class="sm">つかれている ひとが いたら、たべものを わけて あげよう！</p>`);};
 
 // ===================== じんせい: せいべつ・けっこん・こども・びょうき・ろうすい =====================
 const YEAR_MS=DAYMS; // ほんものの 1にち = しまの 1ねん
