@@ -3305,14 +3305,22 @@ function dreamAction(){
   return null;}
 {const _va=v3Action;v3Action=function(){const a=dreamAction();if(a)return a;return _va();};}
 // ---------- ドリームランドの 1おくコイン たからばこ(ひとり 1かい だけ) ----------
-const GOKU={x:DL.x-20.5,z:DL.z-1.5,coins:100000000,g:null};
-function buildGoku(){try{const c=fbuild('chest');c.scale.setScalar(1.7);c.position.set(GOKU.x,hgt(GOKU.x,GOKU.z),GOKU.z);c.rotation.y=Math.PI/2;scene.add(c);GOKU.g=c;addSolid(GOKU.x,GOKU.z,1);
-  const bm=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,14,12,1,true),new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));bm.position.set(0,7,0);bm.scale.set(1/1.7,1/1.7,1/1.7);c.add(bm);GOKU.beam=bm;
-  if(c.userData.gold)c.userData.gold.visible=!SAVE.goku;bm.visible=!SAVE.goku;}catch(e){}}
+const GOKU={x:DL.x-20.5,z:DL.z-1.5,coins:100000000,g:null,hole:null};
+function gokuHole(){if(GOKU.hole||!GOKU.g)return;const h=new THREE.Group();const hm=new THREE.Mesh(new THREE.CircleGeometry(.55,16),new THREE.MeshLambertMaterial({color:0x5c3d1e}));hm.rotation.x=-Math.PI/2;h.add(hm);
+  const mo=new THREE.Mesh(new THREE.SphereGeometry(.38,10,6,0,Math.PI*2,0,Math.PI/2),lam(0x8b5e34));mo.position.set(.75,0,.25);mo.scale.y=.5;h.add(mo);
+  h.position.set(GOKU.x,hgt(GOKU.x,GOKU.z)+.03,GOKU.z);scene.add(h);GOKU.hole=h;}
+function buildGoku(){try{const g=new THREE.Group();const cols=[0x7bd84a,0x56c02e,0x9be564];
+  for(let i=0;i<16;i++){const hh=.7+Math.random()*.5;const bl=new THREE.Mesh(new THREE.ConeGeometry(.07,hh,4),lam(cols[i%3]));const a=Math.random()*6.28,d=Math.random()*.45;
+    bl.position.set(Math.cos(a)*d,hh/2,Math.sin(a)*d);bl.rotation.set((Math.random()-.5)*.5,0,(Math.random()-.5)*.5);g.add(bl);}
+  g.position.set(GOKU.x,hgt(GOKU.x,GOKU.z),GOKU.z);scene.add(g);GOKU.g=g;
+  if(SAVE.goku){g.visible=false;gokuHole();}}catch(e){}}
 {const _bd=buildDream;buildDream=function(){_bd.apply(this,arguments);buildGoku();};}
-function gokuAction(){if(!GOKU.g||Math.hypot(P.x-GOKU.x,P.z-GOKU.z)>3.4)return null;
-  if(SAVE.goku)return{label:'たからばこ（からっぽ）',run:()=>toast('たからばこは もう からっぽ。ひとり 1かいだけ だよ')};
-  return{label:'たからばこを あける 🧰✨',run:()=>{if(SAVE.goku)return;SAVE.goku=1;SAVE.coins+=GOKU.coins;save();updateHud();sfx.big();stars(GOKU.x,2,GOKU.z);stars(GOKU.x,3,GOKU.z);if(GOKU.beam)GOKU.beam.visible=false;if(GOKU.g.userData.gold)GOKU.g.userData.gold.visible=false;bigCard('🧰💰',`${GOKU.coins.toLocaleString()}コイン ゲット！`,'ひとり 1かいだけ。もう からっぽ');speak('いちおくコイン みつけました');}};}
+function gokuAction(){if(!GOKU.g||Math.hypot(P.x-GOKU.x,P.z-GOKU.z)>2.4)return null;
+  if(SAVE.goku)return null;
+  if(TOOL!=='shovel')return{label:'ふしぎな くさ 🌿',run:()=>toast('🌿 ここだけ くさが ふさふさ…。スコップが あれば ほれそう！')};
+  return{label:'ここを ほる 🪏✨',run:()=>{if(SAVE.goku||digCD>0)return;digCD=1.5;SAVE.goku=1;
+    noiseHit(.15,500,.12);setTimeout(()=>noiseHit(.12,400,.1),220);emote(meObj,'jump');SAVE.en=Math.max(0,(SAVE.en||0)-.6);
+    setTimeout(()=>{SAVE.coins+=GOKU.coins;save();updateHud();if(GOKU.g)GOKU.g.visible=false;gokuHole();sfx.big();stars(GOKU.x,2,GOKU.z);stars(GOKU.x,3,GOKU.z);bigCard('💰🪏',`${GOKU.coins.toLocaleString()}コイン ほりあてた！`,'ひとり 1かいだけ。もう からっぽ');speak('いちおくコイン ほりあてました');},450);}};}
 {const _vg=v3Action;v3Action=function(){const a=gokuAction();if(a)return a;return _vg();};}
 function rideLite(on){try{if(on){if(DQ.lite)return;DQ.lite={far:camera.far,ff:scene.fog.far,sh:sun.castShadow,pr:renderer.getPixelRatio()};camera.far=180;camera.updateProjectionMatrix();scene.fog.far=Math.min(scene.fog.far,175);sun.castShadow=false;renderer.setPixelRatio(Math.min(1,devicePixelRatio||1));if(typeof resize==='function')resize();}
   else if(DQ.lite){const L=DQ.lite;DQ.lite=null;camera.far=L.far;camera.updateProjectionMatrix();scene.fog.far=L.ff;sun.castShadow=L.sh;renderer.setPixelRatio(L.pr);if(typeof resize==='function')resize();}}catch(e){}}
