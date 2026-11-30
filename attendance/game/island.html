@@ -112,8 +112,11 @@ for(let r=0;r<5;r++)for(let c=0;c<4;c++)_addLot(r*4+c,c,r,'home');
 for(let r=0;r<5;r++)for(let c=4;c<6;c++)_addLot(20+r*2+(c-4),c,r,'home');
 for(let r=5;r<7;r++)for(let c=0;c<6;c++)_addLot(30+(r-5)*6+c,c,r,'farm');
 for(let r=0;r<6;r++)for(let c=6;c<8;c++)_addLot(100+r*2+(c-6),c,r,'biz');
+// 新しい しょうぎょうち(南東と東はし): 番号は 200〜 と 300〜(いまの とちの 番号は かえない)
+for(let r=7;r<=10;r++){const cs=r===7?[1,2,3,4,5,6,7]:r===8?[1,2,3,4,5,6]:r===9?[1,2,3,4,5]:[2,3,4];cs.forEach(c=>_addLot(200+(r-7)*10+c,c,r,'biz'));}
+for(let r=0;r<6;r++)_addLot(300+r,8,r,'biz');
 const LOTT={home:{n:'たくち',p:1000,max:3,tiles:8},farm:{n:'のうち',p:800,max:2,tiles:24},biz:{n:'しょうぎょうち',p:3000,max:2,tiles:0}};
-const LOTW=12;const inLotArea=(x,z)=>x>36&&x<150&&z<62&&z>-38;
+const LOTW=12;const inLotArea=(x,z)=>(x>36&&x<150&&z<62&&z>-38)||(x>50&&x<150&&z>=62&&z<118)||(x>=150&&x<164&&z>-38&&z<48);
 let renderer,scene,camera,sun,hemi,clock=new THREE.Clock();
 // ---- 保存 ----
 const KEY='kk_island_v1';
