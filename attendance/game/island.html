@@ -3858,9 +3858,10 @@ function jetEnd(){const at=JET.to;JET.g.position.set(...(()=>{const s=jetSpot(at
   const s=jetSpot(at);P.x=s.x+(at==='home'?0:-5);P.z=s.z+(at==='home'?6:0);[P.x,P.z]=resolve(P.x,P.z);JET=null;RIDE=null;BLOCK=false;meObj.visible=true;if(typeof rideLite==='function')rideLite(false);
   if(water)water.position.set(inHawaii(P.x,P.z)?HW.x:0,water.position.y,0);bigCard('🛬','ちゃくりく せいこう！',at==='haw'?'ハワイ島に ついた！':'きんこんかん島に ついた！');if(at==='haw'&&typeof hawVisit==='function')hawVisit();}
 function stepJet(dt,t){if(!JET)return;if(JET.t0==null)JET.t0=t;const e=t-JET.t0,g=JET.g;
-  const ix=JOY.x+((K.ArrowRight||K.KeyD)?1:0)-((K.ArrowLeft||K.KeyA)?1:0),iy=JOY.y+((K.ArrowDown||K.KeyS)?1:0)-((K.ArrowUp||K.KeyW)?1:0);
+  let ix=JOY.x+((K.ArrowRight||K.KeyD)?1:0)-((K.ArrowLeft||K.KeyA)?1:0),iy=JOY.y+((K.ArrowDown||K.KeyS)?1:0)-((K.ArrowUp||K.KeyW)?1:0);
+  if(JET.auto&&JET.ph==='fly'&&Math.abs(ix)<.15&&Math.abs(iy)<.15){const T=jetNavTargets()[jetNavT()];let rel=Math.atan2(T.x-JET.x,T.z-JET.z)-JET.yaw;rel=Math.atan2(Math.sin(rel),Math.cos(rel));ix=-Math.max(-1,Math.min(1,rel*2.2));iy=Math.max(-1,Math.min(1,(JET.y-48)/18));}
   if(JET.ph==='roll'){JET.spd=Math.min(48,JET.spd+dt*14);const fx=Math.sin(JET.yaw),fz=Math.cos(JET.yaw);JET.x+=fx*JET.spd*dt;JET.z+=fz*JET.spd*dt;if(JET.spd>30){JET.y+=dt*(JET.spd-30)*.5;JET.pitch=.18;}
-    if(JET.y>14){JET.ph='fly';toast('🛩️ じゆうに とぼう！ ハワイ島は ずっと ひがし（みぎ）だよ');}}
+    if(JET.y>14){JET.ph='fly';toast('🛩️ じゆうに とぼう！ ハワイ島は ずっと ひがし（みぎ）。🧭ナビも つかえるよ');}}
   else if(JET.ph==='fly'){JET.spd+=(48-JET.spd)*dt;const turn=-ix*.9;JET.yaw+=turn*dt;JET.roll+=(ix*.6-JET.roll)*Math.min(1,dt*3);JET.pitch+=((-iy)*.35-JET.pitch)*Math.min(1,dt*2);
     const fx=Math.sin(JET.yaw)*Math.cos(JET.pitch),fz=Math.cos(JET.yaw)*Math.cos(JET.pitch);JET.x+=fx*JET.spd*dt;JET.z+=fz*JET.spd*dt;JET.y+=Math.sin(JET.pitch)*JET.spd*dt;
     const ground=Math.max(SEAY,hgt(JET.x,JET.z));if(JET.y<ground+8){JET.y=ground+8;JET.pitch=Math.max(JET.pitch,.05);if(!JET.warn){JET.warn=1;toast('⚠️ ひくすぎ！ ↑で のぼって');}}else JET.warn=0;JET.y=Math.min(JET.y,140);
@@ -3874,6 +3875,30 @@ function stepJet(dt,t){if(!JET)return;if(JET.t0==null)JET.t0=t;const e=t-JET.t0,
   P.x=JET.x;P.z=JET.z;P.r=JET.yaw;if(water){water.position.x=Math.round(JET.x/40)*40;water.position.z=Math.round(JET.z/40)*40;}
   const fx=Math.sin(JET.yaw),fz=Math.cos(JET.yaw);const cam=new THREE.Vector3(JET.x-fx*17,JET.y+5.5,JET.z-fz*17);if(!JET.cam)JET.cam=cam.clone();JET.cam.lerp(cam,Math.min(1,dt*4));camera.position.copy(JET.cam);camera.lookAt(JET.x+fx*10,JET.y+1,JET.z+fz*10);
   if(Math.random()<dt*3)noiseHit(.25,110+JET.spd*2,.02);}
+// ---------- 🧭 ジェットの ナビゲーション ----------
+const JNAV={el:null};
+function jetNavTargets(){return{home:{n:'きんこんかん島',e:'🏝️',x:AP.x,z:AP.z},haw:{n:'ハワイ島',e:'🌺',x:HW.x+70,z:HW.z}};}
+function jetNavT(){return JET.navT||(JET.navT=(JET.from==='home'?'haw':'home'));}
+function jetNavEl(){if(JNAV.el)return JNAV.el;const d=document.createElement('div');d.id='jetnav';
+  d.style.cssText='position:absolute;left:8px;top:calc(118px + env(safe-area-inset-top));width:178px;z-index:6;background:rgba(255,251,235,.96);border:3px solid #e0c88a;border-radius:16px;padding:8px 10px;font-weight:800;color:#4a3a20;font-size:13px;line-height:1.35;display:none;box-shadow:0 3px 0 rgba(0,0,0,.15)';
+  const bs='display:block;width:100%;margin-top:6px;padding:6px 4px;border-radius:12px;border:2px solid #e0c88a;background:#fff;color:#4a3a20;font:inherit;font-size:12px;cursor:pointer';
+  d.innerHTML='<div style="display:flex;align-items:center;gap:8px"><div id="jnArr" style="flex:none;width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid #e0c88a;display:flex;align-items:center;justify-content:center;font-size:26px">⬆️</div><div><div id="jnName" style="font-size:14px"></div><div id="jnDist" style="font-size:12px;font-weight:700"></div></div></div>'
+   +'<button id="jnSw" style="'+bs+'">🔁 いきさきを かえる</button><button id="jnAuto" style="'+bs+'"></button>';
+  ($('#app')||document.body).appendChild(d);
+  d.querySelector('#jnSw').onclick=()=>{if(!JET)return;JET.navT=jetNavT()==='haw'?'home':'haw';sfx.pop();};
+  d.querySelector('#jnAuto').onclick=()=>{if(!JET)return;JET.auto=!JET.auto;sfx.pop();toast(JET.auto?'🤖 じどう そうじゅう ON（スティックを うごかすと じぶんで そうじゅう）':'🤖 じどう そうじゅう OFF');};
+  return JNAV.el=d;}
+function jetNavUpdate(){const d=JNAV.el||(JET?jetNavEl():null);if(!d)return;
+  if(!JET||JET.ph==='roll'||JET.ph==='land'){d.style.display='none';return;}d.style.display='block';
+  const k=jetNavT(),T=jetNavTargets()[k],dx=T.x-JET.x,dz=T.z-JET.z,dist=Math.hypot(dx,dz);
+  let rel=Math.atan2(dx,dz)-JET.yaw;rel=Math.atan2(Math.sin(rel),Math.cos(rel));
+  d.querySelector('#jnArr').style.transform=`rotate(${(-rel*180/Math.PI).toFixed(0)}deg)`;
+  d.querySelector('#jnName').textContent=`${T.e} ${T.n}`;
+  const eta=Math.round(dist/Math.max(20,JET.spd||48));const near=jetNearAirport()===k;
+  d.querySelector('#jnDist').textContent=near?'🛬 くうこうの ちかく！ ちゃくりくを おしてね':`あと ${Math.round(dist/10)*10}m ／ やく ${eta>=60?Math.floor(eta/60)+'ふん ':''}${eta%60}びょう`;
+  d.querySelector('#jnAuto').textContent=JET.auto?'🤖 じどう そうじゅう：ON':'🤖 じどう そうじゅう：OFF';
+  if(JET.auto&&near){JET.auto=false;toast('🛬 くうこうに ついたよ！ ちゃくりくを おしてね');speak('くうこうに ちかづきました');}}
+{const _sj=stepJet;stepJet=function(dt,t){_sj(dt,t);jetNavUpdate();};}
 function jetAction(){if(!JET)return null;if(JET.ph==='roll')return{label:'りりく ちゅう 🛫',run:()=>{}};if(JET.ph==='land')return{label:'ちゃくりく ちゅう 🛬',run:()=>{}};
   const a=jetNearAirport();if(a)return{label:`🛬 ちゃくりく（${a==='haw'?'ハワイ':'きんこんかん'}）`,run:jetLand};return{label:`🛩️ ${Math.round(JET.y)}m ／ ${Math.round(JET.spd*6)}km/h`,run:()=>{}};}
 {const _va=v3Action;v3Action=function(){const j=jetAction();if(j)return j;
