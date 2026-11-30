@@ -69,7 +69,8 @@ a.back{color:#cfe0ff;font-size:14px;text-decoration:none}
 #snd{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:12;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.4);color:#fff}
 #hud.show~#snd{bottom:auto;top:100px}
 #noweb{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;text-align:center;background:#0a1430;z-index:50}
-</style></head><body>
+</style><script src="guard.js"></script>
+</head><body>
 <div id="app">
 <canvas id="gl"></canvas>
 <div id="hud"><div id="pos">1</div><div id="lap"></div><div id="time"></div><canvas id="mm" width="220" height="220"></canvas><ol id="rank"></ol><div id="spd"></div><div id="ban"></div><div id="speedl"></div><button id="quit">やめる</button></div>
