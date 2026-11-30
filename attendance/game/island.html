@@ -464,7 +464,7 @@ function frame(){
     sun.position.set(tx+30,50,tz+20);sun.target.position.set(tx,0,tz);
     // 通信
     netT+=dt;const st=`${P.x.toFixed(1)},${P.z.toFixed(1)},${P.r.toFixed(1)}`;
-    if(net.ch&&((netT>(BOXF?.1:.25)&&st!==lastSent)||netT>3)){netT=0;lastSent=st;net.send('p',{id:ME.id,n:SAVE.name,ap:SAVE.ap,x:+P.x.toFixed(2),z:+P.z.toFixed(2),r:+P.r.toFixed(2),m:P.v>0?1:0,c:DRIVE?{m:DRIVE.m,c:DRIVE.c}:0,e:Math.round(SAVE.en||0)});}
+    if(net.ch&&((netT>(BOXF?.12:.6)&&st!==lastSent)||netT>6)){netT=0;lastSent=st;net.send('p',{id:ME.id,n:SAVE.name,ap:SAVE.ap,x:+P.x.toFixed(2),z:+P.z.toFixed(2),r:+P.r.toFixed(2),m:P.v>0?1:0,c:DRIVE?{m:DRIVE.m,c:DRIVE.c}:0,e:Math.round(SAVE.en||0)});}
     if((GT.af=(GT.af||0)+1)%4===0)$('#act').textContent=contextAction();
   }
   // ほかの人
@@ -501,7 +501,7 @@ const net={ch:null,
     const on=(ev,p)=>this.recv(ev,p);
     if(/[?&]local=1/.test(location.search)){const bc=new BroadcastChannel('island');bc.onmessage=e=>on(e.data.ev,e.data.p);this.ch={send:(ev,p)=>bc.postMessage({ev,p})};return true;}
     if(!this.available())return false;
-    const cfg=window.KK_CONFIG;this.sb=window.supabase.createClient(cfg.url,cfg.anonKey,{realtime:{params:{eventsPerSecond:12}}});
+    const cfg=window.KK_CONFIG;this.sb=window.supabase.createClient(cfg.url,cfg.anonKey,{realtime:{params:{eventsPerSecond:5}}});
     const c=this.sb.channel('kk-island-main',{config:{broadcast:{self:false},presence:{key:ME.id}}});
     ['p','say','emo','bye','poke','lots','box','life','trade','mail'].forEach(ev=>c.on('broadcast',{event:ev},m=>on(ev,m.payload)));
     c.on('presence',{event:'leave'},({key})=>on('bye',{id:key}));
@@ -517,7 +517,7 @@ const net={ch:null,
     else if(ev==='say'){const o=OTHERS.get(p.id);if(o){bubble(o.g,p.t);sfx.talk();}}
     else if(ev==='emo'){const o=OTHERS.get(p.id);if(o)emote(o.g,p.e);}
     else if(ev==='poke'){if(p.to===ME.id&&meObj){emote(meObj,'oops');bubble(meObj,'わっ！');tone(300,600,.15,'square',.05);}const o=OTHERS.get(p.id);if(o)emote(o.g,p.e);}
-    else if(ev==='lots'){loadLots();}
+    else if(ev==='lots'){loadLotsSoon();}
     else if(ev==='bye'){const o=OTHERS.get(p.id);if(o&&!o.bot){scene.remove(o.g);OTHERS.delete(p.id);}}
   }
 };
@@ -725,7 +725,8 @@ async function loadLots(){
 }
 let saveTimer={};
 function saveLot(L){const D=LOTDATA[L.i];SAVE.lots[L.i]=D.data;save();clearTimeout(saveTimer[L.i]);saveTimer[L.i]=setTimeout(async()=>{await srv('kk_island_save',{p_lot:L.i,p_owner:OWNER,p_name:SAVE.name,p_data:D.data});net.send('lots',{});},600);}
-setInterval(()=>{if(me)loadLots();},60000);
+let _llT=null;function loadLotsSoon(){if(_llT)return;_llT=setTimeout(()=>{_llT=null;loadLots();},8000+Math.random()*12000);}
+setInterval(()=>{if(me&&!document.hidden)loadLotsSoon();},240000);
 // ---- ミニマップ ----
 const mapC=$('#map'),mctx=mapC.getContext('2d');
 function drawMap(){
