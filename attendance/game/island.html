@@ -119,6 +119,7 @@ const KEY='kk_island_v1';
 let SAVE={name:'',ap:{skin:0,hair:1,hairC:2,shirt:0,pants:1,hat:0},bag:{},coins:300,book:{},seeds:{},lots:{}};
 try{Object.assign(SAVE,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 SAVE.seeds=SAVE.seeds||{};SAVE.lots=SAVE.lots||{};
+try{const _rq=new URLSearchParams(location.search).get('restore');if(_rq&&/^[0-9a-f]{36}$/.test(_rq)){localStorage.setItem('kk_island_owner',_rq);history.replaceState(null,'',location.pathname);}}catch(e){}
 let OWNER='';try{OWNER=localStorage.getItem('kk_island_owner')||'';if(!OWNER){OWNER=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('kk_island_owner',OWNER);}}catch(e){OWNER='x'+Math.random().toString(36).slice(2);}
 try{if(!SAVE.name)SAVE.name=localStorage.getItem('kk_name')||'';}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}};
