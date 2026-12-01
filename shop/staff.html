@@ -291,6 +291,15 @@ function settleCard(ov){
   }
   return h+'</section>';
 }
+function allHtml(M){
+  var by={},ids=[],U=0,P=0;M.forEach(function(r){if(!by[r.id]){by[r.id]={name:r.name,used:0,paid:0};ids.push(r.id);}by[r.id].used+=r.used;by[r.id].paid+=r.paid;U+=r.used;P+=r.paid;});
+  var ms={};M.forEach(function(r){ms[r.ym]=1;});var nm=Object.keys(ms).length;
+  ids.sort(function(a,b){return by[b].used-by[a].used;});
+  return '<div style="margin:14px 0 0"><b>ぜんぶの 月の ごうけい(ひとりずつ)</b><span class="muted"> '+nm+'か月ぶん</span>'+
+    '<div class="tblw" style="max-height:320px;overflow-y:auto"><table><thead><tr><th>利用者</th><th class="n">使った額</th><th class="n">現金ではらった</th><th class="n">差し引き</th></tr></thead><tbody>'+
+    ids.map(function(i){var x=by[i];return '<tr><td>'+esc(x.name)+'</td><td class="n">'+yen(x.used)+'</td><td class="n">'+yen(x.paid)+'</td><td class="n">'+yen(x.used-x.paid)+'</td></tr>'}).join('')+
+    '<tr><td><b>ぜんぶの ごうけい('+ids.length+'人)</b></td><td class="n"><b>'+yen(U)+'</b></td><td class="n"><b>'+yen(P)+'</b></td><td class="n"><b>'+yen(U-P)+'</b></td></tr></tbody></table></div></div>';
+}
 function monthHtml(){
   var M=V.mon;
   if(M===null||M===undefined)return '<p class="muted" style="margin:0">よみこみ中…</p>';
@@ -301,7 +310,7 @@ function monthHtml(){
     var mm=k.split('-');
     return '<div style="margin:0 0 12px"><b>'+mm[0]+'年'+(+mm[1])+'月</b><span class="muted"> 使った額 '+yen(u)+' / 現金ではらった '+yen(p)+'</span>'+
       '<div class="tblw" style="max-height:260px;overflow-y:auto"><table><thead><tr><th>利用者</th><th class="n">使った額</th><th class="n">現金ではらった</th></tr></thead><tbody>'+
-      rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td class="n">'+yen(r.used)+'</td><td class="n">'+yen(r.paid)+'</td></tr>'}).join('')+'</tbody></table></div></div>';}).join('');
+      rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td class="n">'+yen(r.used)+'</td><td class="n">'+yen(r.paid)+'</td></tr>'}).join('')+'<tr><td><b>ごうけい('+rows.length+'人)</b></td><td class="n"><b>'+yen(u)+'</b></td><td class="n"><b>'+yen(p)+'</b></td></tr></tbody></table></div></div>';}).join('')+allHtml(M);
 }
 function intOrNull(v){v=String(v==null?'':v).trim();if(v==='')return null;var n=parseInt(v,10);return isNaN(n)?null:n;}
 var ACT={
