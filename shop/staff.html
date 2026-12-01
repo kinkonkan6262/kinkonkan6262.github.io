@@ -286,16 +286,31 @@ function settleCard(ov){
       (ms.length?ms.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td class="n">'+yen(x.used+(x.settled||0))+'</td><td class="n">'+yen(x.settled||0)+'</td><td class="n"><b>'+yen(x.used)+'</b></td><td class="n">'+yen(x.pending)+'</td></tr>'}).join(''):'<tr><td colspan="5" class="muted">まだ データが ありません</td></tr>')+
       '<tr><td><b>ごうけい('+ms.length+'人)</b></td><td class="n"><b>'+yen(usedAll)+'</b></td><td class="n"><b>'+yen(paid)+'</b></td><td class="n"><b>'+yen(tsuke)+'</b></td><td class="n"><b>'+yen(pend)+'</b></td></tr></tbody></table></div>'+
       '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn p" data-act="settleall"'+(nT&&!V.busy?'':' disabled')+'>ぜんいん 清算する('+nT+'人 '+yen(tsuke)+')</button><button class="btn" data-act="csv">表をダウンロード</button></div>'+
+      '<h3 style="margin:16px 0 6px;font-size:16px">月ごとの いままでの データ</h3>'+monthHtml()+
       '<p class="muted" style="margin:8px 0 0">ひとりずつ 清算するときは、下の「今月の利用者ごとの合計」の「現金で はらう」を 使います。</p>';
   }
   return h+'</section>';
+}
+function monthHtml(){
+  var M=V.mon;
+  if(M===null||M===undefined)return '<p class="muted" style="margin:0">よみこみ中…</p>';
+  if(M.err)return '<p class="muted" style="margin:0">'+(M.err==='sql'?'Supabase に「追加(shop_monthly.sql)」を 先に 実行してください':'よみこめませんでした')+'</p>';
+  if(!M.length)return '<p class="muted" style="margin:0">まだ データが ありません</p>';
+  var by={},ks=[];M.forEach(function(r){if(!by[r.ym]){by[r.ym]=[];ks.push(r.ym);}by[r.ym].push(r);});
+  return ks.map(function(k){var rows=by[k],u=0,p=0;rows.forEach(function(r){u+=r.used;p+=r.paid;});
+    var mm=k.split('-');
+    return '<div style="margin:0 0 12px"><b>'+mm[0]+'年'+(+mm[1])+'月</b><span class="muted"> 使った額 '+yen(u)+' / 現金ではらった '+yen(p)+'</span>'+
+      '<div class="tblw" style="max-height:260px;overflow-y:auto"><table><thead><tr><th>利用者</th><th class="n">使った額</th><th class="n">現金ではらった</th></tr></thead><tbody>'+
+      rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td class="n">'+yen(r.used)+'</td><td class="n">'+yen(r.paid)+'</td></tr>'}).join('')+'</tbody></table></div></div>';}).join('');
 }
 function intOrNull(v){v=String(v==null?'':v).trim();if(v==='')return null;var n=parseInt(v,10);return isNaN(n)?null:n;}
 var ACT={
   reload:function(){V.state='loading';render();load();},
   member:function(){V.member=$('#sel').value;V.cart=[];say('');render();focusScan();},
   rm:function(t){V.cart.splice(+t.i,1);render();focusScan();},
-  settleopen:function(){V.so=!V.so;render();},
+  settleopen:function(){V.so=!V.so;if(V.so){V.mon=null;render();
+    rpc('shop_staff_monthly',{}).then(function(r){V.mon=Array.isArray(r)?r:[];render();}).catch(function(e){V.mon={err:(e&&(e.status===404||e.code==='PGRST202'))?'sql':'x'};render();});}
+    else render();},
   settleall:function(){
     if(V.busy)return;
     var ms=((V.ov&&V.ov.members)||[]).filter(function(x){return x.used>0});
