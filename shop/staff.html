@@ -282,12 +282,12 @@ function settleCard(ov){
     '<p style="margin:0"><button class="btn p" data-act="settleopen">'+(V.so?'清算を とじる':'清算する(いままでの データを 見る)')+'</button></p>';
   if(V.so){
     h+='<p class="muted" style="margin:10px 0 6px">'+now+' までの データ</p>'+
-      '<div class="tblw" style="max-height:420px;overflow-y:auto"><table><thead><tr><th>利用者</th><th class="n">使った額(ぜんぶ)</th><th class="n">清算ずみ</th><th class="n">いまの つけ</th><th class="n">承認待ち</th></tr></thead><tbody>'+
-      (ms.length?ms.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td class="n">'+yen(x.used+(x.settled||0))+'</td><td class="n">'+yen(x.settled||0)+'</td><td class="n"><b>'+yen(x.used)+'</b></td><td class="n">'+yen(x.pending)+'</td></tr>'}).join(''):'<tr><td colspan="5" class="muted">まだ データが ありません</td></tr>')+
-      '<tr><td><b>ごうけい('+ms.length+'人)</b></td><td class="n"><b>'+yen(usedAll)+'</b></td><td class="n"><b>'+yen(paid)+'</b></td><td class="n"><b>'+yen(tsuke)+'</b></td><td class="n"><b>'+yen(pend)+'</b></td></tr></tbody></table></div>'+
+      '<div class="tblw" style="max-height:420px;overflow-y:auto"><table><thead><tr><th>利用者</th><th class="n">使った額(ぜんぶ)</th><th class="n">清算ずみ</th><th class="n">いまの つけ</th><th class="n">承認待ち</th><th></th></tr></thead><tbody>'+
+      (ms.length?ms.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td class="n">'+yen(x.used+(x.settled||0))+'</td><td class="n">'+yen(x.settled||0)+'</td><td class="n"><b>'+yen(x.used)+'</b></td><td class="n">'+yen(x.pending)+'</td><td>'+(x.used>0?'<button class="btn p s" data-act="settle" data-id="'+esc(x.id)+'" data-name="'+esc(x.name)+'" data-used="'+x.used+'">この人を 清算</button>':'<span class="muted">なし</span>')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="muted">まだ データが ありません</td></tr>')+
+      '<tr><td><b>ごうけい('+ms.length+'人)</b></td><td class="n"><b>'+yen(usedAll)+'</b></td><td class="n"><b>'+yen(paid)+'</b></td><td class="n"><b>'+yen(tsuke)+'</b></td><td class="n"><b>'+yen(pend)+'</b></td><td></td></tr></tbody></table></div>'+
       '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn p" data-act="settleall"'+(nT&&!V.busy?'':' disabled')+'>ぜんいん 清算する('+nT+'人 '+yen(tsuke)+')</button><button class="btn" data-act="csv">表をダウンロード</button></div>'+
       '<h3 style="margin:16px 0 6px;font-size:16px">月ごとの いままでの データ</h3>'+monthHtml()+
-      '<p class="muted" style="margin:8px 0 0">ひとりずつ 清算するときは、下の「今月の利用者ごとの合計」の「現金で はらう」を 使います。</p>';
+      '<p class="muted" style="margin:8px 0 0">ひとりずつ 清算するときは、上の表の「この人を 清算」を 押します(金額は 一部だけでも 入れられます)。</p>';
   }
   return h+'</section>';
 }
