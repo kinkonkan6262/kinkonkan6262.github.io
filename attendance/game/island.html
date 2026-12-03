@@ -726,8 +726,11 @@ async function loadLots(){
   const res=await srv('kk_island_list',{p_owner:OWNER});
   if(Array.isArray(res)){const next={};res.forEach(r=>{next[r.lot]={name:r.name,mine:r.mine,data:r.data||{}};});
     // 自分の土地は 手元の記録を 優先
-    for(const i in SAVE.lots){if(next[i]&&next[i].mine)next[i].data=SAVE.lots[i];}
-    LOTDATA=next;}
+    // サーバーに まだ ない 自分の とち（とうきょう など）も 手元の記録から のこす
+    for(const i in SAVE.lots){if(next[i]&&!next[i].mine&&LOTDATA[i]&&LOTDATA[i].mine)continue;next[i]={name:SAVE.name,mine:true,data:SAVE.lots[i]};}
+    LOTDATA=next;
+    // いえの なかに いる あいだも かぐの データを ずらさない
+    try{if(IN.lot&&LOTDATA[IN.lot.i]){IN.room=roomOf(IN.lot);}}catch(e){}}
   else{LOTDATA={};for(const i in SAVE.lots)LOTDATA[i]={name:SAVE.name,mine:true,data:SAVE.lots[i]};}
   LOTS.forEach(L=>renderLot(L.i));
 }
