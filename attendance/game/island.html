@@ -4960,10 +4960,16 @@ function v5Disarm(force){if(WAR.mode==='gun'){v5GunAttach(false);}
   fb.addEventListener('pointerdown',e=>{e.preventDefault();WAR.fire=true;});for(const ev of['pointerup','pointerleave','pointercancel'])fb.addEventListener(ev,()=>{WAR.fire=false;});
   window.addEventListener('keydown',e=>{if(e.code==='KeyF')WAR.fire=true;});window.addEventListener('keyup',e=>{if(e.code==='KeyF')WAR.fire=false;});
   wb.onclick=()=>v5Menu();}
+const V5PR={gun:{n:'マシンガン',e:'🔫',p:50000},tank:{n:'せんしゃ',e:'🛡️',p:300000},jet:{n:'せんとうき',e:'✈️',p:500000}};
+SAVE.war=SAVE.war||{};
 function v5Menu(){if(WAR.trial)return;const busy=!!(WAR.mode);
-  shopPanel('⚔️ ぶき・のりもの',`<p class="sm" style="color:#c92a2a;font-size:13px">🚨 ひとの いえや おみせを こわしたり、ひとに あてると <b>けいさつに たいほ</b> → <b>さいばん</b> → <b>けいむしょ</b>。<b>そんがい ばいしょう</b>も はらうよ！<br>（ほかの プレイヤーには あたらないよ）</p>
-   <div class="shop">${busy?`<button data-wr="off">🚫 ${WAR.mode==='jet'?'ちゃくりく する':'しまう・おりる'}</button>`:`<button data-wr="gun">🔫 マシンガン<small>ひとりで うつ ／ れんしゃ</small></button><button data-wr="tank">🛡️ せんしゃ<small>たいほうで ばくは！</small></button><button data-wr="jet">✈️ せんとうき<small>そらから きかんほう</small></button>`}</div>`);
-  $('#panel').onclick=e=>{const b=e.target.closest('[data-wr]');if(!b)return;const k=b.dataset.wr;$('#panel').classList.remove('show');
+  const row=k=>{const q=V5PR[k],own=SAVE.war[k];return own?`<button data-wr="${k}">${q.e} ${q.n}<small>つかう</small></button><button data-ws="${k}">💰 ${q.n}を うる<small>${(q.p/2).toLocaleString()}コイン</small></button>`:`<button data-wb="${k}" style="grid-column:1/3">${q.e} ${q.n}を かう<small>${q.p.toLocaleString()}コイン</small></button>`;};
+  shopPanel('⚔️ ぶきや',`<p class="sm" style="color:#c92a2a;font-size:13px">🚨 ひとの いえや おみせを こわしたり、ひとに あてると <b>けいさつに たいほ</b> → <b>さいばん</b> → <b>けいむしょ</b>。<b>そんがい ばいしょう</b>も はらうよ！<br>（ほかの プレイヤーには あたらないよ）</p>
+   <div class="shop">${busy?`<button data-wr="off" style="grid-column:1/3">🚫 ${WAR.mode==='jet'?'ちゃくりく する':'しまう・おりる'}</button>`:row('gun')+row('tank')+row('jet')}</div><p class="sm">もってる コイン ${SAVE.coins.toLocaleString()}</p>`);
+  $('#panel').onclick=e=>{const bb=e.target.closest('[data-wb]'),sb=e.target.closest('[data-ws]'),b=e.target.closest('[data-wr]');
+    if(bb){const k=bb.dataset.wb;if(!pay(V5PR[k].p))return;SAVE.war[k]=1;save();sfx.big();bigCard(V5PR[k].e,`${V5PR[k].n}を かった！`,'⚔️ボタンから つかえるよ');v5Menu();return;}
+    if(sb){const k=sb.dataset.ws;SAVE.war[k]=0;SAVE.coins+=V5PR[k].p/2;save();updateHud();sfx.coin();toast(`${V5PR[k].n}を うった`);v5Menu();return;}
+    if(!b)return;const k=b.dataset.wr;$('#panel').classList.remove('show');
     if(k==='off'){v5Disarm();return;}if(DRIVE||RIDE||INDOOR)return;
     if(k==='gun'){if(typeof axeOn!=='undefined'&&axeOn)setAxe(false);v5GunAttach(true);WAR.mode='gun';sfx.pop();toast('🔫 マシンガンを もった！ 🔥で うつ');}
     if(k==='tank')v5TankStart();if(k==='jet')v5JetStart();};}
