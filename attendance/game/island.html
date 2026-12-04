@@ -4456,7 +4456,7 @@ function tokyoTown(G){
 }
 {const _b4=buildTokyo;buildTokyo=function(){const was=TKX.built;_b4();if(!was&&TKX.g)tokyoTown(TKX.g);};}
 function stepTokyoTown(dt){if(!TT.walk.length||!inTokyo(P.x,P.z))return;
-  for(const o of TT.walk){if(o.wait>0){o.wait-=dt;}else{const dx=o.tx-o.x,dz=o.tz-o.z,d=Math.hypot(dx,dz);if(d<.6){o.wait=2+Math.random()*5;o.tx=TK.x-108+Math.random()*80;o.tz=TK.z-54+(Math.random()-.5)*8;if(Math.random()<.2){o.tx=TK.x-42+(Math.random()-.5)*12;o.tz=TK.z-41+(Math.random()-.5)*12;}}
+  for(const o of TT.walk){if(o.city)continue;if(o.wait>0){o.wait-=dt;}else{const dx=o.tx-o.x,dz=o.tz-o.z,d=Math.hypot(dx,dz);if(d<.6){o.wait=2+Math.random()*5;o.tx=TK.x-108+Math.random()*80;o.tz=TK.z-54+(Math.random()-.5)*8;if(Math.random()<.2){o.tx=TK.x-42+(Math.random()-.5)*12;o.tz=TK.z-41+(Math.random()-.5)*12;}}
       else{const nx=o.x+dx/d*1.3*dt,nz=o.z+dz/d*1.3*dt;const [rx,rz]=resolve(nx,nz,.45);o.x=rx;o.z=rz;o.g.rotation.y=Math.atan2(dx,dz);o.ph+=dt*8;}}
     o.g.position.set(o.x,.36,o.z);const sw=o.wait>0?0:Math.sin(o.ph)*.5,u=o.g.userData;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.x=-sw;u.arms[1].rotation.x=sw;}}
 {const _ss=stepSeason;stepSeason=function(dt,t){_ss(dt,t);try{stepTokyoTown(dt);}catch(e){}};}
@@ -4480,6 +4480,25 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
   for(const o of TT.walk)if(Math.hypot(P.x-o.x,P.z-o.z)<2.2)return{label:'はなす 💬',run:()=>{const l=pick(TOWN_TALK);toast('👤 '+l);try{if(soundOn){const u=new SpeechSynthesisUtterance(l);u.lang='ja-JP';speechSynthesis.cancel();speechSynthesis.speak(u);}}catch(e){}sfx.talk();}};
   return null;}
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
+
+// ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
+{const v=document.createElement('div');v.textContent='v19';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+function tokyoLampsAndPeople(G){
+  const rr=seeded(1919);
+  for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
+  for(let x=-112;x<=-30;x+=14){streetLamp(TK.x+x,TK.z+20,G);streetLamp(TK.x+x,TK.z-24,G);}
+  for(let z=-70;z<=70;z+=14){streetLamp(TK.x+50,TK.z+z,G);streetLamp(TK.x+112,TK.z+z,G);}
+  for(let k=0;k<26;k++){const g=mkPerson();g.scale.setScalar(1.1);let x,z,t=0;do{x=TK.x-110+rr()*220;z=TK.z-70+rr()*140;t++;}while(t<20&&Math.abs(x-TK.x)<6.5);
+    g.position.set(x,.36,z);G.add(g);TT.walk.push({g,x,z,tx:x,tz:z,wait:rr()*3,ph:0,city:1,stuck:0});}
+}
+{const _b5=buildTokyo;buildTokyo=function(){const was=TKX.built;_b5();if(!was&&TKX.g)tokyoLampsAndPeople(TKX.g);};}
+{const _st=stepTokyoTown;stepTokyoTown=function(dt){
+  if(!TT.walk.length||!inTokyo(P.x,P.z))return;
+  for(const o of TT.walk){if(!o.city)continue;if(o.wait>0){o.wait-=dt;}else{const dx=o.tx-o.x,dz=o.tz-o.z,d=Math.hypot(dx,dz);
+    if(d<.8||o.stuck>1.2){o.stuck=0;o.wait=1+Math.random()*4;let x,z,t=0;do{x=TK.x-110+Math.random()*220;z=TK.z-70+Math.random()*140;t++;}while(t<20&&Math.abs(x-TK.x)<6.5&&Math.random()<.9);o.tx=x;o.tz=z;}
+    else{const nx=o.x+dx/d*1.4*dt,nz=o.z+dz/d*1.4*dt;const [rx,rz]=resolve(nx,nz,.45);if(Math.hypot(rx-o.x,rz-o.z)<dt*.4)o.stuck+=dt;else o.stuck=0;o.x=rx;o.z=rz;o.g.rotation.y=Math.atan2(dx,dz);o.ph+=dt*8;}}
+    o.g.position.set(o.x,.36,o.z);const sw=o.wait>0?0:Math.sin(o.ph)*.5,u=o.g.userData;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.x=-sw;u.arms[1].rotation.x=sw;}
+  _st(dt);};}
 
 initScene();initTrans();initTown();initInsure();buildTower();buildPark();buildMarina();buildDream();buildStreetLamps();buildAirport();buildHawaii();buildJetSpots();buildResort();initGfx();buildShores();addVillagers();resize();dayNight();applySeason();setInterval(dayNight,30000);setInterval(()=>{if(!OVR&&(seasonOf(new Date())!==SEASON||eventOf(new Date())!==EVENT))applySeason();},600000);editorShow();requestAnimationFrame(frame);
 window.ISL={RZ,SU,RS,inSuite,inPool,elevTo,waterSlide,get SLIDE(){return SLIDE},hawHotel:()=>hawHotel(),get JET(){return JET},jetStart,jetLand,jetMenu,JETP,yAt,onPier,houseBlock,townBlock,bizBlock,SOLID,resolve,HW,AP,HWX,fly,get FL(){return FL},get SURF(){return SURF},get TOUR(){return TOUR},surfStart,tourStart,inHawaii,hwH,get scene(){return scene},get renderer(){return renderer},PH,get CAMM(){return CAMM},openPhone,camStart,camEnd,takePhoto,photoList,callTaxi,mailSend,openBigMap,closeBigMap,whereNow,BM,DL,DQ,get DR(){return DR},rideStart,hotelMenu,dayNight,setNow(v){OVR=v;dayNight();},NIGHTVIS,MAR,BOATS,get BOAT(){return BOAT},boardBoat,leaveBoat,marinaMenu,DOCKED,get fishing(){return fishing},P,R,isWaterAt,get SWIM(){return SWIM},PK,PQ,parkStart,parkAction,get PU(){return PU},setTool,get TOOL(){return TOOL},dig,spear,nearSFish,SFISH,openToolShop,TRD,tradeRecv,openTradeTo,inKeibaArea,KB,HOLES,ITEMS,OTHERS,SAVE,action,contextAction,hit,LOTS,get LOTDATA(){return LOTDATA},TREES,openShop,lotAction,renderLot,IN,VG,enterHouse,talkOpen,openCal,applySeason,placeStart,confirmPlace,roomMenu,get INDOOR(){return INDOOR},get TALK(){return TALK},setOVR(v){OVR=v;applySeason();},houseMenu,HL,TRAIN,SHIP,STA,PIERS,SI,get RIDE(){return RIDE},transAction,trainNow,shipNow,openBank,checkLoan,loanOwed,BANK,SHOPS,NPCCARS,get BUS(){return BUS},TOWNP,openShopK,townAction,enterCar,exitCar,get DRIVE(){return DRIVE},get MYCAR(){return MYCAR},openTaxi,TAXI_STANDS,BUS_STOPS,get GUIDE(){return GUIDE},openMarche,TLIGHT,CH,get CHB(){return CHB},startJob,get JOB(){return JOB},chPanel,depBal,JOBS,jobAction,addEnergy,LOTI,LOTT,BIZ,bizAccum,bizMenu,bizBuildMenu,TW,get TWR(){return TWR},openInsure,insDaily,INS,get SIT(){return SIT},STEPS,SEATS,stepAt,get SWIM(){return SWIM},isWaterAt,setAxe,get axeOn(){return axeOn},KB,kNow,raceInfo,openKeiba,settleBets,get KBG(){return KBG},KHORSE,openFamily,tryBaby,getSick,myAge,checkAge,marry,lifeRecv,KIDG,openEat,energyMul,RING,get BOXF(){return BOXF},boxStart,openBoxing,BOXWAIT,get BOXW(){return BOXW}};
