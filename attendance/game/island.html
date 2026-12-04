@@ -4518,7 +4518,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v19';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v19-war';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -5007,6 +5007,11 @@ VIOL.riot={n:'じゅうで さわいで まちを こわした',fine:0};VNEED.ri
   const _dn=doorNear;doorNear=function(){const L=_dn();return L&&WAR.dead['L'+L.i]?null:L;};
   const _bh=buildHouseMesh;buildHouseMesh=function(h){const g=_bh(h);g.userData.v5house=1;return g;};
   const _rl=renderLot;renderLot=function(i){_rl(i);if(WAR.dead['L'+i]){const o=v5ObjOf('L'+i);if(o)o.visible=false;}};}
+function v5Ui(){const show=!!me&&!INDOOR&&!WAR.trial;
+    $('#warb').style.display=show?'block':'none';$('#firb').style.display=(show&&WAR.mode)?'block':'none';
+    $('#firb').innerHTML=WAR.mode==='tank'?'💥<small>ほうげき</small>':'🔥<small>うつ！</small>';
+    const w=$('#wanted'),C=WAR.crime;if(C.dmg>0&&!WAR.trial){w.style.display='block';w.innerHTML=`⚠️ そんがい ${C.dmg.toLocaleString()}コイン<br>👮 けいさつが さがしてるよ`;}else w.style.display='none';
+    if(INDOOR&&WAR.mode==='gun')v5Disarm(true);}
 function v5Step(dt,t){
   if(!me||!meObj)return;
   v5FxStep(dt);v5CollStep(dt);
@@ -5019,13 +5024,10 @@ function v5Step(dt,t){
   if(WAR.rebuildAt&&Date.now()>WAR.rebuildAt&&!WAR.trial&&Object.keys(WAR.dead).length){WAR.rebuildAt=0;v5Rebuild();toast('🏗️ こわれた たてものが なおった');}
   // ゆうざい: じかんが たつと けいさつが みつける
   if(WAR.crime.dmg>0&&!WAR.trial&&!INDOOR&&Date.now()-WAR.crimeLast>50000){toast('🚔 けいさつが あなたを みつけた！');startTrial();}
-  WAR.uiT-=dt;if(WAR.uiT<=0){WAR.uiT=.25;const show=me&&!INDOOR&&!WAR.trial&&!BOXF&&!TOUR&&!(RIDE&&!DRIVE&&!WAR.fj)&&!BLOCK||WAR.fj;
-    $('#warb').style.display=show?'block':'none';$('#firb').style.display=(show&&WAR.mode)?'block':'none';
-    $('#firb').innerHTML=WAR.mode==='tank'?'💥<small>ほうげき</small>':'🔥<small>うつ！</small>';
-    const w=$('#wanted'),C=WAR.crime;if(C.dmg>0&&!WAR.trial){w.style.display='block';w.innerHTML=`⚠️ そんがい ${C.dmg.toLocaleString()}コイン<br>👮 けいさつが さがしてるよ`;}else w.style.display='none';
-    if(INDOOR&&WAR.mode==='gun')v5Disarm(true);}
+  v5Ui();
 }
 {const _ss=stepSeason;stepSeason=function(dt,t){_ss(dt,t);try{v5Step(dt,t);}catch(e){if(!WAR.err){WAR.err=1;console.error('v5',e);}}};}
+setInterval(()=>{try{WAR.uiT=0;if(me)v5Ui();}catch(e){}},400);
 setTimeout(()=>{try{v5Courts();}catch(e){console.error('v5courts',e);}},200);
 
 initScene();initTrans();initTown();v4Dress(TG);initInsure();buildTower();buildPark();buildMarina();buildDream();buildStreetLamps();buildAirport();buildHawaii();buildJetSpots();buildResort();initGfx();buildShores();addVillagers();resize();dayNight();applySeason();setInterval(dayNight,30000);setInterval(()=>{if(!OVR&&(seasonOf(new Date())!==SEASON||eventOf(new Date())!==EVENT))applySeason();},600000);editorShow();requestAnimationFrame(frame);
