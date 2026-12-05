@@ -4517,7 +4517,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v19-war28';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v19-war29';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -4876,6 +4876,7 @@ function v5Destroy(T,remote){const k=T.k;if(WAR.dead[k])return;const o=v5ObjOf(k
   if(remote)return;
   const what=k==='P0'?'けいむしょ':k[0]==='L'?((T.D.name||'ひと')+'さんの いえ'):T.b.n;
   try{net.send('war',{id:ME.id,t:'dead',k,who:SAVE.name,what});}catch(e){}
+  if(k[0]==='L')toast('🏚️ '+what+'は 1にち たてなおせないよ');
   let n=0;for(const q of VG){if(n>=4)break;if(Math.hypot(q.x-cx,q.z-cz)<50&&q.g){bubble(q.g,pick(['みちゃった！','けいさつ よんで！','ひどい…','たいへんだ！']));n++;}}
   let cost=0;if(k==='P0')cost=300000;else if(k[0]==='L'){if(T.D.mine){toast('🏠 じぶんの いえを こわした…');return;}cost=HL[T.lv].c;}else cost=T.b.tall===2?100000:T.b.tall?60000:30000;
   v5Crime(cost,`${what}を こわした`,1,0);}
@@ -5044,6 +5045,8 @@ function v5LotLeft(i){const r=((SAVE.lotDead||{})['L'+i]||0)-Date.now();return r
 function v5LotTxt(i){const r=v5LotLeft(i),h=Math.floor(r/3600000),m=Math.ceil((r%3600000)/60000);return h>0?`あと ${h}じかん ${m}ふん`:`あと ${m}ふん`;}
 setInterval(()=>{try{const d=SAVE.lotDead;if(!d||!me)return;for(const k of Object.keys(d)){if(d[k]<=Date.now()){if(WAR.dead[k])v5Rebuild();else delete d[k];continue;}
   if(WAR.dead[k])continue;const T=v5Targets().find(q=>q.k===k),o=T&&v5ObjOf(k);if(T&&o){WAR.dead[k]=1;o.visible=false;v5MakeRubble(k,T);}}}catch(e){}},2500);
+{const _la=lotAction;lotAction=function(){const L=myLotHere();if(L&&L.t==='home'&&v5LotLeft(L.i)){const D=LOTDATA[L.i];if(D&&D.data&&houseNear(L,D.data)){return{label:'💥 こわれた いえ '+v5LotTxt(L.i),run:()=>toast('💥 こわれた いえは '+v5LotTxt(L.i)+' たてられないよ')};}}return _la();};
+ const _eh=enterHouse;enterHouse=function(L){if(v5LotLeft(L.i)){toast('💥 こわれた いえには はいれないよ（'+v5LotTxt(L.i)+'）');return;}return _eh(L);};}
 {const _bo=buildHouseOn;buildHouseOn=function(L){if(v5LotLeft(L.i)){toast('💥 こわれた いえは '+v5LotTxt(L.i)+' たてられないよ');return;}return _bo(L);};
  const _hm=houseMenu;houseMenu=function(L){if(v5LotLeft(L.i)){toast('💥 こわれた いえは '+v5LotTxt(L.i)+' たてられないよ');return;}return _hm(L);};}
 function v5Recv(p){if(!p||p.id===ME.id)return;
