@@ -4333,7 +4333,6 @@ function curViol(){
   if(inHawaii(x,z)){if(Math.hypot(x-(HW.x-32),z-(HW.z-30))<7)return'crater';}
   if(SWIM&&!inHawaii(x,z)&&!inTokyo(x,z)){const hx=Math.cos(HARB.a)*(R-6),hz=Math.sin(HARB.a)*(R-6);if(Math.hypot(x-hx,z-hz)<20||Math.hypot(x-MAR.x0,z-MAR.z0)<16)return'swim';}
   if(fishing&&inPark(x,z))return'fish';
-  const L=myLotHere();if(L&&L.t!=='biz'){const D=LOTDATA[L.i];if(D&&!D.mine)return'trespass';}
   return null;}
 function mkCop(){const g=new THREE.Group(),navy=lam(0x1d2d6b),skin=lam(0xf1c08e),blk=lam(0x15171c),gold=lam(0xf2c744);
   const bx=(w,h,d,m,x,y,z,par)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(par||g).add(o);return o;};
@@ -4518,7 +4517,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v19-war26';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v19-war28';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -4868,7 +4867,7 @@ function v5Hit(T,dmg,x,y,z){
   if(hp<T.hp0*.5&&Math.random()<.12)v5Fx('smoke',(T.x0+T.x1)/2+rnd(-1,1),T.h-1,(T.z0+T.z1)/2+rnd(-1,1),1,1.2);
   if(hp<=0)v5Destroy(T);}
 function v5Destroy(T,remote){const k=T.k;if(WAR.dead[k])return;const o=v5ObjOf(k);if(!o)return;WAR.dead[k]=1;
-  WAR.coll.push({o,t:0,k,T});WAR.rebuildAt=Date.now()+90000;
+  WAR.coll.push({o,t:0,k,T});WAR.rebuildAt=Date.now()+90000;if(k[0]==='L'){SAVE.lotDead=SAVE.lotDead||{};SAVE.lotDead[k]=Date.now()+86400000;try{save();}catch(e){}}
   const cx=(T.x0+T.x1)/2,cz=(T.z0+T.z1)/2,cy=yAt(cx,cz);
   v5Fx('fire',cx,cy+2,cz,14,5);v5Fx('debris',cx,cy+2,cz,26,5);v5Fx('smoke',cx,cy+2,cz,12,4);v5Fx('dust',cx,cy+1,cz,10,6);
   noiseHit(.9,90,.22);tone(70,28,.8,'sawtooth',.09);
@@ -4881,16 +4880,18 @@ function v5Destroy(T,remote){const k=T.k;if(WAR.dead[k])return;const o=v5ObjOf(k
   let cost=0;if(k==='P0')cost=300000;else if(k[0]==='L'){if(T.D.mine){toast('🏠 じぶんの いえを こわした…');return;}cost=HL[T.lv].c;}else cost=T.b.tall===2?100000:T.b.tall?60000:30000;
   v5Crime(cost,`${what}を こわした`,1,0);}
 function v5Crime(cost,why,bld,hit){const C=WAR.crime;C.dmg+=cost;C.bld+=bld;C.hits+=hit;if(why)C.list.push(why);WAR.crimeLast=Date.now();}
-function v5Rebuild(){for(const k of Object.keys(WAR.dead)){const o=v5ObjOf(k);if(o){o.visible=true;o.scale.set(1,1,1);const r0=o.userData.v5rot;if(r0)o.rotation.set(r0[0],r0[1],r0[2]);o.userData.v5j=0;}
+function v5Rebuild(){let n=0;SAVE.lotDead=SAVE.lotDead||{};for(const k of Object.keys(WAR.dead)){if(k[0]==='L'&&(SAVE.lotDead[k]||0)>Date.now())continue;n++;delete SAVE.lotDead[k];const o=v5ObjOf(k);if(o){o.visible=true;o.scale.set(1,1,1);const r0=o.userData.v5rot;if(r0)o.rotation.set(r0[0],r0[1],r0[2]);o.userData.v5j=0;}
     if(WAR.rub[k]){scene.remove(WAR.rub[k]);WAR.rub[k]=null;}if(WAR.rects[k]){for(const r of WAR.rects[k])TRECTS.push(r);WAR.rects[k]=null;}
-    delete WAR.dead[k];delete WAR.hp[k];}WAR.coll.length=0;}
+    delete WAR.dead[k];delete WAR.hp[k];}WAR.coll=WAR.coll.filter(c=>WAR.dead[c.k]);return n;}
 function v5CollStep(dt){for(let i=WAR.coll.length-1;i>=0;i--){const c=WAR.coll[i],o=c.o;if(!o.userData.v5rot)o.userData.v5rot=[o.rotation.x,o.rotation.y,o.rotation.z];c.t+=dt;const k=Math.min(1,c.t/1.5);
     o.scale.y=Math.max(.04,1-k*.96);o.scale.x=o.scale.z=1+k*.08;o.rotation.z=o.userData.v5rot[2]+Math.sin(c.t*30)*.03*(1-k)+k*.05;
     if(Math.random()<dt*14){v5Fx('dust',rnd(c.T.x0,c.T.x1),yAt((c.T.x0+c.T.x1)/2,(c.T.z0+c.T.z1)/2)+1,rnd(c.T.z0,c.T.z1),1,3);}
     if(c.t>=1.5){o.visible=false;o.scale.set(1,1,1);o.rotation.set(...o.userData.v5rot);
-      const R=new THREE.Group();const cx=(c.T.x0+c.T.x1)/2,cz=(c.T.z0+c.T.z1)/2,w=c.T.x1-c.T.x0,d=c.T.z1-c.T.z0,gy=yAt(cx,cz);R.position.set(cx,gy,cz);const cols=[0x6b6f75,0x8a5a3b,0xb9b2a5,0x3b3f44];
+      v5MakeRubble(c.k,c.T);WAR.coll.splice(i,1);}}}
+function v5MakeRubble(k,T){if(WAR.rub[k])return;
+const R=new THREE.Group();const cx=(T.x0+T.x1)/2,cz=(T.z0+T.z1)/2,w=T.x1-T.x0,d=T.z1-T.z0,gy=yAt(cx,cz);R.position.set(cx,gy,cz);const cols=[0x6b6f75,0x8a5a3b,0xb9b2a5,0x3b3f44];
       for(let j=0;j<16;j++){const m=new THREE.Mesh(V5G.box,lam(cols[j%4]));m.scale.set(rnd(.7,2.2),rnd(.2,.9),rnd(.7,2.2));m.position.set(rnd(-w/2.4,w/2.4),m.scale.y/2,rnd(-d/2.4,d/2.4));m.rotation.set(rnd(-.3,.3),rnd(0,3),rnd(-.3,.3));m.castShadow=true;R.add(m);}
-      scene.add(R);WAR.rub[c.k]=R;WAR.coll.splice(i,1);}}}
+      scene.add(R);WAR.rub[k]=R;}
 function v5ShakeStep(dt){for(const T of WAR._tg||[]){const o=v5ObjOf(T.k);if(o&&o.userData.v5j>0){o.userData.v5j-=dt;if(!o.userData.v5rot)o.userData.v5rot=[o.rotation.x,o.rotation.y,o.rotation.z];o.rotation.z=o.userData.v5rot[2]+Math.sin(performance.now()*.08)*.012;if(o.userData.v5j<=0)o.rotation.z=o.userData.v5rot[2];}}}
 // ---------- たま ----------
 function v5Spawn(kind,x,y,z,dx,dy,dz,spd,life,dmg){let b=WAR.pool.pop();if(!b){b={m:new THREE.Mesh(V5G.bul,V5M.gun)};b.m.frustumCulled=false;scene.add(b.m);}
@@ -5039,6 +5040,12 @@ function v5Ui(){const show=!!me&&!INDOOR&&!WAR.trial;
     $('#firb').innerHTML=WAR.mode==='tank'?'💥<small>ほうげき</small>':'🔥<small>うつ！</small>';
     const w=$('#wanted'),C=WAR.crime;if(C.dmg>0&&!WAR.trial){w.style.display='block';w.innerHTML=`⚠️ そんがい ${C.dmg.toLocaleString()}コイン<br>👮 けいさつが さがしてるよ`;}else w.style.display='none';
     if(INDOOR&&WAR.mode==='gun')v5Disarm(true);}
+function v5LotLeft(i){const r=((SAVE.lotDead||{})['L'+i]||0)-Date.now();return r>0?r:0;}
+function v5LotTxt(i){const r=v5LotLeft(i),h=Math.floor(r/3600000),m=Math.ceil((r%3600000)/60000);return h>0?`あと ${h}じかん ${m}ふん`:`あと ${m}ふん`;}
+setInterval(()=>{try{const d=SAVE.lotDead;if(!d||!me)return;for(const k of Object.keys(d)){if(d[k]<=Date.now()){if(WAR.dead[k])v5Rebuild();else delete d[k];continue;}
+  if(WAR.dead[k])continue;const T=v5Targets().find(q=>q.k===k),o=T&&v5ObjOf(k);if(T&&o){WAR.dead[k]=1;o.visible=false;v5MakeRubble(k,T);}}}catch(e){}},2500);
+{const _bo=buildHouseOn;buildHouseOn=function(L){if(v5LotLeft(L.i)){toast('💥 こわれた いえは '+v5LotTxt(L.i)+' たてられないよ');return;}return _bo(L);};
+ const _hm=houseMenu;houseMenu=function(L){if(v5LotLeft(L.i)){toast('💥 こわれた いえは '+v5LotTxt(L.i)+' たてられないよ');return;}return _hm(L);};}
 function v5Recv(p){if(!p||p.id===ME.id)return;
   if(p.t==='boom'){if(Math.hypot(P.x-p.x,P.z-p.z)<260)v5Boom(p.x,p.y,p.z,!!p.big,true);}
   else if(p.t==='dead'){const T=v5Targets().find(q=>q.k===p.k);if(T)v5Destroy(T,true);toast(`💥 ${p.who||'だれか'}さんが ${p.what||'たてもの'}を ばくは した！`);try{speak('ばくはつ しました');}catch(e){}}}
@@ -5054,7 +5061,7 @@ function v5Step(dt,t){
   for(let i=WAR.rings.length-1;i>=0;i--){const r=WAR.rings[i];r.t+=dt;r.m.scale.setScalar(1+r.t*55);r.m.material.opacity=Math.max(0,.9*(1-r.t/.7));if(r.t>=.7){scene.remove(r.m);WAR.rings.splice(i,1);}}
   if(WAR.shake>0){camera.position.x+=(Math.random()-.5)*WAR.shake;camera.position.y+=(Math.random()-.5)*WAR.shake;WAR.shake-=dt*1.4;}
   // たおれた たてもの の ふっきゅう
-  if(WAR.rebuildAt&&Date.now()>WAR.rebuildAt&&!WAR.trial&&Object.keys(WAR.dead).length){WAR.rebuildAt=0;v5Rebuild();toast('🏗️ こわれた たてものが なおった');}
+  if(WAR.rebuildAt&&Date.now()>WAR.rebuildAt&&!WAR.trial&&Object.keys(WAR.dead).length){WAR.rebuildAt=0;if(v5Rebuild())toast('🏗️ こわれた おみせが なおった');}
   // ゆうざい: じかんが たつと けいさつが みつける
   if(WAR.crime.dmg>0&&!WAR.trial&&!INDOOR&&Date.now()-WAR.crimeLast>50000){toast('🚔 けいさつが あなたを みつけた！');startTrial();}
   v5Ui();
