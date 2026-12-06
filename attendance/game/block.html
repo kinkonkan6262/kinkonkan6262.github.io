@@ -735,7 +735,7 @@ function ensureSelf(){
   selfAv=makeAvatar(myName,myColor);selfAv.userData.spr.visible=false;scene.add(selfAv);
   selfGun=new THREE.Mesh(new THREE.BoxGeometry(.09,.13,.4),new THREE.MeshLambertMaterial({color:0x2b2b30}));selfGun.position.set(0,-.62,.12);selfGun.visible=weapon>0;selfAv.userData.aR.add(selfGun);
 }
-function toggleThird(){third=!third;if(third)ensureSelf();if(selfAv)selfAv.visible=third;applyVis();$('mCam').style.background=third?'rgba(60,160,230,.8)':'rgba(0,0,0,.4)'}
+function toggleThird(){third=!third;try{localStorage.setItem('kk_cam',third?'3':'1')}catch(e){}if(third)ensureSelf();if(selfAv)selfAv.visible=third;applyVis();$('mCam').style.background=third?'rgba(60,160,230,.8)':'rgba(0,0,0,.4)'}
 function tracer(t){
   const rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
   const a=new THREE.Vector3(eyeV.x+dirV.x*.7+rx*.2,eyeV.y+dirV.y*.7-.18,eyeV.z+dirV.z*.7+rz*.2);
@@ -1265,6 +1265,9 @@ function start(){
   if(!isTouch)reqLock();
   beep(400,.05);
   addChat('','ようこそ、きんこんかん島へ! ブロックで町をつくろう');
+  let cam='3';try{cam=localStorage.getItem('kk_cam')||'3'}catch(e){}
+  if(cam==='3'&&!third)toggleThird();
+  addChat('','👁 を おすと じぶんの すがた / 一人称 が きりかわるよ');
 }
 $('goBtn').onclick=start;
 $('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
