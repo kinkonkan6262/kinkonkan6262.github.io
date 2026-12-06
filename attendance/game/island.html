@@ -3366,6 +3366,9 @@ function gokuPick(){const ok=(x,z)=>{try{return !isWaterAt(x,z)&&!onPier(x,z)&&!
 function buildGoku(){try{gokuPick();const g=new THREE.Group();const cols=[0x7bd84a,0x56c02e,0x9be564];
   for(let i=0;i<16;i++){const hh=.7+Math.random()*.5;const bl=new THREE.Mesh(new THREE.ConeGeometry(.07,hh,4),lam(cols[i%3]));const a=Math.random()*6.28,d=Math.random()*.45;
     bl.position.set(Math.cos(a)*d,hh/2,Math.sin(a)*d);bl.rotation.set((Math.random()-.5)*.5,0,(Math.random()-.5)*.5);g.add(bl);}
+  const rg=new THREE.Mesh(new THREE.TorusGeometry(.75,.05,6,28),new THREE.MeshBasicMaterial({color:0xffd43b}));rg.rotation.x=Math.PI/2;rg.position.y=.06;g.add(rg);
+  const bm=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,6,16,1,true),new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));bm.position.y=3;g.add(bm);
+  g.scale.setScalar(1.25);
   g.position.set(GOKU.x,hgt(GOKU.x,GOKU.z),GOKU.z);scene.add(g);GOKU.g=g;
   if(SAVE.goku2){g.visible=false;gokuHole();}}catch(e){}}
 {const _bd=buildDream;buildDream=function(){_bd.apply(this,arguments);buildGoku();};}
@@ -4522,7 +4525,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v19-war33';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v19-war34';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
