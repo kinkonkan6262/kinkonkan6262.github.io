@@ -23,7 +23,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .slot i{position:absolute;left:2px;top:0;font:700 10px/12px sans-serif;color:#fff;text-shadow:0 0 2px #000;font-style:normal}
 #info{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;color:#fff;font:600 12px/1.5 sans-serif;text-shadow:0 1px 2px #000;pointer-events:none;z-index:4}
 #bname{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#fff;font:700 14px sans-serif;text-shadow:0 1px 3px #000;pointer-events:none;opacity:0;transition:opacity .3s}
-#chatlog{position:fixed;left:8px;bottom:calc(70px + env(safe-area-inset-bottom));width:min(420px,60vw);display:flex;flex-direction:column;gap:2px;pointer-events:none;z-index:4}
+#chatlog{position:fixed;left:8px;bottom:calc(108px + env(safe-area-inset-bottom));width:min(420px,60vw);display:flex;flex-direction:column;gap:2px;pointer-events:none;z-index:4}
 #chatlog div{background:rgba(0,0,0,.45);color:#fff;font:13px/1.4 sans-serif;padding:2px 8px;border-radius:4px;transition:opacity 1s;word-break:break-all}
 #chatbox{position:fixed;left:8px;bottom:calc(70px + env(safe-area-inset-bottom));width:min(420px,70vw);display:none;z-index:9}
 #chatbox input{width:100%;padding:8px 10px;font-size:16px;border-radius:6px;border:2px solid #fff;background:rgba(0,0,0,.7);color:#fff;outline:none;user-select:text;-webkit-user-select:text}
@@ -55,8 +55,14 @@ body.touch #touch{display:block}
 #bTurnR{left:calc(88px + env(safe-area-inset-left));bottom:calc(214px + env(safe-area-inset-bottom));width:66px;height:66px;line-height:62px;font-size:30px}
 #bDown{right:calc(88px + env(safe-area-inset-right));bottom:calc(60px + env(safe-area-inset-bottom));display:none;width:50px;height:50px;line-height:46px}
 .mb{position:fixed;top:calc(8px + env(safe-area-inset-top));width:42px;height:42px;border-radius:10px;background:rgba(0,0,0,.4);color:#fff;font-size:20px;line-height:42px;text-align:center;z-index:6;cursor:pointer}
-#mPal{right:8px}#mChat{right:56px}#mFly{right:104px}
+#mPal{right:8px}#mChat{right:56px}#mFly{right:104px}#mCam{right:152px}#mGun{right:200px}
+#en{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:210px;pointer-events:none;z-index:5;color:#fff;font:700 11px sans-serif;text-shadow:0 1px 2px #000;text-align:center}
+#en b{display:block;height:8px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.6);border-radius:4px;overflow:hidden;margin-top:2px}
+#en i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f5b400,#ffe55a)}
 @media (max-width:520px){.slot{width:34px;height:34px}}
+body.touch #chatlog{bottom:auto;top:calc(84px + env(safe-area-inset-top));width:62vw}
+body.touch #info{max-width:calc(100% - 258px);font-size:11px}
+body.touch #chatbox{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -66,6 +72,7 @@ body.touch #touch{display:block}
 <div id="cross"></div>
 <div id="hurt"></div>
 <div id="hp"></div>
+<div id="en"><span id="enTxt"></span><b><i id="enBar"></i></b></div>
 <div id="info"></div>
 <div id="bname"></div>
 <div class="mb" id="mBack" style="left:8px;top:calc(34px + env(safe-area-inset-top));width:auto;padding:0 10px;font-size:13px">◀ もどる</div>
@@ -75,6 +82,8 @@ body.touch #touch{display:block}
 <div class="mb" id="mPal" title="ブロック一覧(E)">▦</div>
 <div class="mb" id="mChat" title="チャット(T)">💬</div>
 <div class="mb" id="mFly" title="飛ぶ(F)">🕊</div>
+<div class="mb" id="mCam" title="自分を見る(V)">👁</div>
+<div class="mb" id="mGun" title="ぶき(G)">🔫</div>
 <div id="touch">
   <div id="joy"><i></i></div>
   <div class="tb" id="bBreak">⛏<small>こわす</small></div>
@@ -94,11 +103,11 @@ body.touch #touch{display:block}
     <div class="help" id="helpPc">
       <b>WASD</b>うごく　<b>Space</b>ジャンプ(2回で飛ぶ)<br>
       <b>左クリック</b>こわす・攻撃　<b>右クリック</b>おく<br>
-      <b>1〜9 / ホイール</b>ブロック切替　<b>B</b>ブロック一覧<br><b>Q / E / ←→</b>左右にまわる<br>
+      <b>1〜9 / ホイール</b>ブロック切替　<b>B</b>ブロック一覧<br><b>Q / E / ←→</b>左右にまわる<br><b>V</b>自分を見る視点　<b>G</b>ぶき(ピストル・マシンガン)<br>
       <b>T</b>チャット　<b>Shift</b>ダッシュ　<b>F</b>飛行
     </div>
     <div class="help" id="helpTouch" style="display:none">
-      左の丸：うごく　画面ドラッグ：見まわす<br>⟲⟳ ボタンで左右にまわる(押し続ける)<br>
+      左の丸：うごく　画面ドラッグ：見まわす<br>⟲⟳ ボタンで左右にまわる(押し続ける)<br>👁 自分を見る視点　🔫 ぶきをかえる(⛏ で うつ)<br>
       ⛏ こわす・敵をたたく　🧱 おく　⬆ ジャンプ(2回で飛行)<br>夜は敵が出ます。♥がなくなる前に倒そう<br>
       下のバーでブロック選択、▦で一覧、💬でチャット
     </div>
@@ -435,7 +444,9 @@ function stepPhysics(dt){
   $('water').style.display=(head===5)?'block':'none';
   let ix=(keys['KeyD']?1:0)-(keys['KeyA']?1:0)+joy.x,iz=(keys['KeyW']?1:0)-(keys['KeyS']?1:0)-joy.y;
   const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
-  const sprint=keys['ShiftLeft']||keys['ShiftRight']||(isTouch&&il>.92);
+  const sprintWant=keys['ShiftLeft']||keys['ShiftRight']||(isTouch&&il>.92);
+  const sprint=sprintWant&&il>.1&&energy>4;
+  if(sprint&&!p.fly){energy=Math.max(0,energy-14*dt);energyIdle=0}
   let sp=p.fly?(sprint?18:10):(sprint?6.2:4.3);
   if(p.inWater&&!p.fly)sp*=.6;
   const fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw),rx=Math.cos(p.yaw),rz=-Math.sin(p.yaw);
@@ -483,10 +494,10 @@ function raycast(o,d,maxD){
 const hlGeo=new THREE.EdgesGeometry(new THREE.BoxGeometry(1.004,1.004,1.004));
 const hl=new THREE.LineSegments(hlGeo,new THREE.LineBasicMaterial({color:0x000000}));hl.visible=false;scene.add(hl);
 let target=null;
-const dirV=new THREE.Vector3();
+const dirV=new THREE.Vector3(),eyeV=new THREE.Vector3();
 function updateTarget(){
   dirV.set(0,0,-1).applyEuler(camera.rotation);
-  target=raycast(camera.position,dirV,6);
+  target=raycast(eyeV,dirV,6);
   if(target){hl.visible=true;hl.position.set(target.x+.5,target.y+.5,target.z+.5);const n=NAMES[target.b];$('bname').textContent=n;$('bname').style.opacity=1}
   else{hl.visible=false;$('bname').style.opacity=0}
 }
@@ -506,15 +517,16 @@ function setBlock(x,y,z,t,remote){
   return true;
 }
 function doBreak(){
+  if(weapon>0){fireGun();return}
   const mh=mobRay(3.8);
-  if(mh){let td=1e9;if(target)td=Math.hypot(target.x+.5-camera.position.x,target.y+.5-camera.position.y,target.z+.5-camera.position.z);if(mh.t<td+.4){hitMob(mh.m);return}}
+  if(mh){let td=1e9;if(target)td=Math.hypot(target.x+.5-eyeV.x,target.y+.5-eyeV.y,target.z+.5-eyeV.z);if(mh.t<td+.4){hitMob(mh.m);return}}
   if(!target)return;
   const {x,y,z,b}=target;
   if(y<1)return;
   if(setBlock(x,y,z,0,false)){burst(x,y,z,b);beep(180,.08);swing=1}
 }
 function doPlace(){
-  if(!target)return;
+  if(weapon>0||!target)return;
   const {px,py,pz}=target,b=hotbar[sel];
   if(get(px,py,pz)!==0&&get(px,py,pz)!==5)return;
   const p=player;
@@ -566,8 +578,61 @@ function updateHeld(){
   const B=newBuf();
   for(let f=0;f<6;f++)addFace(B,0,0,0,f,BT[b][f===2?0:f===3?2:1],FULLAO,false);
   held=new THREE.Mesh(buildGeo(B),heldMat);held.renderOrder=10;held.scale.setScalar(.26);
-  held.position.set(.42,-.38,-.7);held.rotation.set(.2,.6,0);camera.add(held);
+  held.position.set(.42,-.38,-.7);held.rotation.set(.2,.6,0);camera.add(held);held.visible=(weapon===0&&!third);
 }
+
+
+/* ============ ぶき・自分を見る視点・エネルギー ============ */
+let weapon=0,third=false,energy=100,energyIdle=0,lastFire=0,gunKick=0,selfAv=null,selfPh=0,selfGun=null;
+const bk=new THREE.Vector3(),gunG=[null,null,null];
+function gbox(g,w,h,d,c,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:c,depthTest:false}));m.position.set(x,y,z);m.renderOrder=11;g.add(m);return m}
+function buildGuns(){
+  if(gunG[1])return;
+  const p=new THREE.Group();
+  gbox(p,.07,.08,.34,0x2b2b30,0,0,0);gbox(p,.04,.04,.06,0x66666c,0,0,-.2);gbox(p,.07,.19,.08,0x1a1a1d,0,-.12,.1);gbox(p,.02,.03,.03,0xffffff,0,.055,-.12);
+  p.userData.flash=gbox(p,.12,.12,.02,0xffe14a,0,0,-.26);p.userData.flash.visible=false;
+  p.userData.base=[.26,-.27,-.55];p.position.set(...p.userData.base);p.visible=false;camera.add(p);gunG[1]=p;
+  const m=new THREE.Group();
+  gbox(m,.09,.1,.5,0x2b2b30,0,0,0);gbox(m,.04,.04,.25,0x44444a,0,.01,-.36);gbox(m,.07,.22,.09,0x1a1a1d,0,-.15,.04);gbox(m,.07,.15,.07,0x1a1a1d,0,-.12,.2);gbox(m,.07,.08,.2,0x3a3a40,0,-.01,.34);gbox(m,.03,.05,.04,0xdddddd,0,.075,-.1);
+  m.userData.flash=gbox(m,.14,.14,.02,0xffe14a,0,.01,-.5);m.userData.flash.visible=false;
+  m.userData.base=[.24,-.26,-.6];m.position.set(...m.userData.base);m.visible=false;camera.add(m);gunG[2]=m;
+}
+function applyVis(){
+  if(held)held.visible=(weapon===0&&!third);
+  for(let i=1;i<=2;i++)if(gunG[i])gunG[i].visible=(weapon===i&&!third);
+  if(selfGun)selfGun.visible=weapon>0;
+}
+function setWeapon(w){weapon=w;if(w>0)buildGuns();applyVis();shownW=-1;if(w>0)beep(600,.03)}
+function ensureSelf(){
+  if(selfAv)return;
+  selfAv=makeAvatar(myName,myColor);selfAv.userData.spr.visible=false;scene.add(selfAv);
+  selfGun=new THREE.Mesh(new THREE.BoxGeometry(.09,.13,.4),new THREE.MeshLambertMaterial({color:0x2b2b30}));selfGun.position.set(0,-.62,.12);selfGun.visible=weapon>0;selfAv.userData.aR.add(selfGun);
+}
+function toggleThird(){third=!third;if(third)ensureSelf();if(selfAv)selfAv.visible=third;applyVis();$('mCam').style.background=third?'rgba(60,160,230,.8)':'rgba(0,0,0,.4)'}
+function tracer(t){
+  const rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
+  const a=new THREE.Vector3(eyeV.x+dirV.x*.7+rx*.2,eyeV.y+dirV.y*.7-.18,eyeV.z+dirV.z*.7+rz*.2);
+  const b=new THREE.Vector3(eyeV.x+dirV.x*t,eyeV.y+dirV.y*t,eyeV.z+dirV.z*t);
+  const g=new THREE.BufferGeometry().setFromPoints([a,b]);
+  const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffe680}));scene.add(l);
+  setTimeout(()=>{scene.remove(l);g.dispose();l.material.dispose()},70);
+  const gg=gunG[weapon];if(gg&&gg.userData.flash){gg.userData.flash.visible=true;setTimeout(()=>{gg.userData.flash.visible=false},45)}
+}
+function fireGun(){
+  const now=performance.now(),mg=weapon===2,rate=mg?90:280,dmg=mg?2.2:5,cost=mg?3:8,spread=mg?.014:.003;
+  if(now-lastFire<rate*.8)return;
+  if(energy<cost){if(now-lastFire>300){beep(900,.02);lastFire=now}return}
+  lastFire=now;energy-=cost;energyIdle=0;
+  dirV.set((Math.random()-.5)*spread*2,(Math.random()-.5)*spread*2,-1).normalize().applyEuler(camera.rotation);
+  const bh=raycast(eyeV,dirV,40);
+  let bt=40;if(bh)bt=Math.max(.5,Math.hypot(bh.x+.5-eyeV.x,bh.y+.5-eyeV.y,bh.z+.5-eyeV.z)-.5);
+  const mh=mobRay(40,true);
+  let tt=bt,hitm=null;if(mh&&mh.t<bt+.3){tt=mh.t;hitm=mh.m}
+  tracer(tt);gunKick=1;beep(mg?150:110,.05);
+  if(hitm)hitMob(hitm,dmg,true);else if(bh)burstC(eyeV.x+dirV.x*tt,eyeV.y+dirV.y*tt,eyeV.z+dirV.z*tt,0xdddddd,2);
+}
+let shownEn=-1,shownW=-1;
+function renderEN(){const e=Math.round(energy);if(e!==shownEn||weapon!==shownW){shownEn=e;shownW=weapon;$('enBar').style.width=e+'%';$('enTxt').textContent='⚡ エネルギー '+e+(weapon===1?'   🔫ピストル':weapon===2?'   🔫マシンガン':'')}}
 
 /* ============ ホットバー / パレット ============ */
 function renderHotbar(){
@@ -576,7 +641,7 @@ function renderHotbar(){
     const d=document.createElement('div');d.className='slot'+(i===sel?' sel':'');
     d.style.backgroundImage=iconURL(b);
     const n=document.createElement('i');n.textContent=i+1;d.appendChild(n);
-    const open=()=>{if(i===sel&&(isTouch)){openPal()}else{sel=i;renderHotbar();updateHeld()}};
+    const open=()=>{if(i===sel&&(isTouch)){openPal()}else{sel=i;setWeapon(0);renderHotbar();updateHeld()}};
     d.addEventListener('pointerdown',e=>{e.stopPropagation();open()});
     hb.appendChild(d);
   });
@@ -595,6 +660,8 @@ function openPal(){if(!playing)return;palOpen=true;$('pal').style.display='flex'
 function closePal(){palOpen=false;$('pal').style.display='none'}
 $('palClose').onclick=closePal;$('mPal').onclick=()=>palOpen?closePal():openPal();
 $('mFly').onclick=toggleFly;
+$('mCam').onclick=toggleThird;
+$('mGun').onclick=()=>setWeapon((weapon+1)%3);
 $('mBack').onclick=()=>{location.href='index.html'};
 
 /* ============ 入力 ============ */
@@ -626,7 +693,7 @@ addEventListener('mousemove',e=>{
   if(locked){look(e.movementX,e.movementY)}
   else if(mDown){mMoved+=Math.abs(e.movementX)+Math.abs(e.movementY);look(e.movementX,e.movementY)}
 });
-addEventListener('wheel',e=>{if(!playing||palOpen)return;sel=(sel+(e.deltaY>0?1:8))%9;renderHotbar();updateHeld()},{passive:true});
+addEventListener('wheel',e=>{if(!playing||palOpen)return;sel=(sel+(e.deltaY>0?1:8))%9;setWeapon(0);renderHotbar();updateHeld()},{passive:true});
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT'){
     if(e.key==='Enter'&&e.target.id==='chatin'){sendChat();}
@@ -637,10 +704,12 @@ addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(e.code==='Space'){const t=performance.now();if(t-lastSpace<300)toggleFly();lastSpace=t;e.preventDefault()}
   if(e.code==='KeyF')toggleFly();
+  if(e.code==='KeyV')toggleThird();
+  if(e.code==='KeyG')setWeapon((weapon+1)%3);
   if(e.code==='KeyB')palOpen?closePal():openPal();
   if(e.code==='KeyT'||e.code==='Enter'){e.preventDefault();openChat()}
   if(e.code==='Escape'&&palOpen)closePal();
-  if(/^Digit[1-9]$/.test(e.code)){sel=+e.code.slice(5)-1;renderHotbar();updateHeld()}
+  if(/^Digit[1-9]$/.test(e.code)){sel=+e.code.slice(5)-1;setWeapon(0);renderHotbar();updateHeld()}
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;breakHeld=false});
@@ -813,7 +882,7 @@ async function initNet(){
 }
 function updateInfo(){
   const tod=((Date.now()/1000)%DAYLEN)/DAYLEN,hh=Math.floor(((tod*24+6)%24)),mm=Math.floor(((tod*24*60)%60));
-  $('info').textContent='きんこんかん島  '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+'  | 🧑 '+(peers.size+1)+'人'+(room?'':'(ひとり)')+'  | ⚔'+score+'  | x'+Math.floor(player.x)+' y'+Math.floor(player.y)+' z'+Math.floor(player.z);
+  $('info').textContent='きんこんかん島  '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+'  | 🧑 '+(peers.size+1)+'人'+(room?'':'(ひとり)')+'  | ⚔'+score+(isTouch?'':'  | x'+Math.floor(player.x)+' y'+Math.floor(player.y)+' z'+Math.floor(player.z));
 }
 
 
@@ -827,6 +896,7 @@ const KINDS={
  pig:{hp:6,r:.45,h:.9,speed:1.1,build(g){bx(g,.7,.5,.95,0xf0a0b2,0,.6,0);bx(g,.46,.42,.42,0xf0a0b2,0,.72,.6);bx(g,.24,.16,.1,0xd47a92,0,.66,.84);bx(g,.07,.07,.02,0x333333,-.12,.8,.82,true);bx(g,.07,.07,.02,0x333333,.12,.8,.82,true);return [leg(g,.18,.38,0xe08aa0,-.2,.38,.35),leg(g,.18,.38,0xe08aa0,.2,.38,.35),leg(g,.18,.38,0xe08aa0,-.2,.38,-.35),leg(g,.18,.38,0xe08aa0,.2,.38,-.35)]}},
  sheep:{hp:6,r:.5,h:1.1,speed:1,build(g){bx(g,.8,.65,1,0xf4f1e6,0,.78,0);bx(g,.4,.4,.4,0x4a4a4a,0,.9,.62);bx(g,.07,.07,.02,0xffffff,-.1,.96,.83,true);bx(g,.07,.07,.02,0xffffff,.1,.96,.83,true);return [leg(g,.18,.45,0x555555,-.2,.45,.35),leg(g,.18,.45,0x555555,.2,.45,.35),leg(g,.18,.45,0x555555,-.2,.45,-.35),leg(g,.18,.45,0x555555,.2,.45,-.35)]}},
  kage:{hp:14,r:.36,h:1.9,speed:2.7,enemy:true,build(g){bx(g,.52,.72,.3,0x2b2140,0,1.1,0);bx(g,.5,.5,.5,0x1b1430,0,1.65,0);bx(g,.1,.22,.1,0x7a56a0,-.18,2,0);bx(g,.1,.22,.1,0x7a56a0,.18,2,0);bx(g,.12,.08,.02,0xffe14a,-.12,1.7,.26,true);bx(g,.12,.08,.02,0xffe14a,.12,1.7,.26,true);bx(g,.16,.16,.7,0x2b2140,-.38,1.3,.35);bx(g,.16,.16,.7,0x2b2140,.38,1.3,.35);return [leg(g,.22,.72,0x1f1830,-.13,.72,0),leg(g,.22,.72,0x1f1830,.13,.72,0)]}},
+ orita:{hp:30,r:.4,h:1.9,speed:3.1,enemy:true,boss:true,build(g){const lab=document.createElement('canvas');lab.width=lab.height=64;const lc=lab.getContext('2d');lc.fillStyle='#fff';lc.font='700 26px sans-serif';lc.textAlign='center';lc.textBaseline='middle';lc.fillText('折',32,18);lc.fillText('田',32,46);const lt=new THREE.CanvasTexture(lab);bx(g,.56,.74,.3,0x1d2a5a,0,1.1,0);const pl=new THREE.Mesh(new THREE.PlaneGeometry(.34,.34),new THREE.MeshBasicMaterial({map:lt,transparent:true}));pl.position.set(0,1.05,.152);g.add(pl);bx(g,.5,.5,.5,0xf1c9a0,0,1.65,0);bx(g,.56,.2,.56,0xc8742a,0,1.95,0);bx(g,.56,.3,.1,0xc8742a,0,1.8,-.22);bx(g,.5,.1,.1,0xc8742a,0,1.88,.26);bx(g,.08,.06,.02,0x222222,-.12,1.68,.26,true);bx(g,.08,.06,.02,0x222222,.12,1.68,.26,true);bx(g,.16,.03,.02,0x8a4a3a,0,1.52,.26,true);bx(g,.18,.62,.18,0x1d2a5a,-.38,1.05,0);bx(g,.18,.5,.18,0xf1c9a0,-.38,.66,0);const ra=bx(g,.18,.62,.18,0x1d2a5a,.38,1.5,.1);ra.rotation.x=-.5;bx(g,.2,.2,.2,0xf1c9a0,.38,1.9,.34);bx(g,.25,.5,.1,0xff7a1a,.2,1.3,-.38,true);bx(g,.2,.7,.1,0xffc02a,-.15,1.4,-.4,true);bx(g,.22,.45,.1,0xff5a1a,-.35,1.15,-.38,true);const sp=makeNameSprite('折田 (ボス)');sp.position.y=2.5;g.add(sp);return [leg(g,.24,.72,0x2a2a3a,-.14,.72,0),leg(g,.24,.72,0x2a2a3a,.14,.72,0)]}},
  jelly:{hp:8,r:.45,h:.9,speed:2.2,enemy:true,build(g){const m=bx(g,.9,.8,.9,0x62d86a,0,.4,0);m.material=new THREE.MeshLambertMaterial({color:0x62d86a,transparent:true,opacity:.82});bx(g,.14,.14,.02,0x111111,-.2,.5,.46,true);bx(g,.14,.14,.02,0x111111,.2,.5,.46,true);bx(g,.3,.06,.02,0x111111,0,.3,.46,true);return []}}
 };
 function surfaceY(x,z,fromY){for(let y=Math.min(H-1,Math.floor(fromY)+2);y>=0;y--){const b=get(x,y,z);if(b&&b!==5)return y+1}return 0}
@@ -855,8 +925,8 @@ function tryMove(m,nx,nz){
 function removeMob(i,col){
   const m=mobs[i];burstC(m.x,m.y+.6,m.z,col,10);scene.remove(m.g);mobs.splice(i,1);
 }
-function mobRay(maxT){
-  const o=camera.position;dirV.set(0,0,-1).applyEuler(camera.rotation);
+function mobRay(maxT,keep){
+  const o=eyeV;if(!keep)dirV.set(0,0,-1).applyEuler(camera.rotation);
   let best=null;
   for(const m of mobs){
     const cx=m.x-o.x,cy=m.y+KINDS[m.kind].h/2-o.y,cz=m.z-o.z;
@@ -867,13 +937,14 @@ function mobRay(maxT){
   }
   return best;
 }
-function hitMob(m){
-  if(atkCd>0)return;atkCd=.35;swing=1;
+function hitMob(m,dmg,gun){
+  if(!gun){if(atkCd>0)return;atkCd=.35;swing=1}
   const K=KINDS[m.kind],dx=m.x-player.x,dz=m.z-player.z,l=Math.hypot(dx,dz)||1;
-  m.kx=dx/l*7;m.kz=dz/l*7;m.vy=3;
+  const kb=gun?2:7;m.kx=dx/l*kb;m.kz=dz/l*kb;if(!gun)m.vy=3;
   if(K.enemy){
-    m.hp-=4;burstC(m.x,m.y+1,m.z,0xdd3030,6);beep(260,.1);
-    if(m.hp<=0){removeMob(mobs.indexOf(m),0x7a56a0);score++;addChat('','やっつけた! ('+score+')')}
+    m.hp-=(dmg||4);burstC(m.x,m.y+1,m.z,0xdd3030,6);beep(260,.1);
+    if(m.kind==='orita'&&Math.random()<.3)addChat('折田','そのとおり!');
+    if(m.hp<=0){removeMob(mobs.indexOf(m),K.boss?0xff8a1a:0x7a56a0);score+=K.boss?5:1;addChat('',(K.boss?'折田を たおした! (+5) ':'やっつけた! ')+'('+score+')')}
   }else{m.fleeT=4;burstC(m.x,m.y+.7,m.z,0xf0a0b2,4);beep(520,.07)}
 }
 function hurt(n,dx,dz){
@@ -882,7 +953,7 @@ function hurt(n,dx,dz){
   player.vx+=dx*7;player.vz+=dz*7;player.vy=4;player.ground=false;
   beep(90,.18);
   if(hp<=0){
-    hp=20;addChat('','やられた! 広場にもどります');
+    hp=20;energy=100;addChat('','やられた! 広場にもどります');
     player.x=spawnPt.x;player.y=spawnPt.y;player.z=spawnPt.z;player.vx=player.vy=player.vz=0;
     for(let i=mobs.length-1;i>=0;i--)if(KINDS[mobs[i].kind].enemy)removeMob(i,0x333333);
   }
@@ -904,7 +975,7 @@ function updateMobs(dt){
       if(daylight<.3&&en<8){
         const a=Math.random()*6.28,r=18+Math.random()*14,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;
         const fx=Math.floor(x),fz=Math.floor(z);
-        if(fx>2&&fz>2&&fx<W-2&&fz<D-2){const sy=surfaceY(fx,fz,H);if(sy>SEA+1&&get(fx,sy,fz)!==5)spawnMob(Math.random()<.6?'kage':'jelly',x,z)}
+        if(fx>2&&fz>2&&fx<W-2&&fz<D-2){const sy=surfaceY(fx,fz,H);if(sy>SEA+1&&get(fx,sy,fz)!==5){const hasB=mobs.some(q=>q.kind==='orita');const k=(!hasB&&Math.random()<.15)?'orita':(Math.random()<.6?'kage':'jelly');spawnMob(k,x,z);if(k==='orita')addChat('折田','やってみせます!')}}
       }
     }
   }
@@ -916,7 +987,7 @@ function updateMobs(dt){
       if((daylight>.55&&Math.random()<dt*.8)||dist>70){removeMob(i,0x7a56a0);continue}
       if(dist<30&&dist>.8){mx=dx/dist;mz=dz/dist}
       m.cd-=dt;
-      if(playing&&dist<1.15&&Math.abs(p.y-m.y)<1.7&&m.cd<=0){hurt(m.kind==='kage'?3:2,mx,mz);m.cd=1.1}
+      if(playing&&dist<1.15&&Math.abs(p.y-m.y)<1.7&&m.cd<=0){hurt((m.kind==='kage'||m.kind==='orita')?3:2,mx,mz);m.cd=1.1}
       if(m.kind==='jelly'){m.ph+=dt*7;const s=Math.sin(m.ph);sp*=s>0?1.3:.1;m.g.scale.set(1+(s<0?.12:-.06),1+(s>0?.15:-.12),1+(s<0?.12:-.06))}
     }else{
       m.wt-=dt;
@@ -948,9 +1019,22 @@ function frame(now){
   for(const ci of dirty){rebuildChunk(ci);dirty.delete(ci);if(--budget<=0)break}
   if(playing&&!palOpen&&!chatOpen){stepPhysics(dt)}
   const p=player;
-  camera.position.set(p.x,p.y+EYE,p.z);
+  eyeV.set(p.x,p.y+EYE,p.z);
   camera.rotation.set(p.pitch,p.yaw,0);
-  if(breakHeld&&now-lastBreak>230&&!palOpen){lastBreak=now;updateTarget();doBreak()}
+  energyIdle+=dt;if(energyIdle>.7)energy=Math.min(100,energy+16*dt);
+  gunKick=Math.max(0,gunKick-dt*8);
+  for(let gi=1;gi<=2;gi++){const g=gunG[gi];if(g&&g.visible){const b=g.userData.base;g.position.set(b[0],b[1]+gunKick*.015,b[2]+gunKick*.07);g.rotation.x=gunKick*.12}}
+  if(third){
+    bk.set(0,0,1).applyEuler(camera.rotation);let dd=4.2;
+    for(let d=.4;d<=4.2;d+=.2){const b0=get(Math.floor(eyeV.x+bk.x*d),Math.floor(eyeV.y+bk.y*d),Math.floor(eyeV.z+bk.z*d));if(b0&&b0!==5){dd=Math.max(.4,d-.3);break}}
+    camera.position.set(eyeV.x+bk.x*dd,eyeV.y+bk.y*dd+.25,eyeV.z+bk.z*dd);
+    if(selfAv){const u=selfAv.userData,sp2=Math.hypot(p.vx,p.vz);selfAv.position.set(p.x,p.y,p.z);selfAv.rotation.y=p.yaw+Math.PI;
+      selfPh+=Math.min(sp2,8)*dt*2.2;const sw=Math.sin(selfPh)*Math.min(1,sp2/3)*.9;
+      u.lL.rotation.x=sw;u.lR.rotation.x=-sw;u.aL.rotation.x=-sw;u.aR.rotation.x=weapon>0?-1.4:sw;u.head.rotation.x=-p.pitch*.6}
+  }else camera.position.copy(eyeV);
+  renderEN();
+  const brate=weapon===2?90:(weapon===1?280:230);
+  if(breakHeld&&now-lastBreak>brate&&!palOpen){lastBreak=now;updateTarget();doBreak()}
   updateTarget();
   // 手の揺れ
   if(held){swing=Math.max(0,swing-dt*5);const sp=Math.hypot(p.vx,p.vz),bob=Math.sin(now/180)*Math.min(sp,5)*.006;
