@@ -135,7 +135,7 @@ body.touch #chatlog{top:calc(84px + env(safe-area-inset-top))}
 (()=>{
 "use strict";
 /* ============ 定数 ============ */
-const W=160,D=160,H=48,CS=16,SEA=14,SEED=7,NT=32,DAYLEN=480;
+const W=224,D=224,H=48,CS=16,SEA=14,SEED=7,NT=32,DAYLEN=480;
 const CX=W/2|0,CZ=D/2|0,PAD_Y=18,VX=CX-40,VZ=CZ+30,VY=18;
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 if(isTouch){document.body.classList.add('touch');document.getElementById('helpPc').style.display='none';document.getElementById('helpTouch').style.display='block'}
@@ -1025,38 +1025,79 @@ function updateInfo(){
 const mobs=[];let score=0,hp=20,hurtT=0,invT=0,regenT=0,spawnT=0,atkCd=0,shownHp=-1;
 const MAT={};
 const mat=(c,basic)=>{const k=c+(basic?'b':'');return MAT[k]||(MAT[k]=basic?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c}))};
-function bx(g,w,h,d,c,x,y,z,basic){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,basic));m.position.set(x,y,z);g.add(m);return m}
+const GEOC={};const GHOSTMAT=new THREE.MeshLambertMaterial({color:0xf4f7ff,transparent:true,opacity:.72});
+function bx(g,w,h,d,c,x,y,z,basic){const gk=w+'_'+h+'_'+d;const m=new THREE.Mesh(GEOC[gk]||(GEOC[gk]=new THREE.BoxGeometry(w,h,d)),mat(c,basic));m.position.set(x,y,z);g.add(m);return m}
 function leg(g,w,h,c,x,y,z){const q=new THREE.Group();q.position.set(x,y,z);bx(q,w,h,w,c,0,-h/2,0);g.add(q);return q}
+function person(g,o,extra){const sk=o.sk||0xf1c9a0;bx(g,.52,.8,.32,o.sh,0,1.05,0);bx(g,.5,.5,.5,sk,0,1.72,0);bx(g,.07,.07,.02,0x222222,-.12,1.76,.26,true);bx(g,.07,.07,.02,0x222222,.12,1.76,.26,true);bx(g,.14,.03,.02,0x8a4a3a,0,1.6,.26,true);bx(g,.16,.5,.16,o.sh,-.35,1.0,0);bx(g,.16,.5,.16,o.sh,.35,1.0,0);bx(g,.14,.12,.14,sk,-.35,.7,0);bx(g,.14,.12,.14,sk,.35,.7,0);if(extra)extra(g);return [leg(g,.22,.62,o.pa,-.13,.62,0),leg(g,.22,.62,o.pa,.13,.62,0)]}
 const KINDS={
  pig:{hp:6,r:.45,h:.9,speed:1.1,build(g){bx(g,.7,.5,.95,0xf0a0b2,0,.6,0);bx(g,.46,.42,.42,0xf0a0b2,0,.72,.6);bx(g,.24,.16,.1,0xd47a92,0,.66,.84);bx(g,.07,.07,.02,0x333333,-.12,.8,.82,true);bx(g,.07,.07,.02,0x333333,.12,.8,.82,true);return [leg(g,.18,.38,0xe08aa0,-.2,.38,.35),leg(g,.18,.38,0xe08aa0,.2,.38,.35),leg(g,.18,.38,0xe08aa0,-.2,.38,-.35),leg(g,.18,.38,0xe08aa0,.2,.38,-.35)]}},
  sheep:{hp:6,r:.5,h:1.1,speed:1,build(g){bx(g,.8,.65,1,0xf4f1e6,0,.78,0);bx(g,.4,.4,.4,0x4a4a4a,0,.9,.62);bx(g,.07,.07,.02,0xffffff,-.1,.96,.83,true);bx(g,.07,.07,.02,0xffffff,.1,.96,.83,true);return [leg(g,.18,.45,0x555555,-.2,.45,.35),leg(g,.18,.45,0x555555,.2,.45,.35),leg(g,.18,.45,0x555555,-.2,.45,-.35),leg(g,.18,.45,0x555555,.2,.45,-.35)]}},
  villager:{hp:10,r:.4,h:1.85,speed:.9,build(g){bx(g,.52,.85,.32,0x7a5a3a,0,1.05,0);bx(g,.5,.5,.5,0xe8bd94,0,1.72,0);bx(g,.12,.2,.12,0xd0a07a,0,1.68,.3);bx(g,.07,.07,.02,0x2a6a2a,-.12,1.78,.26,true);bx(g,.07,.07,.02,0x2a6a2a,.12,1.78,.26,true);bx(g,.54,.1,.54,0x5a3a20,0,2.0,0);bx(g,.5,.18,.25,0x7a5a3a,0,1.2,.22);return [leg(g,.22,.62,0x5a3a20,-.13,.62,0),leg(g,.22,.62,0x5a3a20,.13,.62,0)]}},
  kage:{hp:14,r:.36,h:1.9,speed:2.7,enemy:true,build(g){bx(g,.52,.72,.3,0x2b2140,0,1.1,0);bx(g,.5,.5,.5,0x1b1430,0,1.65,0);bx(g,.1,.22,.1,0x7a56a0,-.18,2,0);bx(g,.1,.22,.1,0x7a56a0,.18,2,0);bx(g,.12,.08,.02,0xffe14a,-.12,1.7,.26,true);bx(g,.12,.08,.02,0xffe14a,.12,1.7,.26,true);bx(g,.16,.16,.7,0x2b2140,-.38,1.3,.35);bx(g,.16,.16,.7,0x2b2140,.38,1.3,.35);return [leg(g,.22,.72,0x1f1830,-.13,.72,0),leg(g,.22,.72,0x1f1830,.13,.72,0)]}},
  orita:{hp:30,r:.4,h:1.9,speed:3.1,enemy:true,boss:true,build(g){const lab=document.createElement('canvas');lab.width=lab.height=64;const lc=lab.getContext('2d');lc.fillStyle='#fff';lc.font='700 26px sans-serif';lc.textAlign='center';lc.textBaseline='middle';lc.fillText('折',32,18);lc.fillText('田',32,46);const lt=new THREE.CanvasTexture(lab);bx(g,.56,.74,.3,0x1d2a5a,0,1.1,0);const pl=new THREE.Mesh(new THREE.PlaneGeometry(.34,.34),new THREE.MeshBasicMaterial({map:lt,transparent:true}));pl.position.set(0,1.05,.152);g.add(pl);bx(g,.5,.5,.5,0xf1c9a0,0,1.65,0);bx(g,.56,.2,.56,0xc8742a,0,1.95,0);bx(g,.56,.3,.1,0xc8742a,0,1.8,-.22);bx(g,.5,.1,.1,0xc8742a,0,1.88,.26);bx(g,.08,.06,.02,0x222222,-.12,1.68,.26,true);bx(g,.08,.06,.02,0x222222,.12,1.68,.26,true);bx(g,.16,.03,.02,0x8a4a3a,0,1.52,.26,true);bx(g,.18,.62,.18,0x1d2a5a,-.38,1.05,0);bx(g,.18,.5,.18,0xf1c9a0,-.38,.66,0);const ra=bx(g,.18,.62,.18,0x1d2a5a,.38,1.5,.1);ra.rotation.x=-.5;bx(g,.2,.2,.2,0xf1c9a0,.38,1.9,.34);bx(g,.25,.5,.1,0xff7a1a,.2,1.3,-.38,true);bx(g,.2,.7,.1,0xffc02a,-.15,1.4,-.4,true);bx(g,.22,.45,.1,0xff5a1a,-.35,1.15,-.38,true);const sp=makeNameSprite('折田 (ボス)');sp.position.y=2.5;g.add(sp);return [leg(g,.24,.72,0x2a2a3a,-.14,.72,0),leg(g,.24,.72,0x2a2a3a,.14,.72,0)]}},
- jelly:{hp:8,r:.45,h:.9,speed:2.2,enemy:true,build(g){const m=bx(g,.9,.8,.9,0x62d86a,0,.4,0);m.material=new THREE.MeshLambertMaterial({color:0x62d86a,transparent:true,opacity:.82});bx(g,.14,.14,.02,0x111111,-.2,.5,.46,true);bx(g,.14,.14,.02,0x111111,.2,.5,.46,true);bx(g,.3,.06,.02,0x111111,0,.3,.46,true);return []}}
+ jelly:{hp:8,r:.45,h:.9,speed:2.2,enemy:true,build(g){const m=bx(g,.9,.8,.9,0x62d86a,0,.4,0);m.material=new THREE.MeshLambertMaterial({color:0x62d86a,transparent:true,opacity:.82});bx(g,.14,.14,.02,0x111111,-.2,.5,.46,true);bx(g,.14,.14,.02,0x111111,.2,.5,.46,true);bx(g,.3,.06,.02,0x111111,0,.3,.46,true);return []}},
+ chick:{name:'ひよこ',hp:3,r:.25,h:.8,speed:1.3,hop:3.2,talk:['ぴよぴよ!','ぴぴっ!'],build(g){bx(g,.42,.4,.42,0xffe14a,0,.4,0);bx(g,.32,.3,.32,0xffe14a,0,.74,.1);bx(g,.1,.06,.12,0xff8a1a,0,.7,.3);bx(g,.05,.05,.02,0x222222,-.09,.78,.27,true);bx(g,.05,.05,.02,0x222222,.09,.78,.27,true);bx(g,.06,.2,.26,0xf5c82a,-.25,.42,0);bx(g,.06,.2,.26,0xf5c82a,.25,.42,0);bx(g,.06,.12,.06,0xffd23a,0,.98,.08);return [leg(g,.06,.2,0xff9a2a,-.1,.2,0),leg(g,.06,.2,0xff9a2a,.1,.2,0)]}},
+ rabbit:{name:'うさぎ',hp:4,r:.28,h:.9,speed:1.4,hop:4.2,talk:['…ぴくぴく'],build(g){bx(g,.4,.36,.6,0xe9e2d6,0,.4,0);bx(g,.32,.3,.32,0xf3ede2,0,.62,.34);bx(g,.08,.32,.06,0xf3ede2,-.09,.94,.3);bx(g,.08,.32,.06,0xf3ede2,.09,.94,.3);bx(g,.04,.22,.02,0xf0a0b2,-.09,.94,.34,true);bx(g,.04,.22,.02,0xf0a0b2,.09,.94,.34,true);bx(g,.05,.05,.02,0x222222,-.09,.68,.51,true);bx(g,.05,.05,.02,0x222222,.09,.68,.51,true);bx(g,.07,.05,.02,0xf0a0b2,0,.6,.51,true);bx(g,.14,.14,.14,0xffffff,0,.45,-.34);return [leg(g,.1,.2,0xd9d0c0,-.13,.2,.2),leg(g,.1,.2,0xd9d0c0,.13,.2,.2),leg(g,.12,.22,0xd9d0c0,-.13,.22,-.2),leg(g,.12,.22,0xd9d0c0,.13,.22,-.2)]}},
+ frog:{name:'カエル',hp:4,r:.28,h:.5,speed:1,hop:4.6,talk:['ケロケロ!','げろっ'],build(g){bx(g,.5,.28,.5,0x4fae45,0,.28,0);bx(g,.4,.06,.4,0xcfe88a,0,.14,0);bx(g,.16,.16,.16,0xffffff,-.14,.5,.18);bx(g,.16,.16,.16,0xffffff,.14,.5,.18);bx(g,.07,.07,.02,0x111111,-.14,.5,.27,true);bx(g,.07,.07,.02,0x111111,.14,.5,.27,true);bx(g,.26,.03,.02,0x2c6a2a,0,.3,.26,true);return [leg(g,.12,.18,0x3f9a38,-.28,.18,.15),leg(g,.12,.18,0x3f9a38,.28,.18,.15),leg(g,.14,.2,0x3f9a38,-.28,.2,-.18),leg(g,.14,.2,0x3f9a38,.28,.2,-.18)]}},
+ cat:{name:'ネコ',hp:5,r:.3,h:.9,speed:1.5,talk:['にゃーん','にゃっ'],build(g){bx(g,.3,.3,.62,0xe8943a,0,.42,0);bx(g,.31,.04,.1,0xb8681e,0,.58,.1);bx(g,.31,.04,.1,0xb8681e,0,.58,-.12);bx(g,.3,.28,.28,0xe8943a,0,.64,.36);bx(g,.08,.1,.06,0xe8943a,-.1,.84,.34);bx(g,.08,.1,.06,0xe8943a,.1,.84,.34);bx(g,.06,.06,.02,0x3aa04a,-.08,.68,.51,true);bx(g,.06,.06,.02,0x3aa04a,.08,.68,.51,true);bx(g,.05,.04,.02,0xf08aa0,0,.62,.51,true);const t=bx(g,.07,.07,.42,0xe8943a,0,.62,-.42);t.rotation.x=-.5;return [leg(g,.09,.3,0xd8842a,-.1,.3,.24),leg(g,.09,.3,0xd8842a,.1,.3,.24),leg(g,.09,.3,0xd8842a,-.1,.3,-.24),leg(g,.09,.3,0xd8842a,.1,.3,-.24)]}},
+ panda:{name:'パンダ',hp:9,r:.5,h:1.3,speed:.9,talk:['もぐもぐ…ササ おいしい'],build(g){bx(g,.7,.6,.9,0xf6f6f2,0,.72,0);bx(g,.72,.34,.36,0x24242a,0,.78,.26);bx(g,.5,.46,.46,0xf6f6f2,0,1.0,.58);bx(g,.14,.14,.1,0x24242a,-.2,1.3,.5);bx(g,.14,.14,.1,0x24242a,.2,1.3,.5);bx(g,.14,.16,.02,0x24242a,-.13,1.04,.82,true);bx(g,.14,.16,.02,0x24242a,.13,1.04,.82,true);bx(g,.05,.05,.02,0xffffff,-.13,1.06,.83,true);bx(g,.05,.05,.02,0xffffff,.13,1.06,.83,true);bx(g,.12,.08,.02,0x24242a,0,.94,.83,true);return [leg(g,.22,.42,0x24242a,-.22,.42,.32),leg(g,.22,.42,0x24242a,.22,.42,.32),leg(g,.22,.42,0x24242a,-.22,.42,-.32),leg(g,.22,.42,0x24242a,.22,.42,-.32)]}},
+ aqua:{name:'ミズモチ',hp:4,r:.35,h:.5,speed:.8,aqua:true,build(g){bx(g,.3,.26,.8,0xffc4d8,0,.3,0);bx(g,.42,.32,.4,0xffc4d8,0,.34,.5);for(let k=0;k<3;k++){bx(g,.2,.05,.05,0xff6b9a,-.32,.28+k*.09,.52);bx(g,.2,.05,.05,0xff6b9a,.32,.28+k*.09,.52)}bx(g,.06,.06,.02,0x222222,-.12,.42,.71,true);bx(g,.06,.06,.02,0x222222,.12,.42,.71,true);bx(g,.14,.03,.02,0xd8607a,0,.3,.71,true);bx(g,.06,.3,.5,0xffc4d8,0,.32,-.55);return [leg(g,.08,.12,0xffa8c4,-.16,.14,.24),leg(g,.08,.12,0xffa8c4,.16,.14,.24),leg(g,.08,.12,0xffa8c4,-.16,.14,-.2),leg(g,.08,.12,0xffa8c4,.16,.14,-.2)]}},
+ robot:{name:'ロボ',hp:14,r:.36,h:1.8,speed:1.5,follow:true,talk:['ピピッ! こんにちは','ロボです。おてつだい しますよ','ブロックを たくさん つもう!'],build(g){bx(g,.52,.56,.36,0x9aa7b5,0,1.0,0);bx(g,.18,.18,.02,0x5af0ff,0,1.05,.19,true);bx(g,.46,.44,.44,0xc3ccd6,0,1.55,0);bx(g,.12,.08,.02,0x5af0ff,-.11,1.58,.23,true);bx(g,.12,.08,.02,0x5af0ff,.11,1.58,.23,true);bx(g,.04,.2,.04,0x777777,0,1.9,0);bx(g,.1,.1,.1,0xff4040,0,2.04,0,true);bx(g,.12,.5,.12,0x7e8a98,-.34,1.0,0);bx(g,.12,.5,.12,0x7e8a98,.34,1.0,0);return [leg(g,.18,.5,0x6e7a88,-.14,.5,0),leg(g,.18,.5,0x6e7a88,.14,.5,0)]}},
+ snowman:{name:'ゆきだるま',hp:8,r:.38,h:1.5,speed:.7,talk:['とけちゃうよ〜','ゆきあそび しよう!','さむくない?'],build(g){bx(g,.7,.5,.7,0xffffff,0,.28,0);bx(g,.5,.45,.5,0xfafafa,0,.78,0);bx(g,.4,.4,.4,0xffffff,0,1.2,0);bx(g,.07,.07,.26,0xff8a1a,0,1.2,.28);bx(g,.06,.06,.02,0x222222,-.1,1.28,.21,true);bx(g,.06,.06,.02,0x222222,.1,1.28,.21,true);bx(g,.44,.08,.44,0xd02a2a,0,.98,0);bx(g,.42,.04,.42,0x222222,0,1.42,0);bx(g,.26,.2,.26,0x222222,0,1.54,0);bx(g,.05,.05,.02,0x222222,0,.8,.26,true);bx(g,.05,.05,.02,0x222222,0,.66,.26,true);bx(g,.5,.05,.05,0x6a4a2a,-.5,.9,0);bx(g,.5,.05,.05,0x6a4a2a,.5,.9,0);return []}},
+ mushroom:{name:'キノコっこ',hp:6,r:.32,h:1.1,speed:1,hop:3,talk:['ぼくは キノコっこ!','あめが すき〜'],build(g){bx(g,.4,.4,.4,0xf3e6c8,0,.4,0);bx(g,.74,.2,.74,0xd8402e,0,.8,0);bx(g,.5,.14,.5,0xd8402e,0,.97,0);bx(g,.16,.03,.16,0xffffff,0,1.05,0,true);bx(g,.14,.14,.02,0xffffff,-.22,.84,.38,true);bx(g,.14,.14,.02,0xffffff,.24,.82,-.38,true);bx(g,.06,.08,.02,0x222222,-.09,.46,.21,true);bx(g,.06,.08,.02,0x222222,.09,.46,.21,true);bx(g,.12,.03,.02,0xc87060,0,.34,.21,true);return [leg(g,.12,.2,0xf3e6c8,-.1,.2,0),leg(g,.12,.2,0xf3e6c8,.1,.2,0)]}},
+ ghost:{name:'おばけ',hp:6,r:.3,h:1.2,speed:1.3,fly:true,hover:1.1,follow:true,talk:['ブ〜! …うそ、なかよし','よるは さんぽの じかん','おどろいた?'],build(g){const a=(w,h,d,x,y,z)=>{const m=bx(g,w,h,d,0xf4f7ff,x,y,z);m.material=GHOSTMAT;return m};a(.5,.6,.5,0,.7,0);a(.14,.16,.3,-.17,.32,0);a(.14,.1,.3,0,.34,0);a(.14,.16,.3,.17,.32,0);a(.1,.3,.1,-.32,.65,0);a(.1,.3,.1,.32,.65,0);bx(g,.1,.14,.02,0x222222,-.12,.78,.26,true);bx(g,.1,.14,.02,0x222222,.12,.78,.26,true);bx(g,.1,.1,.02,0x555566,0,.58,.26,true);return []}},
+ skeleton:{name:'ガイコツ兵',hp:12,r:.34,h:2,speed:2.4,enemy:true,score:2,dmg:3,build(g){bx(g,.4,.62,.22,0xe9e4d2,0,1.1,0);for(let k=0;k<3;k++)bx(g,.44,.05,.24,0x555555,0,.94+k*.14,0);bx(g,.44,.44,.44,0xf3efe0,0,1.62,0);bx(g,.1,.1,.02,0x111111,-.1,1.66,.23,true);bx(g,.1,.1,.02,0x111111,.1,1.66,.23,true);bx(g,.2,.05,.02,0x222222,0,1.5,.23,true);bx(g,.5,.14,.5,0x5a6a8a,0,1.9,0);bx(g,.06,.16,.2,0xd04040,0,2.05,0);bx(g,.1,.1,.56,0xe9e4d2,-.28,1.3,.3);bx(g,.1,.1,.56,0xe9e4d2,.28,1.3,.3);bx(g,.08,.08,.5,0xb8a888,.28,1.3,.7);return [leg(g,.12,.7,0xe9e4d2,-.1,.7,0),leg(g,.12,.7,0xe9e4d2,.1,.7,0)]}},
+ rock:{name:'トゲいわ',hp:26,r:.5,h:1.5,speed:1.5,enemy:true,score:3,dmg:4,heavy:true,build(g){bx(g,.9,.8,.8,0x6d6a66,0,.7,0);bx(g,.6,.45,.5,0x7b7873,0,1.3,.12);for(const s of [[-.25,1.0,-.2],[.25,1.0,-.2],[0,1.05,-.35],[-.3,.85,.1],[.3,.85,.1],[0,1.3,-.1]])bx(g,.12,.36,.12,0xc8c0a8,s[0],s[1]+.3,s[2]);bx(g,.1,.08,.02,0xff3a1a,-.14,1.34,.38,true);bx(g,.1,.08,.02,0xff3a1a,.14,1.34,.38,true);bx(g,.26,.06,.02,0x222222,0,1.18,.38,true);bx(g,.28,.6,.28,0x5d5a56,-.62,.8,0);bx(g,.28,.6,.28,0x5d5a56,.62,.8,0);return [leg(g,.3,.36,0x5d5a56,-.22,.36,0),leg(g,.3,.36,0x5d5a56,.22,.36,0)]}},
+ bat:{name:'コウモリ',hp:4,r:.3,h:.5,speed:3.2,enemy:true,score:1,dmg:1,fly:true,flapSpd:.03,build(g){bx(g,.22,.22,.3,0x3a2f4a,0,0,0);bx(g,.06,.1,.06,0x3a2f4a,-.07,.16,.05);bx(g,.06,.1,.06,0x3a2f4a,.07,.16,.05);bx(g,.05,.05,.02,0xff3030,-.05,.04,.16,true);bx(g,.05,.05,.02,0xff3030,.05,.04,.16,true);const wl=new THREE.Group(),wr=new THREE.Group();wl.position.set(-.1,0,0);wr.position.set(.1,0,0);const a=bx(wl,.5,.04,.26,0x2a2238,-.25,0,0),b=bx(wr,.5,.04,.26,0x2a2238,.25,0,0);g.add(wl);g.add(wr);g.userData.wings=[wl,wr];return []}},
+ dragon:{name:'ドラゴン',hp:60,r:.9,h:2.2,speed:2,enemy:true,boss:true,score:10,dmg:5,reach:2.7,stop:2.1,fire:true,heavy:true,flapSpd:.006,build(g){const G=0x3aa655,D=0x2f8f47;bx(g,1,.9,1.8,G,0,1.25,0);bx(g,.9,.14,1.6,0xe6d98c,0,.78,0);bx(g,.5,.5,.6,G,0,1.7,1.0);bx(g,.7,.55,.8,D,0,1.95,1.5);bx(g,.5,.3,.4,G,0,1.82,2.0);bx(g,.12,.12,.02,0xffe14a,-.28,2.1,1.9,true);bx(g,.12,.12,.02,0xffe14a,.28,2.1,1.9,true);bx(g,.1,.3,.1,0xe8e0c0,-.25,2.4,1.35);bx(g,.1,.3,.1,0xe8e0c0,.25,2.4,1.35);bx(g,.3,.08,.05,0xff8a1a,0,1.7,2.2,true);bx(g,.5,.4,1,G,0,1.05,-1.3);bx(g,.3,.25,.9,D,0,.95,-2.1);bx(g,.16,.2,.5,0xd04a2a,0,.95,-2.7);for(let k=0;k<5;k++)bx(g,.12,.26,.2,0xd04a2a,0,1.85-k*.04,.7-k*.45);const wl=new THREE.Group(),wr=new THREE.Group();wl.position.set(-.5,1.6,0);wr.position.set(.5,1.6,0);bx(wl,1.3,.05,1,0x2a7a3c,-.65,0,0);bx(wr,1.3,.05,1,0x2a7a3c,.65,0,0);g.add(wl);g.add(wr);g.userData.wings=[wl,wr];return [leg(g,.3,.7,D,-.4,.7,.6),leg(g,.3,.7,D,.4,.7,.6),leg(g,.3,.7,D,-.4,.7,-.6),leg(g,.3,.7,D,.4,.7,-.6)]}},
+ baker:{name:'パンやさん',hp:10,r:.4,h:2.2,speed:.9,talk:['やきたての パンは いかが?','パンを たべると げんきが でるよ','こむぎこが たりないなあ'],build(g){return person(g,{sh:0xd8c8a8,pa:0x6a4a2a},g=>{bx(g,.5,.6,.04,0xffffff,0,1.0,.18);bx(g,.54,.1,.54,0xffffff,0,2.0,0);bx(g,.46,.3,.46,0xffffff,0,2.22,0);bx(g,.3,.1,.14,0xd8a050,0,.92,.3)})}},
+ carpenter:{name:'だいくさん',hp:10,r:.4,h:2.1,speed:.9,talk:['トントン! いえを たてよう','ブロックは ていねいに つもうね','のこぎりを わすれた!'],build(g){return person(g,{sh:0x3a6aa0,pa:0x4a3a2a},g=>{bx(g,.56,.1,.36,0x5a3a20,0,.72,0);bx(g,.06,.3,.06,0x8a6a3a,.3,.62,.22);bx(g,.18,.09,.09,0x888888,.3,.8,.22);bx(g,.58,.16,.58,0xf2c21a,0,2.0,0);bx(g,.58,.05,.2,0xf2c21a,0,1.95,.3)})}},
+ fisher:{name:'りょうしさん',hp:10,r:.4,h:2.1,speed:.7,leash:4,talk:['きょうは さかなが つれるかな','いけの そこに ミズモチが いるよ','しーっ、さかなが にげちゃう'],build(g){return person(g,{sh:0x3a8a9a,pa:0x6a5a3a},g=>{bx(g,.9,.05,.9,0xe8cc70,0,1.98,0);bx(g,.52,.16,.52,0xe8cc70,0,2.08,0);bx(g,.04,.04,1.1,0x7a5a2a,.35,1.0,.5);bx(g,.01,.5,.01,0xdddddd,.35,.75,1.04,true)})}},
+ granny:{name:'はたけのおばあちゃん',hp:10,r:.4,h:2.1,speed:.7,talk:['はたけの はなが きれいでしょ','あめだまを おたべ','むかし この しまは もっと ちいさかったよ'],build(g){return person(g,{sh:0x8a5a9a,pa:0x8a5a9a},g=>{bx(g,.62,.3,.4,0x8a5a9a,0,.55,0);bx(g,.56,.14,.56,0xf08aa0,0,1.95,0);bx(g,.1,.1,.02,0xffe14a,-.15,1.96,.29,true);bx(g,.1,.1,.02,0xffffff,.1,1.96,.29,true);bx(g,.2,.2,.2,0xdddddd,0,2.0,-.3);bx(g,.05,.8,.05,0x7a5a2a,.45,.5,.15)})}},
+ chief:{name:'むらおさ',hp:14,r:.4,h:2.2,speed:.7,talk:['わしが むらおさじゃ','ドラゴンが でたら みんなで たたかうのじゃ','どうくつの おくに たからが ねむっておる'],build(g){return person(g,{sh:0x8a2a2a,pa:0x4a3a2a},g=>{bx(g,.6,.9,.06,0x2a3a8a,0,1.0,-.2);bx(g,.62,.06,.08,0xf2c21a,0,1.45,-.2);bx(g,.4,.28,.1,0xeeeeee,0,1.5,.26);bx(g,.54,.12,.54,0xdddddd,0,2.0,0);bx(g,.5,.1,.5,0xf2c21a,0,2.1,0);bx(g,.05,1.4,.05,0x7a5a2a,.45,.9,.2);bx(g,.12,.12,.12,0xf2c21a,.45,1.65,.2)})}}
 };
+
+const fires=[],fireGeo=new THREE.SphereGeometry(.28,8,6),fireMat=new THREE.MeshBasicMaterial({color:0xff7a1a});
+function shootFire(m){const fx=m.x+Math.sin(m.yaw)*2.1,fy=m.y+1.9,fz=m.z+Math.cos(m.yaw)*2.1;const tx=player.x-fx,ty=player.y+1-fy,tz=player.z-fz,l=Math.hypot(tx,ty,tz)||1;const mesh=new THREE.Mesh(fireGeo,fireMat);mesh.position.set(fx,fy,fz);scene.add(mesh);fires.push({mesh,x:fx,y:fy,z:fz,vx:tx/l*9,vy:ty/l*9,vz:tz/l*9,t:3.5});beep(150,.2)}
+function updateFires(dt){for(let i=fires.length-1;i>=0;i--){const f=fires[i];f.t-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;f.mesh.position.set(f.x,f.y,f.z);f.mesh.scale.setScalar(1+Math.sin(f.t*30)*.15);let hit=false;const b=get(Math.floor(f.x),Math.floor(f.y),Math.floor(f.z));if(b&&b!==5)hit=true;else if(playing&&Math.hypot(f.x-player.x,f.z-player.z)<.8&&f.y>player.y-.2&&f.y<player.y+2){const l=Math.hypot(f.vx,f.vz)||1;hurt(3,f.vx/l,f.vz/l);hit=true}if(hit||f.t<=0){burstC(f.x,f.y,f.z,0xff7a1a,8);scene.remove(f.mesh);fires.splice(i,1)}}}
+function bossReward(){if(mode===1){addInv(25,3);addInv(24,2);saveInv();renderHotbar();addChat('','ほうび: 宝石×3 金×2')}}
+const LAND=['pig','sheep','chick','rabbit','frog','cat','panda','pig','sheep','chick','rabbit','cat'];
+function randLand(){for(let i=0;i<300;i++){const x=6+Math.floor(Math.random()*(W-12)),z=6+Math.floor(Math.random()*(D-12));const sy=surfaceY(x,z,H);if(sy>SEA+1&&get(x,sy-1,z)===1)return [x+.5,z+.5]}return null}
+function spawnExtras(){
+  let a=0;
+  for(let i=0;i<1400&&a<9;i++){const x=4+Math.floor(Math.random()*(W-8)),z=4+Math.floor(Math.random()*(D-8));const sy=surfaceY(x,z,H);if(sy<=SEA&&get(x,sy,z)===5){spawnMob('aqua',x+.5,z+.5);a++}}
+  const fr=[['robot',VX+5,VZ+4,1],['snowman',CX+8,CZ-8,1],['snowman',CX-9,CZ+9,1],['snowman',CX+2,CZ+12,1]];
+  for(const f of fr){const m=spawnMob(f[0],f[1]+.5,f[2]+.5);if(f[3])m.home=[f[1]+.5,f[2]+.5]}
+  for(const k of ['mushroom','mushroom','mushroom','mushroom','mushroom','ghost','ghost','ghost']){const q=randLand();if(q)spawnMob(k,q[0],q[1])}
+}
+
 function surfaceY(x,z,fromY){for(let y=Math.min(H-1,Math.floor(fromY)+2);y>=0;y--){const b=get(x,y,z);if(b&&b!==5)return y+1}return 0}
-function spawnMob(kind,x,z){
+function spawnMob(kind,x,z,y0){
   const K=KINDS[kind],g=new THREE.Group(),legs=K.build(g);scene.add(g);
-  const m={kind,g,legs,x,y:surfaceY(Math.floor(x),Math.floor(z),H),z,vy:0,hp:K.hp,yaw:Math.random()*6.28,wt:0,dx:0,dz:0,kx:0,kz:0,cd:1,ph:Math.random()*6,lp:0,fleeT:0};
+  const m={kind,g,legs,x,y:(y0!==undefined?y0:surfaceY(Math.floor(x),Math.floor(z),H)),z,vy:0,hp:K.hp,yaw:Math.random()*6.28,wt:0,dx:0,dz:0,kx:0,kz:0,cd:1,ph:Math.random()*6,lp:0,fleeT:0,tk:0,fc:2};
   g.position.set(m.x,m.y,m.z);mobs.push(m);return m;
 }
 function spawnAnimals(){
   let n=0;
-  for(let i=0;i<600&&n<24;i++){
+  for(let i=0;i<600&&n<40;i++){
     const x=4+Math.floor(Math.random()*(W-8)),z=4+Math.floor(Math.random()*(D-8));
     const sy=surfaceY(x,z,H);
     if(sy<=SEA+1||get(x,sy-1,z)!==1)continue;
-    spawnMob(n%2?'sheep':'pig',x+.5,z+.5);n++;
+    let k=LAND[n%LAND.length];if(k==='frog'&&sy>SEA+3)k='pig';
+    spawnMob(k,x+.5,z+.5);n++;
   }
+  spawnExtras();
   for(let i=0;i<3;i++){const m=spawnMob('villager',VX-3+i*3+.5,VZ+.5);m.home=[VX+.5,VZ+.5]}
+  for(const [k,x,z] of [['baker',VX-6,VZ-2],['carpenter',VX+6,VZ-3],['granny',VX-7,VZ+7],['chief',VX+.5,VZ-3],['fisher',CX+10,CZ-5]]){const m=spawnMob(k,x+.5,z+.5);m.home=[x+.5,z+.5]}
 }
 function tryMove(m,nx,nz){
   const fx=Math.floor(nx),fz=Math.floor(nz);
   if(fx<1||fz<1||fx>=W-1||fz>=D-1)return false;
+  const K=KINDS[m.kind];
+  if(K.fly){const b=get(fx,Math.floor(m.y+.3),fz);if(b&&b!==5)return false;m.x=nx;m.z=nz;return true}
   const ny=surfaceY(fx,fz,m.y);
   if(ny-m.y>1.05)return false;
-  if(get(fx,ny,fz)===5)return false;
+  if(K.aqua){if(get(fx,ny,fz)!==5)return false}else if(get(fx,ny,fz)===5)return false;
   m.x=nx;m.z=nz;return true;
 }
 function removeMob(i,col){
@@ -1077,11 +1118,11 @@ function mobRay(maxT,keep){
 function hitMob(m,dmg,gun){
   if(!gun){if(atkCd>0)return;atkCd=.35;swing=1}
   const K=KINDS[m.kind],dx=m.x-player.x,dz=m.z-player.z,l=Math.hypot(dx,dz)||1;
-  const kb=gun?2:7;m.kx=dx/l*kb;m.kz=dz/l*kb;if(!gun)m.vy=3;
+  const kb=(gun?2:7)*(K.heavy?.3:1);m.kx=dx/l*kb;m.kz=dz/l*kb;if(!gun)m.vy=3;
   if(K.enemy){
     m.hp-=(dmg||swordDmg());burstC(m.x,m.y+1,m.z,0xdd3030,6);beep(260,.1);
     if(m.kind==='orita'&&Math.random()<.3)addChat('折田','そのとおり!');
-    if(m.hp<=0){removeMob(mobs.indexOf(m),K.boss?0xff8a1a:0x7a56a0);score+=K.boss?5:1;addChat('',(K.boss?'折田を たおした! (+5) ':'やっつけた! ')+'('+score+')')}
+    if(m.hp<=0){removeMob(mobs.indexOf(m),K.boss?0xff8a1a:0x7a56a0);const sc=K.score||(K.boss?5:1);score+=sc;addChat('',(K.boss?(K.name||'折田')+'を たおした! (+'+sc+') ':'やっつけた! ')+'('+score+')');if(K.boss)bossReward()}
   }else{m.fleeT=4;burstC(m.x,m.y+.7,m.z,0xf0a0b2,4);beep(520,.07)}
 }
 function hurt(n,dx,dz){
@@ -1105,16 +1146,19 @@ function updateMobs(dt){
   atkCd=Math.max(0,atkCd-dt);invT=Math.max(0,invT-dt);hurtT=Math.max(0,hurtT-dt);
   $('hurt').style.opacity=Math.min(1,hurtT*1.6);
   const p=player;
+  const ug=p.y<surfaceY(Math.floor(p.x),Math.floor(p.z),H)-6;
   if(playing&&!villageFound&&Math.hypot(p.x-VX,p.z-VZ)<22){villageFound=true;addChat('','むらを はっけん!')}
   if(playing){
     regenT+=dt;if(hp<20&&regenT>5){hp++;regenT=3.5}
     spawnT-=dt;
     if(spawnT<=0){
       spawnT=2.5;let en=0;for(const m of mobs)if(KINDS[m.kind].enemy)en++;
+      let bats=0;for(const m of mobs)if(m.kind==='bat')bats++;
+      if(ug&&bats<4){for(let t=0;t<14;t++){const cx0=Math.floor(p.x+(Math.random()-.5)*20),cz0=Math.floor(p.z+(Math.random()-.5)*20),cy0=Math.floor(p.y+(Math.random()-.5)*6);if(cx0>2&&cz0>2&&cx0<W-2&&cz0<D-2&&cy0>2&&get(cx0,cy0,cz0)===0&&get(cx0,cy0+1,cz0)===0&&Math.hypot(cx0-p.x,cz0-p.z)>6){spawnMob('bat',cx0+.5,cz0+.5,cy0);break}}}
       if(daylight<.3&&en<8){
         const a=Math.random()*6.28,r=18+Math.random()*14,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;
         const fx=Math.floor(x),fz=Math.floor(z);
-        if(fx>2&&fz>2&&fx<W-2&&fz<D-2){const sy=surfaceY(fx,fz,H);if(sy>SEA+1&&get(fx,sy,fz)!==5){const hasB=mobs.some(q=>q.kind==='orita');const k=(!hasB&&Math.random()<.15)?'orita':(Math.random()<.6?'kage':'jelly');spawnMob(k,x,z);if(k==='orita')addChat('折田','やってみせます!')}}
+        if(fx>2&&fz>2&&fx<W-2&&fz<D-2){const sy=surfaceY(fx,fz,H);if(sy>SEA+1&&get(fx,sy,fz)!==5){const hasB=mobs.some(q=>KINDS[q.kind].boss);let k;if(!hasB&&Math.random()<.16)k=Math.random()<.5?'orita':'dragon';else{const pool=['kage','kage','jelly','skeleton','skeleton','rock','bat'];k=pool[Math.floor(Math.random()*pool.length)]}spawnMob(k,x,z,k==='bat'?sy+2+Math.random()*3:undefined);if(k==='orita')addChat('折田','やってみせます!');if(k==='dragon')addChat('ドラゴン','ガオー! ひのたまに きをつけろ!')}}
       }
     }
   }
@@ -1122,39 +1166,47 @@ function updateMobs(dt){
     const m=mobs[i],K=KINDS[m.kind];
     const dx=p.x-m.x,dz=p.z-m.z,dist=Math.hypot(dx,dz);
     if(m.kind==='villager'&&playing&&dist<3.5&&performance.now()-lastTalk>15000){lastTalk=performance.now();addChat('むらびと',TALK[Math.floor(Math.random()*TALK.length)])}
+    if(K.talk&&playing&&dist<3.6&&performance.now()-m.tk>22000&&performance.now()-lastTalk>4000){m.tk=lastTalk=performance.now();addChat(K.name,K.talk[Math.floor(Math.random()*K.talk.length)])}
     let mx=0,mz=0,sp=K.speed;
     if(K.enemy){
-      if((daylight>.55&&Math.random()<dt*.8)||dist>70){removeMob(i,0x7a56a0);continue}
-      if(dist<30&&dist>.8){mx=dx/dist;mz=dz/dist}
+      if((daylight>.55&&!(m.kind==='bat'&&ug)&&Math.random()<dt*.8)||dist>70){removeMob(i,0x7a56a0);continue}
+      if(dist<30&&dist>(K.stop||.8)){mx=dx/dist;mz=dz/dist}
       m.cd-=dt;
-      if(playing&&dist<1.15&&Math.abs(p.y-m.y)<1.7&&m.cd<=0){hurt((m.kind==='kage'||m.kind==='orita')?3:2,mx,mz);m.cd=1.1}
+      if(playing&&dist<(K.reach||1.15)&&Math.abs(p.y-m.y)<(K.fly?1.6:1.8)&&m.cd<=0){hurt(K.dmg||((m.kind==='kage'||m.kind==='orita')?3:2),mx,mz);m.cd=1.1}
+      if(K.fire&&playing){m.fc-=dt;if(m.fc<=0&&dist<24&&dist>3){m.fc=3.2;shootFire(m)}}
       if(m.kind==='jelly'){m.ph+=dt*7;const s=Math.sin(m.ph);sp*=s>0?1.3:.1;m.g.scale.set(1+(s<0?.12:-.06),1+(s>0?.15:-.12),1+(s<0?.12:-.06))}
     }else{
       m.wt-=dt;
       if(m.fleeT>0){m.fleeT-=dt;if(dist>.01){mx=-dx/dist;mz=-dz/dist}sp*=2.2}
-      else{if(m.wt<=0){m.wt=2+Math.random()*4;if(Math.random()<.4){m.dx=m.dz=0}else{const a=Math.random()*6.28;m.dx=Math.cos(a);m.dz=Math.sin(a)}}if(m.home){const hx=m.home[0]-m.x,hz=m.home[1]-m.z,hd=Math.hypot(hx,hz);if(hd>11){m.dx=hx/hd;m.dz=hz/hd}}mx=m.dx;mz=m.dz}
+      else if(K.follow&&dist<16&&dist>3.2){mx=dx/dist;mz=dz/dist;sp*=1.5}
+      else{if(m.wt<=0){m.wt=2+Math.random()*4;if(Math.random()<.4){m.dx=m.dz=0}else{const a=Math.random()*6.28;m.dx=Math.cos(a);m.dz=Math.sin(a)}}if(m.home){const hx=m.home[0]-m.x,hz=m.home[1]-m.z,hd=Math.hypot(hx,hz);if(hd>(K.leash||11)){m.dx=hx/hd;m.dz=hz/hd}}mx=m.dx;mz=m.dz}
     }
     const sx=(mx*sp+m.kx)*dt,sz=(mz*sp+m.kz)*dt;
     if(sx||sz){if(!tryMove(m,m.x+sx,m.z+sz)){if(!tryMove(m,m.x+sx,m.z))tryMove(m,m.x,m.z+sz)}}
     const kd=Math.pow(.02,dt);m.kx*=kd;m.kz*=kd;
     const gy=surfaceY(Math.floor(m.x),Math.floor(m.z),m.y);
-    if(m.y<gy){m.y=gy;m.vy=0}else if(m.y>gy||m.vy>0){m.vy-=22*dt;m.y=Math.max(gy,m.y+m.vy*dt)}
-    const moving=(mx||mz)?1:0;
+    if(K.fly){m.ph+=dt*9;let ty;if(K.enemy)ty=dist<30?p.y+.6+Math.sin(m.ph*.4)*.8:m.y;else ty=gy+(K.hover||1.2)+Math.sin(m.ph*.5)*.25;const d2=ty-m.y,ny2=m.y+Math.sign(d2)*Math.min(Math.abs(d2),3*dt),bb=get(Math.floor(m.x),Math.floor(ny2+.3),Math.floor(m.z));if(!bb||bb===5)m.y=ny2}
+    else if(m.y<gy){m.y=gy;m.vy=0}else if(m.y>gy||m.vy>0){m.vy-=22*dt;m.y=Math.max(gy,m.y+m.vy*dt)}
+    const moving=(mx||mz)?1:0;if(K.hop&&moving&&!K.fly&&m.y<=gy+.02&&m.vy<=0)m.vy=K.hop;
     if(moving){let dy=Math.atan2(mx,mz)-m.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;m.yaw+=dy*Math.min(1,dt*8)}
     m.lp+=dt*sp*3.2*moving;
     const sw=Math.sin(m.lp)*.7*moving;
     for(let k=0;k<m.legs.length;k++)m.legs[k].rotation.x=(k%2?-sw:sw);
-    m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.yaw;
+    const wg=m.g.userData.wings;if(wg){const f=Math.sin(performance.now()*(K.flapSpd||.02))*.6;wg[0].rotation.z=f;wg[1].rotation.z=-f}
+    m.g.visible=dist<64;
+    m.g.position.set(m.x,m.y+(K.aqua?.12+Math.sin(m.lp*.7+m.ph)*.08:0),m.z);m.g.rotation.y=m.yaw;
   }
+  updateFires(dt);
   renderHP();
 }
 
 /* ============ メインループ ============ */
-let last=performance.now(),infoT=0,fpsA=0;
+let last=performance.now(),infoT=0,fpsA=0,cullT=0;
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-last)/1000);last=now;
   // チャンク再構築
+  cullT-=dt;if(cullT<=0){cullT=.4;for(let ci=0;ci<chunks.length;ci++){const l=chunks[ci];if(!l)continue;const ccx=((ci%NCX)+.5)*CS,ccz=(((ci/NCX)|0)+.5)*CS,v=Math.hypot(ccx-player.x,ccz-player.z)<165;for(const m of l)m.visible=v}}
   let budget=playing?3:8;
   for(const ci of dirty){rebuildChunk(ci);dirty.delete(ci);if(--budget<=0)break}
   if(playing&&!palOpen&&!chatOpen&&!craftOpen){stepPhysics(dt)}
