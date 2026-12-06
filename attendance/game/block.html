@@ -394,7 +394,7 @@ const cv=$('c');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!isTouch,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 const scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0x87ceeb,60,150);
+const RD=isTouch?96:130;scene.fog=new THREE.Fog(0x87ceeb,RD*.4,RD);
 const camera=new THREE.PerspectiveCamera(75,1,.05,700);
 camera.rotation.order='YXZ';scene.add(camera);
 const matSolid=new THREE.MeshBasicMaterial({map:atlas.tex,vertexColors:true,alphaTest:.4});
@@ -1193,7 +1193,7 @@ function updateMobs(dt){
     const sw=Math.sin(m.lp)*.7*moving;
     for(let k=0;k<m.legs.length;k++)m.legs[k].rotation.x=(k%2?-sw:sw);
     const wg=m.g.userData.wings;if(wg){const f=Math.sin(performance.now()*(K.flapSpd||.02))*.6;wg[0].rotation.z=f;wg[1].rotation.z=-f}
-    m.g.visible=dist<64;
+    m.g.visible=dist<(isTouch?36:54);
     m.g.position.set(m.x,m.y+(K.aqua?.12+Math.sin(m.lp*.7+m.ph)*.08:0),m.z);m.g.rotation.y=m.yaw;
   }
   updateFires(dt);
@@ -1206,7 +1206,7 @@ function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-last)/1000);last=now;
   // チャンク再構築
-  cullT-=dt;if(cullT<=0){cullT=.4;for(let ci=0;ci<chunks.length;ci++){const l=chunks[ci];if(!l)continue;const ccx=((ci%NCX)+.5)*CS,ccz=(((ci/NCX)|0)+.5)*CS,v=Math.hypot(ccx-player.x,ccz-player.z)<165;for(const m of l)m.visible=v}}
+  cullT-=dt;if(cullT<=0){cullT=.4;for(let ci=0;ci<chunks.length;ci++){const l=chunks[ci];if(!l)continue;const ccx=((ci%NCX)+.5)*CS,ccz=(((ci/NCX)|0)+.5)*CS,v=Math.hypot(ccx-player.x,ccz-player.z)<RD+14;for(const m of l)m.visible=v}}
   let budget=playing?3:8;
   for(const ci of dirty){rebuildChunk(ci);dirty.delete(ci);if(--budget<=0)break}
   if(playing&&!palOpen&&!chatOpen&&!craftOpen){stepPhysics(dt)}
