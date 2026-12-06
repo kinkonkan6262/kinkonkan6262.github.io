@@ -63,6 +63,14 @@ body.touch #touch{display:block}
 body.touch #chatlog{bottom:auto;top:calc(84px + env(safe-area-inset-top));width:62vw}
 body.touch #info{max-width:calc(100% - 258px);font-size:11px}
 body.touch #chatbox{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
+#mCraft{right:248px}#mMode{right:296px}
+.slot i.cnt{left:auto;right:3px;top:auto;bottom:0;font-size:12px}
+#craftList .rc{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ece5cc;border-radius:10px;padding:8px 10px;margin:6px 0;text-align:left;font-size:14px}
+#craftList .rc button{border:0;border-radius:8px;background:#4f9d4a;color:#fff;font-weight:700;padding:8px 12px;font-size:14px;flex:none}
+#craftList .rc button:disabled{background:#aaa}
+body.touch #mBack{top:calc(8px + env(safe-area-inset-top))!important}
+body.touch #info{top:calc(56px + env(safe-area-inset-top));max-width:calc(100% - 16px)}
+body.touch #chatlog{top:calc(84px + env(safe-area-inset-top))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -84,6 +92,8 @@ body.touch #chatbox{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
 <div class="mb" id="mFly" title="飛ぶ(F)">🕊</div>
 <div class="mb" id="mCam" title="自分を見る(V)">👁</div>
 <div class="mb" id="mGun" title="ぶき(G)">🔫</div>
+<div class="mb" id="mCraft" title="つくる(X)">🔨</div>
+<div class="mb" id="mMode" title="モード(M)">🎨</div>
 <div id="touch">
   <div id="joy"><i></i></div>
   <div class="tb" id="bBreak">⛏<small>こわす</small></div>
@@ -103,11 +113,11 @@ body.touch #chatbox{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
     <div class="help" id="helpPc">
       <b>WASD</b>うごく　<b>Space</b>ジャンプ(2回で飛ぶ)<br>
       <b>左クリック</b>こわす・攻撃　<b>右クリック</b>おく<br>
-      <b>1〜9 / ホイール</b>ブロック切替　<b>B</b>ブロック一覧<br><b>Q / E / ←→</b>左右にまわる<br><b>V</b>自分を見る視点　<b>G</b>ぶき(ピストル・マシンガン)<br>
+      <b>1〜9 / ホイール</b>ブロック切替　<b>B</b>ブロック一覧<br><b>Q / E / ←→</b>左右にまわる<br><b>V</b>自分を見る視点　<b>G</b>ぶき(ピストル・マシンガン)<br><b>M</b>クリエイティブ/サバイバル　<b>X</b>つくる<br>
       <b>T</b>チャット　<b>Shift</b>ダッシュ　<b>F</b>飛行
     </div>
     <div class="help" id="helpTouch" style="display:none">
-      左の丸：うごく　画面ドラッグ：見まわす<br>⟲⟳ ボタンで左右にまわる(押し続ける)<br>👁 自分を見る視点　🔫 ぶきをかえる(⛏ で うつ)<br>
+      左の丸：うごく　画面ドラッグ：見まわす<br>⟲⟳ ボタンで左右にまわる(押し続ける)<br>👁 自分を見る視点　🔫 ぶき　🎨/🪓 モード　🔨 つくる<br>
       ⛏ こわす・敵をたたく　🧱 おく　⬆ ジャンプ(2回で飛行)<br>夜は敵が出ます。♥がなくなる前に倒そう<br>
       下のバーでブロック選択、▦で一覧、💬でチャット
     </div>
@@ -115,6 +125,7 @@ body.touch #chatbox{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
   </div>
 </div>
 <div class="ov" id="pause"><div class="card"><h1>ひと休み</h1><div class="sub">画面をクリックして再開</div><button class="btn" id="resumeBtn">つづける</button></div></div>
+<div class="ov" id="craft"><div class="card"><h1 style="font-size:22px">つくる</h1><div class="sub" id="craftInfo"></div><div id="craftList"></div><button class="btn alt" id="craftClose">とじる</button></div></div>
 <div class="ov" id="pal"><div class="card"><h1 style="font-size:22px">ブロック一覧</h1><div class="sub">えらぶと今のスロットに入ります</div><div class="grid" id="palGrid"></div><button class="btn alt" id="palClose">とじる</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -124,16 +135,18 @@ body.touch #chatbox{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
 (()=>{
 "use strict";
 /* ============ 定数 ============ */
-const W=160,D=160,H=48,CS=16,SEA=14,SEED=7,NT=23,DAYLEN=480;
-const CX=W/2|0,CZ=D/2|0,PAD_Y=18;
+const W=160,D=160,H=48,CS=16,SEA=14,SEED=7,NT=32,DAYLEN=480;
+const CX=W/2|0,CZ=D/2|0,PAD_Y=18,VX=CX-40,VZ=CZ+30,VY=18;
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 if(isTouch){document.body.classList.add('touch');document.getElementById('helpPc').style.display='none';document.getElementById('helpTouch').style.display='block'}
 const $=id=>document.getElementById(id);
-const NAMES=['','草','土','石','砂','水','丸太','葉','板','ガラス','レンガ','丸石','ランプ','赤布','白壁','瓦','竹','畳','障子','提灯','朱塗り','雪'];
-const BT=[null,[0,1,2],[2,2,2],[3,3,3],[4,4,4],[5,5,5],[7,6,7],[8,8,8],[9,9,9],[10,10,10],[11,11,11],[12,12,12],[13,13,13],[14,14,14],[15,15,15],[16,16,16],[17,17,17],[18,18,18],[19,19,19],[20,20,20],[21,21,21],[22,22,22]];
-const OPQ=new Uint8Array(32);[1,2,3,4,6,8,10,11,12,13,14,15,16,17,18,19,20,21].forEach(b=>OPQ[b]=1);
-const PLACEABLE=[1,2,3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21];
-const BCOL=[0,0x5f9f3c,0x86603f,0x7d7d80,0xdbcfa0,0x326ec8,0x65492b,0x2d7d32,0xb4905a,0xc8e6f0,0x96463a,0x808080,0xffdc78,0xbe3232,0xebe8dc,0x3c4660,0x6ea046,0xc8c382,0xf5f0e1,0xd23c2d,0xc8281f,0xf5f8ff];
+const NAMES=['','草','土','石','砂','水','丸太','葉','板','ガラス','レンガ','丸石','ランプ','赤布','白壁','瓦','竹','畳','障子','提灯','朱塗り','雪','石炭鉱石','鉄鉱石','金鉱石','宝石鉱石'];
+NAMES[30]='炭';NAMES[31]='鉄';NAMES[32]='金';NAMES[33]='宝石';NAMES[34]='棒';
+const BT=[null,[0,1,2],[2,2,2],[3,3,3],[4,4,4],[5,5,5],[7,6,7],[8,8,8],[9,9,9],[10,10,10],[11,11,11],[12,12,12],[13,13,13],[14,14,14],[15,15,15],[16,16,16],[17,17,17],[18,18,18],[19,19,19],[20,20,20],[21,21,21],[22,22,22],[23,23,23],[24,24,24],[25,25,25],[26,26,26]];
+BT[30]=[27,27,27];BT[31]=[28,28,28];BT[32]=[29,29,29];BT[33]=[30,30,30];BT[34]=[31,31,31];
+const OPQ=new Uint8Array(32);[1,2,3,4,6,8,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25].forEach(b=>OPQ[b]=1);
+const PLACEABLE=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25];
+const BCOL=[0,0x5f9f3c,0x86603f,0x7d7d80,0xdbcfa0,0x326ec8,0x65492b,0x2d7d32,0xb4905a,0xc8e6f0,0x96463a,0x808080,0xffdc78,0xbe3232,0xebe8dc,0x3c4660,0x6ea046,0xc8c382,0xf5f0e1,0xd23c2d,0xc8281f,0xf5f8ff,0x3a3a3e,0xd6aa8c,0xfad23c,0x50e6e6];
 let hotbar=[8,11,10,9,6,12,13,14,15];
 let sel=0;
 
@@ -148,6 +161,13 @@ const blocks=new Uint8Array(W*H*D);
 const idx=(x,y,z)=>x+z*W+y*W*D;
 function get(x,y,z){if(y<0)return 3;if(y>=H)return 0;if(x<0||z<0||x>=W||z>=D)return 0;return blocks[idx(x,y,z)]}
 function put(x,y,z,b){if(x<0||z<0||x>=W||z>=D||y<0||y>=H)return;blocks[idx(x,y,z)]=b}
+function noise3(x,y,z,s){
+  const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),xf=x-xi,yf=y-yi,zf=z-zi;
+  const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),w=zf*zf*(3-2*zf);
+  const g=(a,b,c)=>hash(xi+a+(yi+b)*977,zi+c,(yi+b)*13+s*101);
+  const l=(a,b,t)=>a+(b-a)*t;
+  return l(l(l(g(0,0,0),g(1,0,0),u),l(g(0,0,1),g(1,0,1),u),w),l(l(g(0,1,0),g(1,1,0),u),l(g(0,1,1),g(1,1,1),u),w),v);
+}
 function gen(){
   const hm=new Int16Array(W*D);
   for(let z=0;z<D;z++)for(let x=0;x<W;x++){
@@ -160,6 +180,9 @@ function gen(){
     const r=Math.max(Math.abs(x-CX),Math.abs(z-CZ));
     if(r<=10)hm[x+z*W]=PAD_Y;
     else if(r<=17){const t=(r-10)/7;hm[x+z*W]=Math.round(PAD_Y*(1-t)+hm[x+z*W]*t)}
+    const r2=Math.max(Math.abs(x-VX),Math.abs(z-VZ));
+    if(r2<=11)hm[x+z*W]=VY;
+    else if(r2<=17){const t=(r2-11)/6;hm[x+z*W]=Math.round(VY*(1-t)+hm[x+z*W]*t)}
   }
   for(let z=0;z<D;z++)for(let x=0;x<W;x++){
     const s=hm[x+z*W];
@@ -169,6 +192,11 @@ function gen(){
       else if(s<=SEA+1){b=(y>s-3)?4:3}
       else if(y===s)b=(s>38)?21:(s>34)?3:1;
       else if(y>s-4)b=2;
+      if(b===3&&y>4&&y<s-3){
+        const rr=Math.max(Math.abs(x-CX),Math.abs(z-CZ)),rv=Math.max(Math.abs(x-VX),Math.abs(z-VZ));
+        if(rr>14&&rv>14&&((Math.abs(noise3(x/10,y/6,z/10,1)-.5)<.055&&Math.abs(noise3(x/10+40,y/6,z/10+40,2)-.5)<.055)||noise3(x/15,y/8,z/15,3)>.8))b=0;
+        if(b===3){const q=hash(x+y*131,z,y+77);if(q<.02)b=22;else if(q<.03&&y<28)b=23;else if(q<.036&&y<18)b=24;else if(q<.0385&&y<11)b=25}
+      }
       blocks[idx(x,y,z)]=b;
     }
     for(let y=s+1;y<=SEA;y++)blocks[idx(x,y,z)]=5;
@@ -178,6 +206,7 @@ function gen(){
     const s=hm[x+z*W];
     if(s<=SEA+1||s>30||blocks[idx(x,s,z)]!==1)continue;
     if(Math.max(Math.abs(x-CX),Math.abs(z-CZ))<=14)continue;
+    if(Math.max(Math.abs(x-VX),Math.abs(z-VZ))<=15)continue;
     if(hash(x,z,99)>0.014)continue;
     const th=4+Math.floor(hash(x,z,5)*3);
     for(let y=1;y<=th;y++)put(x,s+y,z,6);
@@ -228,6 +257,22 @@ function gen(){
   for(const [x,z] of [[CX-6,CZ-7],[CX+6,CZ-7],[CX-6,CZ+7],[CX+6,CZ+7]]){
     for(let y=1;y<=3;y++)put(x,gy+y,z,6);put(x,gy+4,z,12);
   }
+  // 村
+  const vgy=VY;
+  for(let dz=-11;dz<=11;dz++)for(let dx=-11;dx<=11;dx++)for(let y=vgy+1;y<vgy+12;y++)put(VX+dx,y,VZ+dz,0);
+  const house=(x0,z0,w,d)=>{
+    for(let z=z0;z<z0+d;z++)for(let x=x0;x<x0+w;x++){
+      put(x,vgy,z,8);
+      const ex=(x===x0||x===x0+w-1),ez=(z===z0||z===z0+d-1);
+      for(let y=vgy+1;y<=vgy+3;y++){if(ex&&ez)put(x,y,z,6);else if(ex||ez)put(x,y,z,(y===vgy+2&&((x+z)%2===0))?9:8);else put(x,y,z,0)}
+    }
+    for(let z=z0-1;z<=z0+d;z++)for(let x=x0-1;x<=x0+w;x++)put(x,vgy+4,z,15);
+    put(x0+(w>>1),vgy+1,z0,0);put(x0+(w>>1),vgy+2,z0,0);put(x0+(w>>1),vgy+3,z0+(d>>1),12);
+  };
+  house(VX-9,VZ-8,5,5);house(VX+3,VZ-8,6,5);house(VX-2,VZ+4,5,5);
+  for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){put(VX+7+dx,vgy,VZ+4+dz,11);put(VX+7+dx,vgy+1,VZ+4+dz,(dx||dz)?11:0)}
+  put(VX+7,vgy,VZ+4,5);put(VX+7,vgy-1,VZ+4,5);
+  for(const [x,z] of [[VX-10,VZ-10],[VX+10,VZ-10],[VX-10,VZ+10],[VX+10,VZ+10]]){for(let y=1;y<=3;y++)put(x,vgy+y,z,6);put(x,vgy+4,z,12)}
   // 池
   for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){
     if(dx*dx+dz*dz<=5){put(CX+9+dx-3,gy,CZ-5+dz,5);put(CX+9+dx-3,gy-1,CZ-5+dz,2)}
@@ -271,6 +316,14 @@ function makeAtlas(){
   tile(20,(x,y,r)=>{if(y<2||y>13)return vr([40,30,30],8,r);const rib=(y%4===0)?-30:0;const glow=(Math.hypot(x-7.5,y-7.5)<5)?28:0;return vr([208+rib+glow,52+rib+glow*.5,40+rib],10,r)});
   tile(21,(x,y,r)=>{const g=(x%5===2)?-18:0;return vr([204+g,42+g*.3,36+g*.3],12,r)});
   tile(22,(x,y,r)=>vr([246,249,255],10,r));
+  const ore=(col,k)=>(x,y,r)=>{const sp=hash(Math.floor((x+1)/3),Math.floor((y+1)/3),k)<.38&&(x+y)%3!==2;return sp?vr(col,14,r):vr([128,128,131],26,r)};
+  tile(23,ore([30,30,34],41));tile(24,ore([214,170,140],42));tile(25,ore([250,210,60],43));tile(26,ore([80,230,230],44));
+  const item=(f)=>(x,y,r)=>{const c=f(x-7.5,y-7.5);return c?vr(c,10,r).concat([255]):[0,0,0,0]};
+  tile(27,item((dx,dy)=>Math.hypot(dx,dy)<5?[35,35,40]:null));
+  tile(28,item((dx,dy)=>(Math.abs(dx)<5&&Math.abs(dy)<2.5)?[205,205,210]:null));
+  tile(29,item((dx,dy)=>(Math.abs(dx)<5&&Math.abs(dy)<2.5)?[250,205,50]:null));
+  tile(30,item((dx,dy)=>Math.abs(dx)+Math.abs(dy)<6?[90,225,235]:null));
+  tile(31,item((dx,dy)=>Math.abs(dx+dy)<1.4?[140,100,55]:null));
   ctx.putImageData(img,0,0);
   const tex=new THREE.CanvasTexture(cv);tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
   return {tex,cv};
@@ -473,7 +526,7 @@ function stepPhysics(dt){
   if(p.y<-12){p.x=spawnPt.x;p.y=spawnPt.y;p.z=spawnPt.z;p.vx=p.vy=p.vz=0}
 }
 function syncFly(){$('bDown').style.display=player.fly&&isTouch?'block':'none';$('mFly').style.background=player.fly?'rgba(60,160,230,.8)':'rgba(0,0,0,.4)'}
-function toggleFly(){player.fly=!player.fly;player.vy=0;syncFly()}
+function toggleFly(){if(mode===1){addChat('','サバイバルでは とべません(Mで クリエイティブ)');return}player.fly=!player.fly;player.vy=0;syncFly()}
 
 /* ============ レイキャスト ============ */
 function raycast(o,d,maxD){
@@ -520,21 +573,20 @@ function doBreak(){
   if(weapon>0){fireGun();return}
   const mh=mobRay(3.8);
   if(mh){let td=1e9;if(target)td=Math.hypot(target.x+.5-eyeV.x,target.y+.5-eyeV.y,target.z+.5-eyeV.z);if(mh.t<td+.4){hitMob(mh.m);return}}
-  if(!target)return;
-  const {x,y,z,b}=target;
-  if(y<1)return;
-  if(setBlock(x,y,z,0,false)){burst(x,y,z,b);beep(180,.08);swing=1}
+  if(mode===1||!target)return;
+  breakBlock(target);
 }
 function doPlace(){
   if(weapon>0||!target)return;
   const {px,py,pz}=target,b=hotbar[sel];
+  if(mode===1&&b!==5&&(inv[b]||0)<=0){beep(120,.05);return}
   if(get(px,py,pz)!==0&&get(px,py,pz)!==5)return;
   const p=player;
   if(OPQ[b]||b===7||b===9){
     // 自分と重ならないように
     if(px+1>p.x-PW&&px<p.x+PW&&pz+1>p.z-PW&&pz<p.z+PW&&py+1>p.y&&py<p.y+PH)return;
   }
-  if(setBlock(px,py,pz,b,false)){beep(320,.06);swing=1}
+  if(setBlock(px,py,pz,b,false)){beep(320,.06);swing=1;if(mode===1&&b!==5){inv[b]--;saveInv();renderHotbar()}}
 }
 /* パーティクル */
 const parts=[],partMats={};
@@ -581,6 +633,81 @@ function updateHeld(){
   held.position.set(.42,-.38,-.7);held.rotation.set(.2,.6,0);camera.add(held);held.visible=(weapon===0&&!third);
 }
 
+
+
+/* ============ クリエイティブ / サバイバル・つくる ============ */
+let mode=0,inv={},pickTier=0,swordTier=0,armorTier=0,villageFound=false,lastTalk=-1e9,mineT=0,mineKey='',craftOpen=false;
+const TALK=['ようこそ、むらへ!','つるはしで いしを ほると てつが でるよ','くらい どうくつの おくに ほうせきが ねむってるよ','よるは カゲ兵に きをつけてね','おりたさんは よる あらわれるらしい'];
+const HARD={1:.6,2:.5,3:2.2,4:.5,6:1.3,7:.2,8:1.2,9:.4,10:2.2,11:2.2,12:.6,13:.6,14:1.2,15:1.8,16:1.2,17:.6,18:.4,19:.5,20:1.4,21:.3,22:2.6,23:3.2,24:3.8,25:4.4};
+const NEED={3:1,10:1,11:1,15:1,22:1,23:2,24:3,25:3};
+const DROP={1:2,3:11,7:0,22:30,23:31,24:32,25:33};
+const PSPEED=[1,2.4,3.6,5,7];
+const RECIPES=[
+ {n:'板 ×4',need:{6:1},give:{8:4}},
+ {n:'棒 ×4',need:{8:2},give:{34:4}},
+ {n:'木のつるはし',need:{8:3,34:2},tool:['pick',1]},
+ {n:'石のつるはし',need:{11:3,34:2},tool:['pick',2]},
+ {n:'鉄のつるはし',need:{31:3,34:2},tool:['pick',3]},
+ {n:'宝石のつるはし',need:{33:3,34:2},tool:['pick',4]},
+ {n:'木の剣',need:{8:2,34:1},tool:['sword',1]},
+ {n:'石の剣',need:{11:2,34:1},tool:['sword',2]},
+ {n:'鉄の剣',need:{31:2,34:1},tool:['sword',3]},
+ {n:'宝石の剣',need:{33:2,34:1},tool:['sword',4]},
+ {n:'鉄のよろい',need:{31:8},tool:['armor',1]},
+ {n:'宝石のよろい',need:{33:8},tool:['armor',2]},
+ {n:'ランプ ×2',need:{30:1,8:1},give:{12:2}},
+ {n:'ガラス ×2',need:{4:2,30:1},give:{9:2}}];
+function swordDmg(){return mode===1?[4,6,8,11,15][swordTier]:4}
+function saveInv(){try{localStorage.setItem('kk_inv',JSON.stringify({inv,pickTier,swordTier,armorTier,mode}))}catch(e){}}
+function loadInv(){try{const d=JSON.parse(localStorage.getItem('kk_inv')||'null');if(d){inv=d.inv||{};pickTier=d.pickTier|0;swordTier=d.swordTier|0;armorTier=d.armorTier|0;mode=d.mode===1?1:0}}catch(e){}}
+function addInv(id,n){inv[id]=(inv[id]||0)+n}
+function setMode(m){
+  mode=m;if(m===1&&player.fly){player.fly=false;syncFly()}
+  $('mMode').textContent=m?'🪓':'🎨';shownW=-1;renderHotbar();saveInv();
+  addChat('',m?'サバイバル: ほって あつめて つくろう (Xで つくる)':'クリエイティブ: ブロックは むげん・空もとべる');
+}
+function breakBlock(t){
+  const {x,y,z,b}=t;if(y<1)return false;
+  if(!setBlock(x,y,z,0,false))return false;
+  burst(x,y,z,b);beep(180,.08);swing=1;
+  if(mode===1&&b!==5){const d=(b in DROP)?DROP[b]:b;if(d)addInv(d,1);saveInv();renderHotbar();if(craftOpen)renderCraft()}
+  return true;
+}
+function updateMining(dt){
+  const want=mode===1&&breakHeld&&weapon===0&&target&&!palOpen&&!craftOpen&&playing;
+  if(!want){mineT=0;mineKey='';return}
+  if(mobRay(3.8))return;
+  const k=target.x+','+target.y+','+target.z;
+  if(k!==mineKey){mineKey=k;mineT=0}
+  const b=target.b,need=NEED[b]||0;
+  if(need>pickTier){$('bname').textContent=NAMES[b]+' (つるはしが ひつよう)';return}
+  const hard=HARD[b]||1,sp=(hard>=1.8&&pickTier>0)?PSPEED[pickTier]:1,tt=hard/sp;
+  mineT+=dt;
+  if(mineT>=tt){breakBlock(target);mineT=0;mineKey=''}
+  else $('bname').textContent=NAMES[b]+' '+Math.floor(mineT/tt*100)+'%';
+}
+function renderCraft(){
+  const L=$('craftList');L.innerHTML='';
+  const tn=['なし','木','石','鉄','宝石'];
+  if(mode===0)$('craftInfo').textContent='クリエイティブでは ブロックは むげんです。サバイバル(Mキー/🎨ボタン)で つくれます';
+  else $('craftInfo').textContent='もちもの: '+(Object.keys(inv).filter(k=>inv[k]>0).map(k=>NAMES[k]+'×'+inv[k]).join('  ')||'なし')+'   [つるはし:'+tn[pickTier]+' けん:'+tn[swordTier]+' よろい:'+['なし','鉄','宝石'][armorTier]+']';
+  RECIPES.forEach(r=>{
+    const row=document.createElement('div');row.className='rc';
+    const cur=r.tool?({pick:pickTier,sword:swordTier,armor:armorTier})[r.tool[0]]:0;
+    const ok=mode===1&&Object.keys(r.need).every(k=>(inv[k]||0)>=r.need[k])&&(!r.tool||cur<r.tool[1]);
+    const t=document.createElement('span');t.textContent=r.n+'  ←  '+Object.keys(r.need).map(k=>NAMES[k]+'×'+r.need[k]).join(' ');
+    const b=document.createElement('button');b.textContent='つくる';b.disabled=!ok;b.onclick=()=>craft(r);
+    row.appendChild(t);row.appendChild(b);L.appendChild(row);
+  });
+}
+function craft(r){
+  for(const k in r.need)inv[k]-=r.need[k];
+  if(r.give)for(const k in r.give)addInv(+k,r.give[k]);
+  if(r.tool){const t=r.tool[0],v=r.tool[1];if(t==='pick')pickTier=v;else if(t==='sword')swordTier=v;else armorTier=v;addChat('',r.n+' を つくった!')}
+  beep(500,.06);saveInv();renderHotbar();renderCraft();shownW=-1;
+}
+function openCraft(){if(!playing)return;craftOpen=true;renderCraft();$('craft').style.display='flex';try{document.exitPointerLock()}catch(e){}}
+function closeCraft(){craftOpen=false;$('craft').style.display='none'}
 
 /* ============ ぶき・自分を見る視点・エネルギー ============ */
 let weapon=0,third=false,energy=100,energyIdle=0,lastFire=0,gunKick=0,selfAv=null,selfPh=0,selfGun=null;
@@ -632,7 +759,7 @@ function fireGun(){
   if(hitm)hitMob(hitm,dmg,true);else if(bh)burstC(eyeV.x+dirV.x*tt,eyeV.y+dirV.y*tt,eyeV.z+dirV.z*tt,0xdddddd,2);
 }
 let shownEn=-1,shownW=-1;
-function renderEN(){const e=Math.round(energy);if(e!==shownEn||weapon!==shownW){shownEn=e;shownW=weapon;$('enBar').style.width=e+'%';$('enTxt').textContent='⚡ エネルギー '+e+(weapon===1?'   🔫ピストル':weapon===2?'   🔫マシンガン':'')}}
+function renderEN(){const e=Math.round(energy);if(e!==shownEn||weapon!==shownW){shownEn=e;shownW=weapon;$('enBar').style.width=e+'%';$('enTxt').textContent='⚡ エネルギー '+e+(mode===1?'  ⛏'+['なし','木','石','鉄','宝'][pickTier]+' 🗡'+['なし','木','石','鉄','宝'][swordTier]+' 🛡'+['なし','鉄','宝'][armorTier]:'  🎨')+(weapon===1?'   🔫ピストル':weapon===2?'   🔫マシンガン':'')}}
 
 /* ============ ホットバー / パレット ============ */
 function renderHotbar(){
@@ -641,6 +768,7 @@ function renderHotbar(){
     const d=document.createElement('div');d.className='slot'+(i===sel?' sel':'');
     d.style.backgroundImage=iconURL(b);
     const n=document.createElement('i');n.textContent=i+1;d.appendChild(n);
+    if(mode===1&&b!==5){const c=document.createElement('i');c.className='cnt';c.textContent=inv[b]||0;d.appendChild(c);if(!(inv[b]>0))d.style.opacity=.45}
     const open=()=>{if(i===sel&&(isTouch)){openPal()}else{sel=i;setWeapon(0);renderHotbar();updateHeld()}};
     d.addEventListener('pointerdown',e=>{e.stopPropagation();open()});
     hb.appendChild(d);
@@ -648,7 +776,7 @@ function renderHotbar(){
 }
 function buildPal(){
   const g=$('palGrid');g.innerHTML='';
-  PLACEABLE.forEach(b=>{
+  PLACEABLE.filter(b=>mode===0||b===5||(inv[b]||0)>0).forEach(b=>{
     const d=document.createElement('div');d.className='it';d.style.backgroundImage=iconURL(b);
     const s=document.createElement('span');s.textContent=NAMES[b];d.appendChild(s);
     d.addEventListener('click',()=>{hotbar[sel]=b;renderHotbar();updateHeld();closePal()});
@@ -656,11 +784,14 @@ function buildPal(){
   });
 }
 let palOpen=false,chatOpen=false,playing=false,lockWorked=false;
-function openPal(){if(!playing)return;palOpen=true;$('pal').style.display='flex';try{document.exitPointerLock()}catch(e){}}
+function openPal(){if(!playing)return;buildPal();palOpen=true;$('pal').style.display='flex';try{document.exitPointerLock()}catch(e){}}
 function closePal(){palOpen=false;$('pal').style.display='none'}
 $('palClose').onclick=closePal;$('mPal').onclick=()=>palOpen?closePal():openPal();
 $('mFly').onclick=toggleFly;
 $('mCam').onclick=toggleThird;
+$('mCraft').onclick=()=>craftOpen?closeCraft():openCraft();
+$('mMode').onclick=()=>setMode(mode?0:1);
+$('craftClose').onclick=closeCraft;
 $('mGun').onclick=()=>setWeapon((weapon+1)%3);
 $('mBack').onclick=()=>{location.href='index.html'};
 
@@ -682,6 +813,7 @@ cv.addEventListener('mousedown',e=>{
   if(!playing||isTouch)return;
   if(!locked)reqLock();
   mDown=true;mMoved=0;mBtn=e.button;
+  if(!locked&&e.button===0&&mode===1)breakHeld=true;
   if(locked){if(e.button===0){doBreak();breakHeld=true;lastBreak=performance.now()}else if(e.button===2)doPlace();else if(e.button===1&&target){const i=hotbar.indexOf(target.b);if(i>=0){sel=i}else hotbar[sel]=target.b;renderHotbar();updateHeld()}}
 });
 addEventListener('mouseup',e=>{
@@ -705,10 +837,13 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'){const t=performance.now();if(t-lastSpace<300)toggleFly();lastSpace=t;e.preventDefault()}
   if(e.code==='KeyF')toggleFly();
   if(e.code==='KeyV')toggleThird();
+  if(e.code==='KeyX')craftOpen?closeCraft():openCraft();
+  if(e.code==='KeyM')setMode(mode?0:1);
   if(e.code==='KeyG')setWeapon((weapon+1)%3);
   if(e.code==='KeyB')palOpen?closePal():openPal();
   if(e.code==='KeyT'||e.code==='Enter'){e.preventDefault();openChat()}
   if(e.code==='Escape'&&palOpen)closePal();
+  if(e.code==='Escape'&&craftOpen)closeCraft();
   if(/^Digit[1-9]$/.test(e.code)){sel=+e.code.slice(5)-1;setWeapon(0);renderHotbar();updateHeld()}
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -856,13 +991,13 @@ async function initNet(){
     for(let from=0;from<60000;from+=1000){
       const {data,error}=await sb.from('block_edits').select('x,y,z,t').range(from,from+999);
       if(error){console.warn('load',error);break}
-      for(const r of data)if(r.t>=0&&r.t<=21)setBlock(r.x,r.y,r.z,r.t,true);
+      for(const r of data)if(r.t>=0&&r.t<=31)setBlock(r.x,r.y,r.z,r.t,true);
       if(data.length<1000)break;
     }
   }catch(e){console.warn(e)}
   const ch=sb.channel('kinkon-island',{config:{broadcast:{self:false}}});
   const states={};
-  ch.on('broadcast',{event:'b'},({payload:d})=>{if(d&&d.u!==uid&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&Number.isInteger(d.z)&&d.t>=0&&d.t<=21)setBlock(d.x,d.y,d.z,d.t|0,true)});
+  ch.on('broadcast',{event:'b'},({payload:d})=>{if(d&&d.u!==uid&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&Number.isInteger(d.z)&&d.t>=0&&d.t<=31)setBlock(d.x,d.y,d.z,d.t|0,true)});
   ch.on('broadcast',{event:'chat'},({payload:d})=>{if(d&&d.u!==uid&&d.t)addChat(String(d.n||'?').slice(0,10),String(d.t).slice(0,80))});
   ch.on('broadcast',{event:'p'},({payload:d})=>{if(d&&d.u&&d.u!==uid&&typeof d.x==='number'){d.seen=Date.now();states[d.u]=d;onPeers(Object.values(states))}});
   setInterval(()=>{let ch2=false;const t=Date.now();for(const k in states)if(t-states[k].seen>6000){delete states[k];ch2=true}if(ch2)onPeers(Object.values(states))},2000);
@@ -895,6 +1030,7 @@ function leg(g,w,h,c,x,y,z){const q=new THREE.Group();q.position.set(x,y,z);bx(q
 const KINDS={
  pig:{hp:6,r:.45,h:.9,speed:1.1,build(g){bx(g,.7,.5,.95,0xf0a0b2,0,.6,0);bx(g,.46,.42,.42,0xf0a0b2,0,.72,.6);bx(g,.24,.16,.1,0xd47a92,0,.66,.84);bx(g,.07,.07,.02,0x333333,-.12,.8,.82,true);bx(g,.07,.07,.02,0x333333,.12,.8,.82,true);return [leg(g,.18,.38,0xe08aa0,-.2,.38,.35),leg(g,.18,.38,0xe08aa0,.2,.38,.35),leg(g,.18,.38,0xe08aa0,-.2,.38,-.35),leg(g,.18,.38,0xe08aa0,.2,.38,-.35)]}},
  sheep:{hp:6,r:.5,h:1.1,speed:1,build(g){bx(g,.8,.65,1,0xf4f1e6,0,.78,0);bx(g,.4,.4,.4,0x4a4a4a,0,.9,.62);bx(g,.07,.07,.02,0xffffff,-.1,.96,.83,true);bx(g,.07,.07,.02,0xffffff,.1,.96,.83,true);return [leg(g,.18,.45,0x555555,-.2,.45,.35),leg(g,.18,.45,0x555555,.2,.45,.35),leg(g,.18,.45,0x555555,-.2,.45,-.35),leg(g,.18,.45,0x555555,.2,.45,-.35)]}},
+ villager:{hp:10,r:.4,h:1.85,speed:.9,build(g){bx(g,.52,.85,.32,0x7a5a3a,0,1.05,0);bx(g,.5,.5,.5,0xe8bd94,0,1.72,0);bx(g,.12,.2,.12,0xd0a07a,0,1.68,.3);bx(g,.07,.07,.02,0x2a6a2a,-.12,1.78,.26,true);bx(g,.07,.07,.02,0x2a6a2a,.12,1.78,.26,true);bx(g,.54,.1,.54,0x5a3a20,0,2.0,0);bx(g,.5,.18,.25,0x7a5a3a,0,1.2,.22);return [leg(g,.22,.62,0x5a3a20,-.13,.62,0),leg(g,.22,.62,0x5a3a20,.13,.62,0)]}},
  kage:{hp:14,r:.36,h:1.9,speed:2.7,enemy:true,build(g){bx(g,.52,.72,.3,0x2b2140,0,1.1,0);bx(g,.5,.5,.5,0x1b1430,0,1.65,0);bx(g,.1,.22,.1,0x7a56a0,-.18,2,0);bx(g,.1,.22,.1,0x7a56a0,.18,2,0);bx(g,.12,.08,.02,0xffe14a,-.12,1.7,.26,true);bx(g,.12,.08,.02,0xffe14a,.12,1.7,.26,true);bx(g,.16,.16,.7,0x2b2140,-.38,1.3,.35);bx(g,.16,.16,.7,0x2b2140,.38,1.3,.35);return [leg(g,.22,.72,0x1f1830,-.13,.72,0),leg(g,.22,.72,0x1f1830,.13,.72,0)]}},
  orita:{hp:30,r:.4,h:1.9,speed:3.1,enemy:true,boss:true,build(g){const lab=document.createElement('canvas');lab.width=lab.height=64;const lc=lab.getContext('2d');lc.fillStyle='#fff';lc.font='700 26px sans-serif';lc.textAlign='center';lc.textBaseline='middle';lc.fillText('折',32,18);lc.fillText('田',32,46);const lt=new THREE.CanvasTexture(lab);bx(g,.56,.74,.3,0x1d2a5a,0,1.1,0);const pl=new THREE.Mesh(new THREE.PlaneGeometry(.34,.34),new THREE.MeshBasicMaterial({map:lt,transparent:true}));pl.position.set(0,1.05,.152);g.add(pl);bx(g,.5,.5,.5,0xf1c9a0,0,1.65,0);bx(g,.56,.2,.56,0xc8742a,0,1.95,0);bx(g,.56,.3,.1,0xc8742a,0,1.8,-.22);bx(g,.5,.1,.1,0xc8742a,0,1.88,.26);bx(g,.08,.06,.02,0x222222,-.12,1.68,.26,true);bx(g,.08,.06,.02,0x222222,.12,1.68,.26,true);bx(g,.16,.03,.02,0x8a4a3a,0,1.52,.26,true);bx(g,.18,.62,.18,0x1d2a5a,-.38,1.05,0);bx(g,.18,.5,.18,0xf1c9a0,-.38,.66,0);const ra=bx(g,.18,.62,.18,0x1d2a5a,.38,1.5,.1);ra.rotation.x=-.5;bx(g,.2,.2,.2,0xf1c9a0,.38,1.9,.34);bx(g,.25,.5,.1,0xff7a1a,.2,1.3,-.38,true);bx(g,.2,.7,.1,0xffc02a,-.15,1.4,-.4,true);bx(g,.22,.45,.1,0xff5a1a,-.35,1.15,-.38,true);const sp=makeNameSprite('折田 (ボス)');sp.position.y=2.5;g.add(sp);return [leg(g,.24,.72,0x2a2a3a,-.14,.72,0),leg(g,.24,.72,0x2a2a3a,.14,.72,0)]}},
  jelly:{hp:8,r:.45,h:.9,speed:2.2,enemy:true,build(g){const m=bx(g,.9,.8,.9,0x62d86a,0,.4,0);m.material=new THREE.MeshLambertMaterial({color:0x62d86a,transparent:true,opacity:.82});bx(g,.14,.14,.02,0x111111,-.2,.5,.46,true);bx(g,.14,.14,.02,0x111111,.2,.5,.46,true);bx(g,.3,.06,.02,0x111111,0,.3,.46,true);return []}}
@@ -913,6 +1049,7 @@ function spawnAnimals(){
     if(sy<=SEA+1||get(x,sy-1,z)!==1)continue;
     spawnMob(n%2?'sheep':'pig',x+.5,z+.5);n++;
   }
+  for(let i=0;i<3;i++){const m=spawnMob('villager',VX-3+i*3+.5,VZ+.5);m.home=[VX+.5,VZ+.5]}
 }
 function tryMove(m,nx,nz){
   const fx=Math.floor(nx),fz=Math.floor(nz);
@@ -942,13 +1079,14 @@ function hitMob(m,dmg,gun){
   const K=KINDS[m.kind],dx=m.x-player.x,dz=m.z-player.z,l=Math.hypot(dx,dz)||1;
   const kb=gun?2:7;m.kx=dx/l*kb;m.kz=dz/l*kb;if(!gun)m.vy=3;
   if(K.enemy){
-    m.hp-=(dmg||4);burstC(m.x,m.y+1,m.z,0xdd3030,6);beep(260,.1);
+    m.hp-=(dmg||swordDmg());burstC(m.x,m.y+1,m.z,0xdd3030,6);beep(260,.1);
     if(m.kind==='orita'&&Math.random()<.3)addChat('折田','そのとおり!');
     if(m.hp<=0){removeMob(mobs.indexOf(m),K.boss?0xff8a1a:0x7a56a0);score+=K.boss?5:1;addChat('',(K.boss?'折田を たおした! (+5) ':'やっつけた! ')+'('+score+')')}
   }else{m.fleeT=4;burstC(m.x,m.y+.7,m.z,0xf0a0b2,4);beep(520,.07)}
 }
 function hurt(n,dx,dz){
   if(invT>0)return;
+  n=Math.max(1,Math.round(n*(1-(mode===1?[0,.4,.6][armorTier]:0))));
   hp-=n;invT=.7;hurtT=.6;regenT=0;
   player.vx+=dx*7;player.vz+=dz*7;player.vy=4;player.ground=false;
   beep(90,.18);
@@ -967,6 +1105,7 @@ function updateMobs(dt){
   atkCd=Math.max(0,atkCd-dt);invT=Math.max(0,invT-dt);hurtT=Math.max(0,hurtT-dt);
   $('hurt').style.opacity=Math.min(1,hurtT*1.6);
   const p=player;
+  if(playing&&!villageFound&&Math.hypot(p.x-VX,p.z-VZ)<22){villageFound=true;addChat('','むらを はっけん!')}
   if(playing){
     regenT+=dt;if(hp<20&&regenT>5){hp++;regenT=3.5}
     spawnT-=dt;
@@ -982,6 +1121,7 @@ function updateMobs(dt){
   for(let i=mobs.length-1;i>=0;i--){
     const m=mobs[i],K=KINDS[m.kind];
     const dx=p.x-m.x,dz=p.z-m.z,dist=Math.hypot(dx,dz);
+    if(m.kind==='villager'&&playing&&dist<3.5&&performance.now()-lastTalk>15000){lastTalk=performance.now();addChat('むらびと',TALK[Math.floor(Math.random()*TALK.length)])}
     let mx=0,mz=0,sp=K.speed;
     if(K.enemy){
       if((daylight>.55&&Math.random()<dt*.8)||dist>70){removeMob(i,0x7a56a0);continue}
@@ -992,7 +1132,7 @@ function updateMobs(dt){
     }else{
       m.wt-=dt;
       if(m.fleeT>0){m.fleeT-=dt;if(dist>.01){mx=-dx/dist;mz=-dz/dist}sp*=2.2}
-      else{if(m.wt<=0){m.wt=2+Math.random()*4;if(Math.random()<.4){m.dx=m.dz=0}else{const a=Math.random()*6.28;m.dx=Math.cos(a);m.dz=Math.sin(a)}}mx=m.dx;mz=m.dz}
+      else{if(m.wt<=0){m.wt=2+Math.random()*4;if(Math.random()<.4){m.dx=m.dz=0}else{const a=Math.random()*6.28;m.dx=Math.cos(a);m.dz=Math.sin(a)}}if(m.home){const hx=m.home[0]-m.x,hz=m.home[1]-m.z,hd=Math.hypot(hx,hz);if(hd>11){m.dx=hx/hd;m.dz=hz/hd}}mx=m.dx;mz=m.dz}
     }
     const sx=(mx*sp+m.kx)*dt,sz=(mz*sp+m.kz)*dt;
     if(sx||sz){if(!tryMove(m,m.x+sx,m.z+sz)){if(!tryMove(m,m.x+sx,m.z))tryMove(m,m.x,m.z+sz)}}
@@ -1017,7 +1157,7 @@ function frame(now){
   // チャンク再構築
   let budget=playing?3:8;
   for(const ci of dirty){rebuildChunk(ci);dirty.delete(ci);if(--budget<=0)break}
-  if(playing&&!palOpen&&!chatOpen){stepPhysics(dt)}
+  if(playing&&!palOpen&&!chatOpen&&!craftOpen){stepPhysics(dt)}
   const p=player;
   eyeV.set(p.x,p.y+EYE,p.z);
   camera.rotation.set(p.pitch,p.yaw,0);
@@ -1035,7 +1175,7 @@ function frame(now){
   renderEN();
   const brate=weapon===2?90:(weapon===1?280:230);
   if(breakHeld&&now-lastBreak>brate&&!palOpen){lastBreak=now;updateTarget();doBreak()}
-  updateTarget();
+  updateTarget();updateMining(dt);
   // 手の揺れ
   if(held){swing=Math.max(0,swing-dt*5);const sp=Math.hypot(p.vx,p.vz),bob=Math.sin(now/180)*Math.min(sp,5)*.006;
     held.position.set(.42,-.38+bob-swing*.14*Math.sin(swing*Math.PI),-.7-swing*.1);held.rotation.set(.2-swing*.9,.6,0)}
@@ -1052,7 +1192,7 @@ function frame(now){
 /* ============ 起動 ============ */
 gen();spawnAnimals();
 for(let i=0;i<NCX*NCZ;i++)dirty.add(i);
-buildPal();renderHotbar();updateHeld();syncFly();
+loadInv();$('mMode').textContent=mode?'🪓':'🎨';buildPal();renderHotbar();updateHeld();syncFly();
 camera.position.set(player.x,player.y+EYE,player.z);
 try{const n=localStorage.getItem('kk_name');if(n)$('nameIn').value=n}catch(e){}
 /* 出欠アプリの利用者は、登録された名前を自動で使う(職員・トークンなしは入力) */
