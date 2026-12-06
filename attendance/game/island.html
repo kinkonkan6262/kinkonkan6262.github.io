@@ -1061,7 +1061,8 @@ function placeOk(c){const f=FURN[IN.place.id];const o=occ();const px=Math.round(
   for(let i=0;i<c.w;i++)for(let j=0;j<c.d;j++){const k=(c.cx+i)+','+(c.cz+j);if(!f.flat&&!f.air&&(o[k]||(c.cx+i===px&&c.cz+j===pz)))return false;if(c.cz+j>=G&&Math.abs(c.cx+i)<=1&&!f.flat&&!f.air)return false;}
   if(f.air&&IN.items.some(m=>FURN[m.id].air&&m.cx===c.cx&&m.cz===c.cz))return false;
   if(f.flat&&IN.items.some(m=>FURN[m.id].flat&&!(c.cx+c.w<=m.cx||m.cx+m.w<=c.cx||c.cz+c.d<=m.cz||m.cz+m.d<=c.cz)))return false;return true;}
-function updateGhost(){const c=ghostCell();IN.ghost.position.set(c.cx+(c.w-1)/2,0,c.cz+(c.d-1)/2);IN.ghost.rotation.y=-IN.place.rot*Math.PI/2;const ok=placeOk(c);IN.ghost.traverse(o=>{if(o.material)o.material.opacity=ok?.65:.25;});IN.place.ok=ok;IN.place.c=c;}
+function ghostFree(c0){const f=FURN[IN.place.id];let best=null,bd=1e9;for(let cx=-G;cx<=G-(c0.w-1);cx++)for(let cz=-G;cz<=G-(c0.d-1);cz++){const c={cx,cz,w:c0.w,d:c0.d};if(!placeOk(c))continue;const d=Math.hypot(cx-c0.cx,cz-c0.cz);if(d<bd){bd=d;best=c;}}return best;}
+function updateGhost(){let c=ghostCell();if(!placeOk(c)){const f=ghostFree(c);if(f)c=f;}IN.ghost.position.set(c.cx+(c.w-1)/2,0,c.cz+(c.d-1)/2);IN.ghost.rotation.y=-IN.place.rot*Math.PI/2;const ok=placeOk(c);IN.ghost.traverse(o=>{if(o.material)o.material.opacity=ok?.65:.25;});IN.place.ok=ok;IN.place.c=c;}
 function confirmPlace(){if(!IN.place)return;updateGhost();if(!IN.place.ok){toast('ここには おけないよ');tone(200,150,.15,'square',.05);return;}
   const {id,rot,c}=IN.place;IN.room.it.push([id,c.cx,c.cz,rot]);SAVE.furn[id]--;if(!SAVE.furn[id])delete SAVE.furn[id];save();endPlace();drawRoom();saveLot(IN.lot);sfx.get();toast(`${FURN[id].e} ${FURN[id].n}を おいた`);}
 function endPlace(){if(IN.ghost)IN.scene.remove(IN.ghost);IN.ghost=null;IN.place=null;$('#fbar').classList.remove('show');}
@@ -3354,11 +3355,13 @@ function dreamAction(){
   return null;}
 {const _va=v3Action;v3Action=function(){const a=dreamAction();if(a)return a;return _va();};}
 // ---------- ドリームランドの 1おくコイン たからばこ(ひとり 1かい だけ) ----------
-const GOKU={x:DL.x-20.5,z:DL.z-1.5,coins:100000000,g:null,hole:null};
+const GOKU={x:DL.x-20.5,z:DL.z-1.5,coins:10000000000,g:null,hole:null};
 function gokuHole(){if(GOKU.hole||!GOKU.g)return;const h=new THREE.Group();const hm=new THREE.Mesh(new THREE.CircleGeometry(.55,16),new THREE.MeshLambertMaterial({color:0x5c3d1e}));hm.rotation.x=-Math.PI/2;h.add(hm);
   const mo=new THREE.Mesh(new THREE.SphereGeometry(.38,10,6,0,Math.PI*2,0,Math.PI/2),lam(0x8b5e34));mo.position.set(.75,0,.25);mo.scale.y=.5;h.add(mo);
   h.position.set(GOKU.x,hgt(GOKU.x,GOKU.z)+.03,GOKU.z);scene.add(h);GOKU.hole=h;}
-function buildGoku(){try{const g=new THREE.Group();const cols=[0x7bd84a,0x56c02e,0x9be564];
+function gokuPick(){const ok=(x,z)=>{try{return !isWaterAt(x,z)&&!onPier(x,z)&&!nearInfra(x,z,-4)&&!inLotArea(x,z)&&SOLID.every(s=>Math.hypot(s.x-x,s.z-z)>s.r+1.2)&&Math.hypot(x-shopPos.x,z-shopPos.z)>8;}catch(e){return false;}};
+  for(let r=0;r<=40;r+=1.5)for(let a=0;a<12;a++){const x=12+Math.cos(a*.5236)*r,z=-2+Math.sin(a*.5236)*r;if(ok(x,z)){GOKU.x=x;GOKU.z=z;return;}}}
+function buildGoku(){try{gokuPick();const g=new THREE.Group();const cols=[0x7bd84a,0x56c02e,0x9be564];
   for(let i=0;i<16;i++){const hh=.7+Math.random()*.5;const bl=new THREE.Mesh(new THREE.ConeGeometry(.07,hh,4),lam(cols[i%3]));const a=Math.random()*6.28,d=Math.random()*.45;
     bl.position.set(Math.cos(a)*d,hh/2,Math.sin(a)*d);bl.rotation.set((Math.random()-.5)*.5,0,(Math.random()-.5)*.5);g.add(bl);}
   g.position.set(GOKU.x,hgt(GOKU.x,GOKU.z),GOKU.z);scene.add(g);GOKU.g=g;
@@ -3369,7 +3372,7 @@ function gokuAction(){if(!GOKU.g||Math.hypot(P.x-GOKU.x,P.z-GOKU.z)>2.4)return n
   if(TOOL!=='gshovel')return{label:'くさ 🌿',run:()=>toast('🌿 ふさふさの くさだ')};
   return{label:'ここを ほる 🌟',run:()=>{if(SAVE.goku||digCD>0)return;digCD=1.5;SAVE.goku=1;
     noiseHit(.15,500,.12);setTimeout(()=>noiseHit(.12,400,.1),220);emote(meObj,'jump');SAVE.en=Math.max(0,(SAVE.en||0)-.6);
-    setTimeout(()=>{SAVE.coins+=GOKU.coins;save();updateHud();if(GOKU.g)GOKU.g.visible=false;gokuHole();sfx.big();stars(GOKU.x,2,GOKU.z);stars(GOKU.x,3,GOKU.z);bigCard('💰🪏',`${GOKU.coins.toLocaleString()}コイン ほりあてた！`,'ひとり 1かいだけ。もう からっぽ');speak('いちおくコイン ほりあてました');},450);}};}
+    setTimeout(()=>{SAVE.coins+=GOKU.coins;save();updateHud();if(GOKU.g)GOKU.g.visible=false;gokuHole();sfx.big();stars(GOKU.x,2,GOKU.z);stars(GOKU.x,3,GOKU.z);bigCard('💰🪏',`${GOKU.coins.toLocaleString()}コイン ほりあてた！`,'ひとり 1かいだけ。もう からっぽ');speak('ひゃくおくコイン ほりあてました');},450);}};}
 {const _vg=v3Action;v3Action=function(){const a=gokuAction();if(a)return a;return _vg();};}
 function rideLite(on){try{if(on){if(DQ.lite)return;DQ.lite={far:camera.far,ff:scene.fog.far,sh:sun.castShadow,pr:renderer.getPixelRatio()};camera.far=180;camera.updateProjectionMatrix();scene.fog.far=Math.min(scene.fog.far,175);sun.castShadow=false;renderer.setPixelRatio(Math.min(1,devicePixelRatio||1));if(typeof resize==='function')resize();}
   else if(DQ.lite){const L=DQ.lite;DQ.lite=null;camera.far=L.far;camera.updateProjectionMatrix();scene.fog.far=L.ff;sun.castShadow=L.sh;renderer.setPixelRatio(L.pr);if(typeof resize==='function')resize();}}catch(e){}}
@@ -4517,7 +4520,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v19-war29';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v19-war30';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
