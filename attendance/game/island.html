@@ -4520,7 +4520,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v19-war31';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v19-war32';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -5028,6 +5028,56 @@ function startTrial(){if(WAR.trial)return;WAR.trial=1;const C=WAR.crime;WAR.crim
 VIOL.riot={n:'じゅうで さわいで まちを こわした',fine:0};VNEED.riot=.15;
 {const _sp=stepPolice;stepPolice=function(dt,t){const all=POL.cops;if(POL.alert&&POL.alert.o.ko)POL.alert=null;POL.cops=all.filter(o=>!o.ko);try{_sp(dt,t);}finally{POL.cops=all;}};}
 {const _ar=arrest;arrest=function(a){if(a.k==='riot'){a.o.st='patrol';[a.o.tx,a.o.tz]=polPick(a.o.c);POL.alert=null;startTrial();return;}return _ar(a);};}
+// ===================== update32: げんこうはん たいほ(バトル / カーチェイス) =====================
+(function(){
+const ui=document.createElement('div');ui.id='v6ui';ui.style.cssText='position:absolute;left:50%;top:calc(118px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;display:none;min-width:240px;padding:8px 12px;border-radius:14px;background:rgba(20,24,40,.85);color:#fff;font:800 14px "M PLUS Rounded 1c",sans-serif;text-align:center;pointer-events:none';$('#app').appendChild(ui);
+const bar=(l,v,col)=>`<div style="display:flex;align-items:center;gap:6px;margin:3px 0"><span style="width:96px;text-align:left">${l}</span><div style="flex:1;height:12px;background:#0006;border-radius:6px;overflow:hidden"><div style="width:${Math.max(0,Math.min(100,v))}%;height:100%;background:${col}"></div></div></div>`;
+const show=h=>{ui.style.display='block';ui.innerHTML=h;},hide=()=>{ui.style.display='none';};
+const flash=()=>{const f=document.createElement('div');f.style.cssText='position:absolute;inset:0;z-index:29;background:rgba(220,30,30,.28);pointer-events:none;transition:opacity .35s';$('#app').appendChild(f);requestAnimationFrame(()=>f.style.opacity=0);setTimeout(()=>f.remove(),400);};
+let F=null,C=null;
+const _ar2=arrest;
+arrest=function(a){if(a.fin)return _ar2(a);if(F||C||POL.arr||WAR.trial||WAR.mode==='jet')return;if(DRIVE){startCar(a);return;}startFight(a);};
+function finish(a){a.fin=1;F=null;hide();POL.cool=0;arrest(a);}
+function startFight(a){const o=a.o;if(a.php==null)a.php=100;if(!a.fresh){a.fresh=1;o.v5hp=8;}F={a,hitT:.9};toast('👮 けいかんと バトル！ 👊パンチ・🦶キックで たたかえ！（⚔️ぶきも つかえる）');tone(500,300,.2,'square',.07);speak('バトルかいし');}
+function endFight(){F=null;hide();}
+function startCar(a){const o=a.o;o.cc=1;o.g.visible=false;const g=makePatrol();scene.add(g);C={a,o,g,x:o.x,z:o.z,h:Math.atan2(P.x-o.x,P.z-o.z),v:0,m:0,t:0,sir:0,bump:-9};g.position.set(C.x,yAt(C.x,C.z)+.02,C.z);g.rotation.y=C.h;POL.alert=null;POL.cool=1e6;toast('🚔 パトカーが おいかけてくる！ カーチェイス！ にげきれ！');tone(900,300,.25,'square',.06);speak('カーチェイスかいし');}
+function endCar(mode){const c=C;if(!c)return;C=null;hide();scene.remove(c.g);const o=c.o;o.cc=0;o.x=c.x;o.z=c.z;o.g.visible=true;o.g.position.set(o.x,yAt(o.x,o.z),o.z);
+  if(mode==='foot'){o.st='chase';POL.alert={o,k:c.a.k,t:0,php:c.a.php};POL.cool=0;toast('👮 くるまを おりた！ けいかんが おいかけてくる！');}
+  else if(mode==='arrest'){POL.cool=0;}
+  else{o.st='patrol';[o.tx,o.tz]=polPick(o.c);POL.cool=15;toast('🚔 …にげきった！ でも また みつかるかも');sfx.big&&sfx.big();}}
+{const _sp2=stepPolice;stepPolice=function(dt,t){const all=POL.cops;POL.cops=all.filter(o=>!o.cc);try{_sp2(dt,t);}finally{POL.cops=all;}};}
+{const _h=hit;hit=function(kind){_h(kind);if(!F||INDOOR||!meObj||BLOCK)return;const pow=kind==='kick'?2:1;setTimeout(()=>{if(!F)return;const o=F.a.o;if(o.ko)return;const fx=P.x+Math.sin(P.r)*1.6,fz=P.z+Math.cos(P.r)*1.6;if(Math.hypot(o.x-fx,o.z-fz)<2.2)v5HitPerson(Object.assign(o,{cop:1}),pow);},kind==='kick'?170:120);};}
+function v6Step(dt,t){
+  if(!C&&!F&&POL.alert&&DRIVE&&!POL.arr&&!WAR.trial&&WAR.mode!=='jet'&&!INDOOR)startCar(POL.alert);
+  if(F){const a=F.a,o=a.o;
+    if(INDOOR||o.ko||POL.alert!==a||POL.arr){if(o.ko&&!INDOOR)toast('👮 けいかんを たおした！ はやく にげろ！');endFight();}
+    else{const d=Math.hypot(P.x-o.x,P.z-o.z);a.t=Math.min(a.t,10);
+      if(d>9){endFight();toast('…にげた！ けいかんが おってくる');}
+      else{F.hitT-=dt;
+        if(d<3.4&&F.hitT<=0){F.hitT=1.15;a.php-=8;flash();emote(meObj,'oops');tone(160,90,.12,'square',.08);noiseHit(.15,200,.2);const u=o.g.userData;if(u.arms){u.arms[1].rotation.x=-1.8;setTimeout(()=>{if(u.arms)u.arms[1].rotation.x=0;},220);}
+          const ang=Math.atan2(P.x-o.x,P.z-o.z);const [nx,nz]=resolve(P.x+Math.sin(ang)*.7,P.z+Math.cos(ang)*.7);P.x=nx;P.z=nz;}
+        if(a.php<=0){toast('👮 げんこうはん たいほ！');finish(a);}
+        else show('<div>👮 げんこうはん バトル！</div>'+bar('けいかん',(o.v5hp||0)/8*100,'#4dabf7')+bar('じぶん',a.php,'#ff6b6b'));}}}
+  if(C){C.t+=dt;
+    if(INDOOR){endCar('escape');}
+    else if(!DRIVE){endCar('foot');}
+    else{const dx=DRIVE.x-C.x,dz=DRIVE.z-C.z,d=Math.hypot(dx,dz);
+      let dh=Math.atan2(dx,dz)-C.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));C.h+=Math.sign(dh)*Math.min(Math.abs(dh),dt*(1.4+Math.min(1.6,C.v*.15)));
+      const tv=Math.min(19,Math.max(10,Math.abs(DRIVE.v)*1.06+(d>25?4:0)));C.v+=(tv-C.v)*Math.min(1,dt*1.4);if(d<5)C.v=Math.min(C.v,Math.max(Math.abs(DRIVE.v),3)+1);
+      let nx=C.x+Math.sin(C.h)*C.v*dt,nz=C.z+Math.cos(C.h)*C.v*dt;[nx,nz]=resolve(nx,nz,1.3);
+      if(isWaterAt(nx,nz)||!polValid(C.o.zn,nx,nz)){C.v*=.5;nx=C.x;nz=C.z;}
+      if(Math.hypot(nx-C.x,nz-C.z)<C.v*dt*.3){C.stk=(C.stk||0)+dt;if(C.stk>.5){C.stk=0;C.h+=(Math.random()<.5?-1:1)*1.3;C.v=5;}}else C.stk=0;
+      C.x=nx;C.z=nz;C.g.position.set(nx,yAt(nx,nz)+.02,nz);C.g.rotation.y=C.h;
+      if(d<6){C.m+=(d<4?55:35)*dt;if(d<3.6&&C.t-C.bump>.9){C.bump=C.t;DRIVE.v*=.55;noiseHit(.2,200,.2);flash();}}else C.m-=18*dt;C.m=Math.max(0,Math.min(100,C.m));
+      C.sir-=dt;if(C.sir<=0&&d<90){C.sir=.5;tone(C.t%1<.5?960:720,C.t%1<.5?720:960,.22,'square',.035);}
+      if(C.m>=100){const a=C.a;toast('🚔 おいつかれた！ げんこうはん たいほ！');endCar('arrest');finish(a);}
+      else if(d>120||C.t>50)endCar('escape');
+      else show('<div>🚔 カーチェイス！</div>'+bar('おいつかれ',C.m,'#ff922b')+`<div style="font-size:12px;font-weight:500">パトカーまで ${Math.round(d)}m</div>`);}}
+  if(!F&&!C&&ui.style.display!=='none')hide();
+}
+{const _ss2=stepSeason;stepSeason=function(dt,t){_ss2(dt,t);try{v6Step(dt,t);}catch(e){}};}
+})();
+
 {const _ec=exitCar;exitCar=function(){const d=DRIVE;_ec();if(d&&d.tank){if(meObj)meObj.visible=true;WAR.mode=null;WAR.fire=false;}};}
 {const _gs=getSick;getSick=function(k,m){if(DRIVE&&DRIVE.tank)return;return _gs(k,m);};}
 {const _ta=townAction;townAction=function(){if(WAR.fj)return{label:'ちゃくりく 🛬',run:v5JetLand};return _ta();};}
