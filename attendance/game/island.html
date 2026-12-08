@@ -687,7 +687,7 @@ async function buyLot(L){
   if(mine>=LT.max){bubble(meObj,`${LT.n}は ${LT.max}つまで`);return;}
   if(SAVE.coins<LT.p){bubble(meObj,`コインが たりない…（${LT.p}ひつよう）`);return;}
   const ok=await srv('kk_island_claim',{p_lot:L.i,p_owner:OWNER,p_name:SAVE.name});
-  if(ok&&ok.ok===false){toast('ほかの人が さきに かいました');loadLots();return;}
+  if(ok&&ok.ok===false){await loadLots();const o2=LOTDATA[L.i];if(o2){toast(o2.mine?'もう じぶんの とち だよ':'ほかの人が さきに かいました');return;}}
   SAVE.coins-=LT.p;LOTDATA[L.i]={name:SAVE.name,mine:true,data:{crops:[]}};SAVE.lots[L.i]=LOTDATA[L.i].data;save();updateHud();renderLot(L.i);
   sfx.big();bigCard(L.t==='biz'?'🏪':L.t==='farm'?'🌾':'🏡',`${LT.n}を かった！`,L.t==='biz'?'かんばんの まえで おみせを たてよう':L.t==='farm'?'24マスの ひろい はたけだよ':'いえを たてたり はたけを つくろう');speak(`${LT.n}を かいました`);net.send('lots',{});
 }
@@ -4521,7 +4521,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v19-war36';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v19-war37';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -5114,6 +5114,7 @@ function makePatrol(){const g=new THREE.Group(),blk=0x212529,wht=0xf8f9fa,glass=
 CARM.push({n:'パトカー',p:80000,v:17,e:'🚓'});
 {const _mc=makeCar;makeCar=function(m,c,taxi){if(m===3)return makePatrol();return _mc(m,c,taxi);};}
 {const _it=initTown;initTown=function(){_it.apply(this,arguments);for(let k=0;k<2;k++){const g=makePatrol();scene.add(g);NPCCARS.push({g,s:k*LLEN/2+60,v:0,vmax:8.5,h:0,patrol:1});}};}
+{const _bl=buyLot;buyLot=async function(L){try{return await _bl(L);}catch(e){toast('⚠️ かえなかった: '+((e&&e.message)||e));}};}
 {const _la=lotAction;lotAction=function(){const L=myLotHere();if(L&&L.t==='home'&&v5LotLeft(L.i)){const D=LOTDATA[L.i];if(D&&D.data&&houseNear(L,D.data)){return{label:'💥 こわれた いえ '+v5LotTxt(L.i),run:()=>toast('💥 こわれた いえは '+v5LotTxt(L.i)+' たてられないよ')};}}return _la();};
  const _eh=enterHouse;enterHouse=function(L){if(v5LotLeft(L.i)){toast('💥 こわれた いえには はいれないよ（'+v5LotTxt(L.i)+'）');return;}return _eh(L);};}
 {const _bo=buildHouseOn;buildHouseOn=function(L){if(v5LotLeft(L.i)){toast('💥 こわれた いえは '+v5LotTxt(L.i)+' たてられないよ');return;}return _bo(L);};
