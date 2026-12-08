@@ -1881,7 +1881,7 @@ function townAction(){
   for(const [id,o] of OTHERS)if(o.carG&&Math.hypot(P.x-o.cx,P.z-o.cz)<3.2)return{label:'となりに のる 🚗',run:()=>{RIDE={k:'friend',id};BLOCK=true;sfx.pop();toast('となりの せきに のった！');net.send('say',{id:ME.id,t:'となり のせてね！'});}};
   if(!townBuilt||!inTownBox(P.x,P.z,8)&&Math.hypot(P.x-TAXI_STANDS[1].x,P.z-TAXI_STANDS[1].z)>4)return null;
   for(const ts of TAXI_STANDS)if(Math.hypot(P.x-ts.x,P.z-ts.z)<3.5)return{label:'タクシー 🚕',run:()=>openTaxi(ts)};
-  for(const b of SHOPS)if(b.k!=='apart'&&Math.hypot(P.x-b.ax,P.z-b.az)<2.6)return{label:b.n.replace(' ',' '),run:()=>openShopK(b)};
+  for(const b of SHOPS)if(b.k!=='apart'&&!WAR.dead['S'+SHOPS.indexOf(b)]&&Math.hypot(P.x-b.ax,P.z-b.az)<2.6)return{label:b.n.replace(' ',' '),run:()=>openShopK(b)};
   for(const bs of BUS_STOPS)if(Math.hypot(P.x-bs.x,P.z-bs.sz)<4.5){if(BUS.at===bs)return{label:'のる 🚌 30🪙',run:()=>{if(!pay(30))return;RIDE={k:'bus',ox:rnd(-.6,.6),oz:rnd(-2.5,2.5)};BLOCK=true;speak('まちめぐりバスへ ようこそ');}};return{label:`🚌 バスまち`,run:()=>toast('🚏 バスが くるまで まってね')};}
   if(Math.hypot(P.x,P.z+115)<13.5&&Math.hypot(P.x,P.z+115)>8){for(const s of MARCHE.stalls)if(Math.hypot(P.x-s.x,P.z-s.z)<2.6)return{label:MARCHE.open?'マルシェ 🛍️':'マルシェ（おやすみ）',run:openMarche};}
   for(const p of TOWNP)if(Math.hypot(P.x-p.x,P.z-p.z)<2.2)return{label:'はなす 💬',run:()=>{const l=pick(TOWN_TALK);bubble(p.g,l);try{const u=new SpeechSynthesisUtterance(l);u.lang='ja-JP';u.pitch=1+Math.random()*.6;if(soundOn){speechSynthesis.cancel();speechSynthesis.speak(u);}}catch(e){}sfx.talk();}};
@@ -4521,7 +4521,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v19-war37';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v19-war38';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -5077,6 +5077,40 @@ function v6Step(dt,t){
   if(!F&&!C&&ui.style.display!=='none')hide();
 }
 {const _ss2=stepSeason;stepSeason=function(dt,t){_ss2(dt,t);try{v6Step(dt,t);}catch(e){}};}
+})();
+
+// ===================== update38: ひょうさつ / サイレン / おみせ・マンションの オーナー =====================
+(function(){
+// --- いえの ひょうさつ ---
+{const _rl=renderLot;renderLot=function(i){_rl(i);try{const g=LOTG[i],L=LOTI[i],D=LOTDATA[i];if(!g||!L||!D||!D.name)return;for(const c of g.children){if(c.userData&&c.userData.v5house&&!c.userData.plate&&D.data&&D.data.house){const hl=HL[D.data.house.lv||1];const sg=signMesh('🏠 '+D.name+'さんの いえ',2.6,.5,D.mine?'#d3f9d8':'#fff3bf','#5c3d2e');sg.position.set(hl.x0-1.5,1.1,hl.z+.7);sg.rotation.y=-Math.PI/2;const po=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.1,6),lam(0x8a5a3b));po.position.set(hl.x0-1.5,.55,hl.z+.7);c.add(po);c.add(sg);c.userData.plate=1;}}}catch(e){}};}
+// --- サイレン ---
+const sb=document.createElement('button');sb.id='sirb';sb.textContent='🚨';sb.style.cssText='position:absolute;left:14px;bottom:330px;width:56px;height:56px;border-radius:50%;border:3px solid #fff;background:#e03131;font-size:26px;z-index:20;display:none;box-shadow:0 3px 0 #a61e1e';$('#app').appendChild(sb);
+let SIR=false;sb.onclick=()=>{SIR=!SIR;sb.style.background=SIR?'#1c7ed6':'#e03131';toast(SIR?'🚨 サイレン オン':'サイレン オフ');};
+let sph=0;setInterval(()=>{try{const mine=!!(DRIVE&&DRIVE.m===3&&!DRIVE.tank);sb.style.display=(mine&&!INDOOR)?'block':'none';if(!mine&&SIR){SIR=false;sb.style.background='#e03131';}
+  sph^=1;const f1=sph?960:720,f2=sph?720:960;
+  if(mine&&SIR)tone(f1,f2,.5,'square',.04);
+  else{let best=1e9;for(const c of NPCCARS)if(c.patrol&&c.g&&c.g.parent){const d=Math.hypot(c.g.position.x-P.x,c.g.position.z-P.z);if(d<best)best=d;}
+    if(best<45)tone(f1,f2,.5,'square',.045*(1-best/45));}}catch(e){}},520);
+// --- おみせ・マンションの オーナー ---
+const OWNP={bread:300000,cake:300000,flower:300000,clothes:500000,resto:800000,cardealer:1500000,hospital:2000000,insure:1000000,apart:3000000};
+const OWNERS={};SAVE.own=SAVE.own||{};
+const shopIdx=b=>SHOPS.indexOf(b);
+const accr=b=>{const o=SAVE.own[b.k];if(!o)return 0;return Math.floor(Math.min(24,(Date.now()-o.c)/3.6e6)*OWNP[b.k]*.02);};
+function setPlate(b,name){if(!b.g)return;if(b.ownPlate){b.g.remove(b.ownPlate);b.ownPlate=null;}const sg=signMesh('👑 オーナー '+name,2.8,.5,'#fff3bf','#5c3d2e');sg.position.set(-(b.w/2)+1.6,1.2,b.d/2+.1);b.g.add(sg);b.ownPlate=sg;b.ownName=name;}
+function ownSection(b){if(!OWNP[b.k])return;const idx=shopIdx(b),dead=!!WAR.dead['S'+idx],pr=OWNP[b.k],mine=!!SAVE.own[b.k],other=OWNERS[b.k]&&!mine?OWNERS[b.k]:null;const pn=$('#panel');const d=document.createElement('div');d.style.cssText='background:#fff3bf;border-radius:16px;padding:8px;margin:8px 0';
+  if(mine){const a=accr(b);d.innerHTML=`<b style="font-size:18px">👑 あなたの ${b.n.replace(/^\S+\s/,'')}</b><p class="sm">1じかんで ${Math.round(pr*.02).toLocaleString()}コイン（さいだい 24じかん）</p><button class="btn" id="ownc">💰 うりあげ ${a.toLocaleString()} を うけとる</button>`;}
+  else if(other)d.innerHTML=`<b>👑 オーナー: ${other}さん</b><p class="sm">もう オーナーが いるよ</p>`;
+  else d.innerHTML=`<b style="font-size:18px">🏢 オーナーに なる</b><p class="sm">1じかんで ${Math.round(pr*.02).toLocaleString()}コイン もらえるよ</p><button class="btn" id="ownb">${b.n.replace(/^\S+\s/,'')}を かう 🪙${pr.toLocaleString()}</button>`;
+  if(dead)d.innerHTML=`<b>💥 こわれて いるよ</b><p class="sm">1にち たつと もどるよ</p>`;
+  const pc=$('#pclose');pn.insertBefore(d,pc);
+  const ob=d.querySelector('#ownb');if(ob)ob.onclick=()=>{if(WAR.dead['S'+idx])return;if(!pay(pr))return;SAVE.own[b.k]={t:Date.now(),c:Date.now()};save();setPlate(b,SAVE.name||'あなた');try{net.send('war',{id:ME.id,t:'own',k:b.k,name:SAVE.name});}catch(e){}sfx.big();bigCard('👑',`${b.n.replace(/^\S+\s/,'')}の オーナーに なった！`,'うりあげを うけとろう');speak('オーナーに なりました');ownRefresh(b);};
+  const oc=d.querySelector('#ownc');if(oc)oc.onclick=()=>{if(WAR.dead['S'+idx])return;const a=accr(b);if(a<1){toast('まだ うりあげが ないよ');return;}SAVE.coins+=a;SAVE.own[b.k].c=Date.now();save();updateHud();sfx.coin();toast(`💰 ${a.toLocaleString()}コイン うけとった！`);ownRefresh(b);};}
+function ownRefresh(b){if(b.k==='apart')ownApart(b);else openShopK(b);}
+function ownApart(b){shopPanel(b.n,'<p class="sm">マンションの オーナーに なると、へやの かりる ひとから やちんが もらえるよ</p>');ownSection(b);}
+{const _os=openShopK;openShopK=function(b){_os(b);try{ownSection(b);}catch(e){}};}
+{const _v3=v3Action;v3Action=function(){try{if(townBuilt)for(const b of SHOPS)if(b.k==='apart'&&b.ax!==undefined&&!WAR.dead['S'+shopIdx(b)]&&Math.hypot(P.x-b.ax,P.z-b.az)<2.6)return{label:'🏢 マンション',run:()=>ownApart(b)};}catch(e){}return _v3();};}
+{const _vr=v5Recv;v5Recv=function(p){if(p&&p.t==='own'){if(p.id!==ME.id){OWNERS[p.k]=p.name;const b=SHOPS.find(q=>q.k===p.k);if(b)setPlate(b,p.name);}return;}return _vr(p);};}
+setInterval(()=>{try{for(const b of SHOPS){if(!b.g)continue;const nm=SAVE.own[b.k]?(SAVE.name||'あなた'):OWNERS[b.k];if(nm&&b.ownName!==nm)setPlate(b,nm);}}catch(e){}},3000);
 })();
 
 {const _ec=exitCar;exitCar=function(){const d=DRIVE;_ec();if(d&&d.tank){if(meObj)meObj.visible=true;WAR.mode=null;WAR.fire=false;}};}
