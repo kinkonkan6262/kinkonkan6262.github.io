@@ -4521,7 +4521,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v19-war38';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v19-war39';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -5111,6 +5111,22 @@ function ownApart(b){shopPanel(b.n,'<p class="sm">マンションの オーナ�
 {const _v3=v3Action;v3Action=function(){try{if(townBuilt)for(const b of SHOPS)if(b.k==='apart'&&b.ax!==undefined&&!WAR.dead['S'+shopIdx(b)]&&Math.hypot(P.x-b.ax,P.z-b.az)<2.6)return{label:'🏢 マンション',run:()=>ownApart(b)};}catch(e){}return _v3();};}
 {const _vr=v5Recv;v5Recv=function(p){if(p&&p.t==='own'){if(p.id!==ME.id){OWNERS[p.k]=p.name;const b=SHOPS.find(q=>q.k===p.k);if(b)setPlate(b,p.name);}return;}return _vr(p);};}
 setInterval(()=>{try{for(const b of SHOPS){if(!b.g)continue;const nm=SAVE.own[b.k]?(SAVE.name||'あなた'):OWNERS[b.k];if(nm&&b.ownName!==nm)setPlate(b,nm);}}catch(e){}},3000);
+})();
+
+// ===================== update39: 町民(NPC)が ★に なる(1じかんで ふっかつ) =====================
+(function(){
+SAVE.stars=SAVE.stars||{};
+const SH=(()=>{const sh=new THREE.Shape();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?.38:1;const x=Math.cos(a)*r,y=Math.sin(a)*r;k?sh.lineTo(x,y):sh.moveTo(x,y);}sh.closePath();return new THREE.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:false});})();
+const SM=new THREE.MeshBasicMaterial({color:0xffd43b});
+function starify(o,until,quiet){if(o.star)return;o.star=until;o.v5safe=true;o.g.visible=false;const m=new THREE.Mesh(SH,SM);m.scale.setScalar(.75);m.position.set(o.x,yAt(o.x,o.z)+1.5,o.z);scene.add(m);o.starM=m;
+  const i=VG.indexOf(o);if(i>=0){SAVE.stars[i]=until;try{save();}catch(e){}}
+  if(!quiet){v5Fx('spark',o.x,yAt(o.x,o.z)+1.5,o.z,14,4);tone(880,1320,.3,'triangle',.07);toast('★ まちの ひとが ★に なった！ 1じかんで もどるよ');v5Crime(5000,'まちの ひとを ★に した',0,1);}}
+function unstar(o){o.star=0;o.v5safe=false;o.sh=3;o.g.visible=true;if(o.starM){scene.remove(o.starM);o.starM=null;}const i=VG.indexOf(o);if(i>=0)delete SAVE.stars[i];try{save();}catch(e){}v5Fx('spark',o.x,yAt(o.x,o.z)+1.2,o.z,10,3);bubble(o.g,'ふっかつ！');}
+{const _hp=v5HitPerson;v5HitPerson=function(o,n){const t0=o.v5ht;_hp(o,n);if(o.cop||o.star||!VG.includes(o)||o.v5ht===t0)return;o.sh=(o.sh===undefined?3:o.sh)-(n>5?9:1);if(o.sh<=0)starify(o,Date.now()+3600000);};}
+{const _nv=nearVillager;nearVillager=function(){let best=null,bd=2.4;for(const o of VG){if(o.star)continue;const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;best=o;}}return best;};}
+setInterval(()=>{try{const now=Date.now();
+  if(VG.length&&!window.__starInit){window.__starInit=1;for(const k of Object.keys(SAVE.stars)){const o=VG[+k];if(!o)continue;if(SAVE.stars[k]>now)starify(o,SAVE.stars[k],true);else delete SAVE.stars[k];}}
+  for(const o of VG){if(!o.star)continue;if(now>=o.star)unstar(o);else if(o.starM){o.starM.rotation.y=now*.004;o.starM.position.y=yAt(o.x,o.z)+1.5+Math.sin(now*.003)*.15;}}}catch(e){}},250);
 })();
 
 {const _ec=exitCar;exitCar=function(){const d=DRIVE;_ec();if(d&&d.tank){if(meObj)meObj.visible=true;WAR.mode=null;WAR.fire=false;}};}
