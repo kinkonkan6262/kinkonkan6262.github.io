@@ -251,7 +251,7 @@ function slotView(){
   var ry=Z.yen_per_point||1;
   var can=Z.attended&&!Z.spun&&!V.spinning;
   var played=(Z.count||0)>0,leftN=(Z.quota||1)-(Z.count||0);
-  var h='<section class="card"><div class="name">'+esc(Z.name)+' さん</div><div class="muted">いまの ポイント</div><div class="ptn" id="zpt">'+Z.points+'<span style="font-size:20px"> ポイント</span></div><div class="muted">1ポイント = '+yen(ry)+'</div></section>';
+  var h='<section class="card"><div class="name">'+esc(Z.name)+' さん</div><div class="muted">いまの ポイント</div><div class="ptn" id="zpt">'+Z.points+'<span style="font-size:20px"> ポイント</span></div><div class="muted">1ポイント = '+yen(ry)+'</div>'+(Z.tot&&Z.tot.ok?'<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15)"><div class="muted">はじめてから の ごうけい(累計)</div><div style="font-size:26px;font-weight:700">'+Z.tot.given+'<span style="font-size:16px"> ポイント もらった</span></div><div class="muted">スロット '+Z.tot.spins+'回'+(Z.tot.used>0?' ・ つけに つかった '+Z.tot.used+'ポイント':'')+(Z.tot.since?' ・ '+esc(String(Z.tot.since).replace(/-/g,"/"))+' から':'')+'</div></div>':'')+'</section>';
   h+='<section class="card sea"><h2>きょうの スロット('+((Z.quota||1)>1?'きょうは '+Z.quota+'回!':'1日 1回')+')</h2><div class="reels"><div class="reel" id="z0">'+(played&&Z.today_points>0?seaIc(Z.today_points):'？')+'</div><div class="reel" id="z1">'+(played&&Z.today_points>0?seaIc(Z.today_points):'？')+'</div><div class="reel" id="z2">'+(played&&Z.today_points>0?seaIc(Z.today_points):'？')+'</div></div>';
   var msg;
   var tl=(Z.tiers||[]).filter(function(t){return t.points===Z.today_points})[0];
@@ -277,6 +277,9 @@ function slotView(){
 function loadSlot(){
   return rpc('shop_slot_get',{p_token:V.tok}).then(function(r){
     if(!r){V.state='badtoken';render();return;}
+    return rpc('shop_slot_total',{p_token:V.tok}).then(function(t){r.tot=t;return r},function(){return r});
+  }).then(function(r){
+    if(!r)return;
     V.slot=r;if(V.screen==='slot')render();
   }).catch(function(e){
     V.slot={error:(e&&e.status===404)?'この がめんは まだ じゅんびちゅうです。職員に 言ってください':'つながりません。電波を たしかめてください'};if(V.screen==='slot')render();

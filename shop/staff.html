@@ -125,7 +125,7 @@ function kinpaySound(){
 
 function load(){
   return rpc('shop_staff_overview',{}).then(function(ov){
-    return rpc('shop_staff_arrivals',{}).then(function(a){ov.arr=a;return ov},function(e){ov.arr={error:(e&&(e.status===404||e.code==='PGRST202'))?'sql':'x'};return ov}).then(function(ov2){return rpc('shop_staff_points',{}).then(function(pt){ov2.pts=pt;return ov2},function(e){ov2.pts={error:(e&&(e.status===404||e.code==='PGRST202'))?'sql':'x'};return ov2})}).then(function(ov3){return rpc('shop_staff_point_users',{}).then(function(pu){ov3.ptu=pu;return ov3},function(e){ov3.ptu={error:(e&&(e.status===404||e.code==='PGRST202'))?'sql':'x'};return ov3})});
+    return rpc('shop_staff_arrivals',{}).then(function(a){ov.arr=a;return ov},function(e){ov.arr={error:(e&&(e.status===404||e.code==='PGRST202'))?'sql':'x'};return ov}).then(function(ov2){return rpc('shop_staff_points',{}).then(function(pt){ov2.pts=pt;return ov2},function(e){ov2.pts={error:(e&&(e.status===404||e.code==='PGRST202'))?'sql':'x'};return ov2})}).then(function(ov3){return rpc('shop_staff_point_totals',{}).then(function(tt){ov3.ptt=tt;return ov3},function(){ov3.ptt=null;return ov3})}).then(function(ov3){return rpc('shop_staff_point_users',{}).then(function(pu){ov3.ptu=pu;return ov3},function(e){ov3.ptu={error:(e&&(e.status===404||e.code==='PGRST202'))?'sql':'x'};return ov3})});
   }).then(function(ov){
     var first=V.ov===null;
     var js=JSON.stringify(ov),same=(js===V.lastJson&&V.state==='ok');
@@ -203,6 +203,8 @@ function main(){
 
   /* ポイントの きろく(月ごと・もとの お金) */
   h+='<section class="card"><h2>ポイントの きろく(月ごと)</h2>';
+  var TT=ov.ptt;
+  if(TT&&TT.ok){h+='<div style="margin:0 0 10px;padding:10px;border:1px solid rgba(255,255,255,.2);border-radius:12px"><div class="muted">はじまってから の 累計'+(TT.since?'('+esc(String(TT.since).replace(/-/g,'/'))+' から)':'')+'</div><div style="font-size:28px;font-weight:700">'+TT.given+'<span style="font-size:16px"> ポイント</span></div><div class="muted">スロット '+TT.spins+'回 ・ 実費 '+TT.given_personal+'pt / 売店 '+TT.given_shop+'pt ・ つかった '+TT.used+'pt</div></div>';}
   var PT=ov.pts;
   if(!PT||PT.error){h+='<p class="muted" style="margin:0">'+(PT&&PT.error==='sql'?'Supabase に「追加23」(shop_ledger.sql)を 先に 実行してください':'よみこめません')+'</p>';}
   else{
@@ -215,7 +217,7 @@ function main(){
     h+='<details style="margin-top:10px"><summary>利用者ごと('+(PU&&PU.month?esc(PU.month):'今月')+')</summary>';
     if(!PU||PU.error)h+='<p class="muted" style="margin:6px 0 0">'+(PU&&PU.error==='sql'?'Supabase に「追加24」(shop_points_users.sql)を 先に 実行してください':'よみこめません')+'</p>';
     else if(!PU.items.length)h+='<p class="muted" style="margin:6px 0 0">まだ きろくが ありません</p>';
-    else h+='<div class="tblw" style="max-height:340px;overflow-y:auto"><table><thead><tr><th>名前</th><th class="n">あたり(回)</th><th class="n">つかった</th><th class="n">いまの ポイント</th></tr></thead><tbody>'+PU.items.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td class="n">'+x.given+'pt<br><small class="muted">'+x.spins+'回</small></td><td class="n">'+x.used+'pt</td><td class="n"><b>'+x.balance+'pt</b></td></tr>'}).join('')+'</tbody></table></div>';
+    else h+='<div class="tblw" style="max-height:340px;overflow-y:auto"><table><thead><tr><th>名前</th><th class="n">あたり(回)</th><th class="n">つかった</th><th class="n">いまの ポイント</th><th class="n">累計</th></tr></thead><tbody>'+PU.items.map(function(x){var tm=(TT&&TT.ok?TT.by_member.filter(function(b){return b.id===x.id})[0]:null);return '<tr><td>'+esc(x.name)+'</td><td class="n">'+x.given+'pt<br><small class="muted">'+x.spins+'回</small></td><td class="n">'+x.used+'pt</td><td class="n"><b>'+x.balance+'pt</b></td><td class="n">'+(tm?tm.given+'pt':'-')+'</td></tr>'}).join('')+'</tbody></table></div>';
     h+='</details>';
   }
   h+='</section>';
