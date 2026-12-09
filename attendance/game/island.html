@@ -4482,7 +4482,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v24';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v25';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -4569,7 +4569,7 @@ const SN_PRICE=30000;VIOL.sniper={n:'スナイパーで ひとを うった',fin
 function snHuntEnts(){const L=[];try{for(const o of TOWNP)L.push({o,g:o.g,k:'c',x:()=>o.g.position});}catch(e){}
   try{for(const o of POL.cops)L.push({o,g:o.g,k:'p',x:()=>o.g.position});}catch(e){}
   try{if(inTokyo(P.x,P.z))for(const o of TT.walk)L.push({o,g:o.g,k:'c',x:()=>o.g.position});}catch(e){}
-  return L.filter(e=>e.g.visible&&!SN.stuns.some(s=>s.g===e.g));}
+  return L.filter(e=>e.g.visible&&!e.o.out&&!SN.stuns.some(s=>s.g===e.g));}
 function snStun(e){const o=e.o,s={g:e.g,o,k:e.k,t:4.5,T:4.5,v:o.v};o.stunSv=o.v;if(e.k==='c'&&'v' in o&&o.s!==undefined)o.v=0;o.wait=Math.max(o.wait||0,4.6);
   if(e.k==='p'){o.st='patrol';if(POL.alert&&POL.alert.o===o)POL.alert=null;}
   const st=new THREE.Group();for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshBasicMaterial({color:0xffe066}));m.position.set(Math.cos(i*1.57)*.5,0,Math.sin(i*1.57)*.5);st.add(m);}scene.add(st);s.st=st;SN.stuns.push(s);}
@@ -4658,6 +4658,16 @@ async function giftSend(pid,amt){if(pid===SAVE.pid){toast('じぶんには お�
     s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.bk){openPhone('thread',pid);return;}if(b.dataset.g)giftSend(pid,+b.dataset.g);};return;}
   _rp3();
   if(PH.view==='thread'){const f=$('#mform'),s=$('#phscr');if(f&&!$('#mgift')){f.insertAdjacentHTML('afterbegin','<button id="mgift" style="font-size:20px;padding:0 10px">💰</button>');const prev=s.onclick;s.onclick=e=>{const b=e.target.closest('#mgift');if(b){sfx.pop();openPhone('gift',PH.to);return;}if(prev)prev(e);};}}};}
+
+// ===================== update25: あたったら たおれて 5ふんかん ゲームから いなくなる =====================
+const OUT_MS=300000;
+{const _sn=snStun;snStun=function(e){_sn(e);const o=e.o,g=e.g;
+  setTimeout(()=>{try{
+    if(e.k==='c'&&o.s!==undefined&&typeof TOWNP!=='undefined'&&TOWNP.includes(o)){TOWNP.splice(TOWNP.indexOf(o),1);g.visible=false;setTimeout(()=>{o.wait=0;g.visible=true;g.rotation.x=0;TOWNP.push(o);},OUT_MS);}
+    else{const sx=o.x,sz=o.z;o.x=99999;o.z=99999;o.tx=99999;o.tz=99999;o.wait=OUT_MS/1000+5;o.out=1;g.position.set(99999,0,99999);
+      setTimeout(()=>{o.out=0;o.x=sx;o.z=sz;o.tx=sx;o.tz=sz;o.wait=1;g.rotation.x=0;g.position.set(sx,0,sz);},OUT_MS);}
+  }catch(err){}},4600);
+  snMsg(e.k==='p'?'👮 5ふんかん おやすみ':'😵 5ふんかん おやすみ',900);};}
 
 initScene();initTrans();initTown();initInsure();buildTower();buildPark();buildMarina();buildDream();buildStreetLamps();buildAirport();buildHawaii();buildJetSpots();buildResort();initGfx();buildShores();addVillagers();resize();dayNight();applySeason();setInterval(dayNight,30000);setInterval(()=>{if(!OVR&&(seasonOf(new Date())!==SEASON||eventOf(new Date())!==EVENT))applySeason();},600000);editorShow();requestAnimationFrame(frame);
 window.ISL={RZ,SU,RS,inSuite,inPool,elevTo,waterSlide,get SLIDE(){return SLIDE},hawHotel:()=>hawHotel(),get JET(){return JET},jetStart,jetLand,jetMenu,JETP,yAt,onPier,houseBlock,townBlock,bizBlock,SOLID,resolve,HW,AP,HWX,fly,get FL(){return FL},get SURF(){return SURF},get TOUR(){return TOUR},surfStart,tourStart,inHawaii,hwH,get scene(){return scene},get renderer(){return renderer},PH,get CAMM(){return CAMM},openPhone,camStart,camEnd,takePhoto,photoList,callTaxi,mailSend,openBigMap,closeBigMap,whereNow,BM,DL,DQ,get DR(){return DR},rideStart,hotelMenu,dayNight,setNow(v){OVR=v;dayNight();},NIGHTVIS,MAR,BOATS,get BOAT(){return BOAT},boardBoat,leaveBoat,marinaMenu,DOCKED,get fishing(){return fishing},P,R,isWaterAt,get SWIM(){return SWIM},PK,PQ,parkStart,parkAction,get PU(){return PU},setTool,get TOOL(){return TOOL},dig,spear,nearSFish,SFISH,openToolShop,TRD,tradeRecv,openTradeTo,inKeibaArea,KB,HOLES,ITEMS,OTHERS,SAVE,action,contextAction,hit,LOTS,get LOTDATA(){return LOTDATA},TREES,openShop,lotAction,renderLot,IN,VG,enterHouse,talkOpen,openCal,applySeason,placeStart,confirmPlace,roomMenu,get INDOOR(){return INDOOR},get TALK(){return TALK},setOVR(v){OVR=v;applySeason();},houseMenu,HL,TRAIN,SHIP,STA,PIERS,SI,get RIDE(){return RIDE},transAction,trainNow,shipNow,openBank,checkLoan,loanOwed,BANK,SHOPS,NPCCARS,get BUS(){return BUS},TOWNP,openShopK,townAction,enterCar,exitCar,get DRIVE(){return DRIVE},get MYCAR(){return MYCAR},openTaxi,TAXI_STANDS,BUS_STOPS,get GUIDE(){return GUIDE},openMarche,TLIGHT,CH,get CHB(){return CHB},startJob,get JOB(){return JOB},chPanel,depBal,JOBS,jobAction,addEnergy,LOTI,LOTT,BIZ,bizAccum,bizMenu,bizBuildMenu,TW,get TWR(){return TWR},openInsure,insDaily,INS,get SIT(){return SIT},STEPS,SEATS,stepAt,get SWIM(){return SWIM},isWaterAt,setAxe,get axeOn(){return axeOn},KB,kNow,raceInfo,openKeiba,settleBets,get KBG(){return KBG},KHORSE,openFamily,tryBaby,getSick,myAge,checkAge,marry,lifeRecv,KIDG,openEat,energyMul,RING,get BOXF(){return BOXF},boxStart,openBoxing,BOXWAIT,get BOXW(){return BOXW}};
