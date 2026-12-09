@@ -4327,7 +4327,7 @@ function stepPolice(dt,t){if(!POL.cops.length)return;
   const a=POL.alert;if(a){a.t+=dt;const d=Math.hypot(P.x-a.o.x,P.z-a.o.z);
     if(d<2.4)arrest(a);
     else if(d>70||a.t>18){a.o.st='patrol';[a.o.tx,a.o.tz]=polPick(a.o.c);POL.alert=null;POL.cool=8;toast('👮 …にげられた！ つぎは ゆるさんぞ');}}}
-function arrest(a){const V=VIOL[a.k],fine=Math.max(0,Math.min(Math.floor(SAVE.coins*.05),V.fine,2000));SAVE.coins-=fine;SAVE.police=SAVE.police||{n:0,sum:0};SAVE.police.n++;SAVE.police.sum+=fine;save();updateHud();
+function arrest(a){const V=VIOL[a.k],fine=Math.max(0,Math.min(Math.floor(SAVE.coins*(a.k==='sniper'?.2:.05)),V.fine,a.k==='sniper'?30000:2000));SAVE.coins-=fine;SAVE.police=SAVE.police||{n:0,sum:0};SAVE.police.n++;SAVE.police.sum+=fine;save();updateHud();
   a.o.st='patrol';[a.o.tx,a.o.tz]=polPick(a.o.c);POL.alert=null;
   if(!document.getElementById('polcss')){const st=document.createElement('style');st.id='polcss';st.textContent='@keyframes polfl{0%{background:#c0151b}50%{background:#1530c0}100%{background:#c0151b}}';document.head.appendChild(st);}
   const ov=document.createElement('div');ov.style.cssText='position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center;font:800 22px "M PLUS Rounded 1c",sans-serif;animation:polfl .6s infinite;padding:20px';
@@ -4482,7 +4482,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v21';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v22';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -4529,10 +4529,10 @@ function snSpawn(){const gold=Math.random()<.14,g=snBalloon(gold),a=Math.random(
   let gy=0;try{gy=Math.max(0,yAt(x,z));}catch(e){}const y=gy+3+Math.random()*8;scene.add(g);g.position.set(x,y,z);
   SN.tg.push({g,gold,bx:x,by:y,bz:z,ph:Math.random()*6.28,sp:gold?1.6:.6,am:gold?5:2.5});}
 function snMsg(t,ms=900){const m=$('#snmsg');m.textContent=t;clearTimeout(SN.mt);SN.mt=setTimeout(()=>m.textContent='',ms);}
-function snStart(){if(SN.on)return;if(DRIVE||RIDE||INDOOR||BLOCK||CAMM||(typeof inTokyo==='function'&&false)){toast('いまは つかえないよ。そとで あそぼう！');return;}
-  SN.sv={fov:camera.fov,blk:BLOCK};SN.on=1;SN.t=60;SN.score=0;SN.zoom=0;SN.streak=0;SN.hit=0;SN.shot=0;SN.cd=.6;SN.yaw=P.r+Math.PI;SN.pitch=.1;SN.rec=0;
+function snStart(mode){if(SN.on)return;if(DRIVE||RIDE||INDOOR||BLOCK||CAMM||(typeof inTokyo==='function'&&false)){toast('いまは つかえないよ。そとで あそぼう！');return;}
+  SN.sv={fov:camera.fov,blk:BLOCK};SN.on=1;SN.mode=mode||'balloon';SN.hc=0;SN.hp=0;SN.t=SN.mode==='hunt'?90:60;SN.score=0;SN.zoom=0;SN.streak=0;SN.hit=0;SN.shot=0;SN.cd=.6;SN.yaw=P.r+Math.PI;SN.pitch=.1;SN.rec=0;
   BLOCK=true;$('#snui').classList.add('show');$('#snui').classList.remove('z');$('#app').classList.add('sn');$('#snzoom').textContent='🔍 ×1';
-  for(let i=0;i<12;i++)snSpawn();toast('🎯 おもちゃスナイパー！ ふうせんを ねらって 🎯 を おそう（60びょう）');snMsg('スタート！',1200);}
+  if(SN.mode!=='hunt')for(let i=0;i<12;i++)snSpawn();toast(SN.mode==='hunt'?'🔫 スナイパー！ まちの ひとや けいかんを ねらって 🎯（90びょう）':'🎯 おもちゃスナイパー！ ふうせんを ねらって 🎯 を おそう（60びょう）');snMsg('スタート！',1200);}
 function snEnd(done){if(!SN.on)return;SN.on=0;for(const o of SN.tg){scene.remove(o.g);}SN.tg=[];for(const f of SN.fx)scene.remove(f.m);SN.fx=[];
   camera.fov=SN.sv.fov;camera.updateProjectionMatrix();BLOCK=SN.sv.blk;meObj.visible=true;$('#snui').classList.remove('show');$('#app').classList.remove('sn');try{resize();}catch(e){}
   if(done){const D=new Date().toDateString();SAVE.sn=SAVE.sn||{d:D,n:0,hi:0};if(SAVE.sn.d!==D){SAVE.sn.d=D;SAVE.sn.n=0;}
@@ -4562,7 +4562,33 @@ $('#snfire').addEventListener('pointerdown',e=>{e.preventDefault();snFire();});
 $('#snzoom').onclick=()=>{SN.zoom=(SN.zoom+1)%3;$('#snzoom').textContent='🔍 ×'+[1,2.4,6][SN.zoom];$('#snui').classList.toggle('z',SN.zoom>0);sfx.pop();};
 $('#snx').onclick=()=>snEnd(false);
 document.addEventListener('keydown',e=>{if(!SN.on)return;if(e.code==='Space'||e.code==='KeyF'||e.code==='Enter'){e.preventDefault();snFire();}if(e.code==='Escape')snEnd(false);if(e.code==='KeyZ')$('#snzoom').click();});
-{const _rp2=renderPhone;renderPhone=function(){_rp2();if(PH.view==='home'){const h=$('#phhome');if(h){h.insertAdjacentHTML('beforeend','<button class="app" data-app="sniper"><i style="background:#495057">🎯</i>スナイパー</button>');const s=$('#phscr'),prev=s.onclick;s.onclick=e=>{const b=e.target.closest('[data-app="sniper"]');if(b){sfx.pop();closePhone();setTimeout(snStart,150);return;}if(prev)prev(e);};}}};}
+{const _rp2=renderPhone;renderPhone=function(){_rp2();if(PH.view==='home'){const h=$('#phhome');if(h){h.insertAdjacentHTML('beforeend','<button class="app" data-app="sniper"><i style="background:#495057">🎯</i>スナイパー</button>');const s=$('#phscr'),prev=s.onclick;s.onclick=e=>{const b=e.target.closest('[data-app="sniper"]');if(b){sfx.pop();closePhone();setTimeout(snMenu,150);return;}if(prev)prev(e);};}}};}
+
+// ===================== update22: スナイパー（おおがね・まちの ひと／けいかん を うつ。ほんもののプレイヤーは うてない） =====================
+const SN_PRICE=30000;VIOL.sniper={n:'スナイパーで ひとを うった',fine:30000};VNEED.sniper=.3;SN.hc=0;SN.hp=0;SN.stuns=[];SN.wanted=0;
+function snHuntEnts(){const L=[];try{for(const o of TOWNP)L.push({o,g:o.g,k:'c',x:()=>o.g.position});}catch(e){}
+  try{for(const o of POL.cops)L.push({o,g:o.g,k:'p',x:()=>o.g.position});}catch(e){}
+  try{if(inTokyo(P.x,P.z))for(const o of TT.walk)L.push({o,g:o.g,k:'c',x:()=>o.g.position});}catch(e){}
+  return L.filter(e=>e.g.visible&&!SN.stuns.some(s=>s.g===e.g));}
+function snStun(e){const o=e.o,s={g:e.g,o,k:e.k,t:4.5,T:4.5,v:o.v};o.stunSv=o.v;if(e.k==='c'&&'v' in o&&o.s!==undefined)o.v=0;o.wait=Math.max(o.wait||0,4.6);
+  if(e.k==='p'){o.st='patrol';if(POL.alert&&POL.alert.o===o)POL.alert=null;}
+  const st=new THREE.Group();for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshBasicMaterial({color:0xffe066}));m.position.set(Math.cos(i*1.57)*.5,0,Math.sin(i*1.57)*.5);st.add(m);}scene.add(st);s.st=st;SN.stuns.push(s);}
+function stepStun(dt,t){for(let i=SN.stuns.length-1;i>=0;i--){const s=SN.stuns[i];s.t-=dt;const p=Math.min(1,(s.T-s.t)/.25),back=Math.min(1,s.t/.4);s.g.rotation.x=-1.45*Math.min(p,back);
+    s.st.position.set(s.g.position.x,s.g.position.y+(s.t>.4?.7:2),s.g.position.z);s.st.rotation.y=t*5;
+    if(s.t<=0){s.g.rotation.x=0;scene.remove(s.st);if(s.k==='c'&&s.o.stunSv!==undefined)s.o.v=s.o.stunSv;SN.stuns.splice(i,1);}}}
+{const _ss2=stepSeason;stepSeason=function(dt,t){_ss2(dt,t);try{stepStun(dt,t);}catch(e){}};}
+{const _f0=snFire;snFire=function(){if(!(SN.on&&SN.mode==='hunt')){_f0();return;}if(SN.cd>0)return;SN.cd=.8;SN.shot++;SN.rec=.05;
+  const f=$('#flash');if(f){f.style.opacity=.7;setTimeout(()=>f.style.opacity=0,60);}noiseHit(.16,900,.22);tone(900,120,.2,'sawtooth',.06);
+  const d=new THREE.Vector3();camera.getWorldDirection(d);const o=camera.position;let best=null,bp=1e9;
+  for(const e of snHuntEnts()){const c=e.x().clone();c.y+=1.0;const v=c.sub(o),pr=v.dot(d);if(pr<2)continue;const d2=v.lengthSq()-pr*pr,r=.9+pr*.004;if(d2<r*r&&pr<bp){bp=pr;best=e;}}
+  if(!best){SN.streak=0;snMsg('はずれ！',500);return;}
+  SN.hit++;SN.streak++;const pts=best.k==='p'?300:100;SN.score+=pts;if(best.k==='p')SN.hp++;else SN.hc++;SN.wanted=Date.now()+45000;
+  snMsg(best.k==='p'?`👮 けいかんに めいちゅう！ +${pts}`:`😵 めいちゅう！ +${pts}`,900);tone(300,120,.25,'square',.06,.05);snStun(best);};}
+{const _c0=curViol;curViol=function(){const k=_c0();if(k)return k;if(Date.now()<SN.wanted&&!BLOCK&&!INDOOR&&!DRIVE)return'sniper';return null;};}
+function snMenu(){shopPanel('🎯 スナイパー',`<div class="shop"><button data-sn="b">🎈 ふうせん うち<small>むりょう ／ 60びょう ／ ごほうび さいだい 300コイン</small></button><button data-sn="h">🔫 まちの ひと・けいかんを うつ<small>${SN_PRICE.toLocaleString()}コイン ／ 90びょう ／ ほんものの プレイヤーは うてないよ</small></button></div><p class="sm">ひとに あてると ぐるぐる めを まわして ころぶよ（けがは しないよ）。うったあと けいさつが おいかけてくるから ばっきんに ちゅうい！</p>`);
+  $('#panel').onclick=e=>{const b=e.target.closest('[data-sn]');if(!b)return;const k=b.dataset.sn;if(k==='b'){$('#panel').classList.remove('show');setTimeout(()=>snStart('balloon'),100);}
+    if(k==='h'){if(DRIVE||RIDE||INDOOR){toast('いまは つかえないよ。そとで あそぼう！');return;}if(!pay(SN_PRICE))return;$('#panel').classList.remove('show');setTimeout(()=>snStart('hunt'),100);}};}
+{const _e0=snEnd;snEnd=function(done){if(!SN.on)return;if(SN.mode==='hunt'){const s={h:SN.hit,c:SN.hc,p:SN.hp,n:SN.shot,sc:SN.score};_e0(false);bigCard('🎯',`スコア ${s.sc}てん`,`あたり ${s.h}／${s.n}（まちの ひと ${s.c}にん・けいかん ${s.p}にん）${s.h?'　👮 けいさつが おってくるよ！':''}`);}else _e0(done);};}
 
 initScene();initTrans();initTown();initInsure();buildTower();buildPark();buildMarina();buildDream();buildStreetLamps();buildAirport();buildHawaii();buildJetSpots();buildResort();initGfx();buildShores();addVillagers();resize();dayNight();applySeason();setInterval(dayNight,30000);setInterval(()=>{if(!OVR&&(seasonOf(new Date())!==SEASON||eventOf(new Date())!==EVENT))applySeason();},600000);editorShow();requestAnimationFrame(frame);
 window.ISL={RZ,SU,RS,inSuite,inPool,elevTo,waterSlide,get SLIDE(){return SLIDE},hawHotel:()=>hawHotel(),get JET(){return JET},jetStart,jetLand,jetMenu,JETP,yAt,onPier,houseBlock,townBlock,bizBlock,SOLID,resolve,HW,AP,HWX,fly,get FL(){return FL},get SURF(){return SURF},get TOUR(){return TOUR},surfStart,tourStart,inHawaii,hwH,get scene(){return scene},get renderer(){return renderer},PH,get CAMM(){return CAMM},openPhone,camStart,camEnd,takePhoto,photoList,callTaxi,mailSend,openBigMap,closeBigMap,whereNow,BM,DL,DQ,get DR(){return DR},rideStart,hotelMenu,dayNight,setNow(v){OVR=v;dayNight();},NIGHTVIS,MAR,BOATS,get BOAT(){return BOAT},boardBoat,leaveBoat,marinaMenu,DOCKED,get fishing(){return fishing},P,R,isWaterAt,get SWIM(){return SWIM},PK,PQ,parkStart,parkAction,get PU(){return PU},setTool,get TOOL(){return TOOL},dig,spear,nearSFish,SFISH,openToolShop,TRD,tradeRecv,openTradeTo,inKeibaArea,KB,HOLES,ITEMS,OTHERS,SAVE,action,contextAction,hit,LOTS,get LOTDATA(){return LOTDATA},TREES,openShop,lotAction,renderLot,IN,VG,enterHouse,talkOpen,openCal,applySeason,placeStart,confirmPlace,roomMenu,get INDOOR(){return INDOOR},get TALK(){return TALK},setOVR(v){OVR=v;applySeason();},houseMenu,HL,TRAIN,SHIP,STA,PIERS,SI,get RIDE(){return RIDE},transAction,trainNow,shipNow,openBank,checkLoan,loanOwed,BANK,SHOPS,NPCCARS,get BUS(){return BUS},TOWNP,openShopK,townAction,enterCar,exitCar,get DRIVE(){return DRIVE},get MYCAR(){return MYCAR},openTaxi,TAXI_STANDS,BUS_STOPS,get GUIDE(){return GUIDE},openMarche,TLIGHT,CH,get CHB(){return CHB},startJob,get JOB(){return JOB},chPanel,depBal,JOBS,jobAction,addEnergy,LOTI,LOTT,BIZ,bizAccum,bizMenu,bizBuildMenu,TW,get TWR(){return TWR},openInsure,insDaily,INS,get SIT(){return SIT},STEPS,SEATS,stepAt,get SWIM(){return SWIM},isWaterAt,setAxe,get axeOn(){return axeOn},KB,kNow,raceInfo,openKeiba,settleBets,get KBG(){return KBG},KHORSE,openFamily,tryBaby,getSick,myAge,checkAge,marry,lifeRecv,KIDG,openEat,energyMul,RING,get BOXF(){return BOXF},boxStart,openBoxing,BOXWAIT,get BOXW(){return BOXW}};
