@@ -4482,7 +4482,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v23';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v24';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -4635,6 +4635,29 @@ function snMenu(){shopPanel('🔫 ぶき',`<div class="shop"><button data-sn="b"
   $('#panel').onclick=e=>{const b=e.target.closest('[data-sn]');if(!b)return;const k=b.dataset.sn;if(k==='b'){$('#panel').classList.remove('show');SN.gun='none';setTimeout(()=>snStart('balloon'),100);return;}
     if(DRIVE||RIDE||INDOOR){toast('いまは つかえないよ。そとで あそぼう！');return;}const price=k==='h'?SN_PRICE:k==='m'?WPR.mg:k==='t'?WPR.tank:WPR.jet;if(!pay(price))return;$('#panel').classList.remove('show');
     if(k==='h'){SN.gun='none';setTimeout(()=>snStart('hunt'),100);}else if(k==='m'){SN.gun='mg';setTimeout(()=>{snStart('hunt');SN.t=60;},100);}else setTimeout(()=>startVeh(k==='t'?'tank':'jet'),100);};}
+
+// ===================== update24: コインを ほかの ちょうみんに あげる =====================
+const GIFT_AMTS=[100,500,1000,5000,10000,20000];
+{const _ms=mailSend;mailSend=function(to,body){return _ms(to,String(body).replace(/\[\[/g,'［［'));};}
+function giftClaim(){if(!Array.isArray(PH.list))return;SAVE.gifts=SAVE.gifts||[];let got=0;
+  for(const m of PH.list){const x=/\[\[G(\d+)_(\w+)\]\]/.exec(m.body||'');if(!x)continue;const amt=+x[1],tok=x[2];
+    if(m.to===SAVE.pid&&GIFT_AMTS.includes(amt)&&!SAVE.gifts.includes(tok)){SAVE.gifts.push(tok);SAVE.coins=(+SAVE.coins||0)+amt;got+=amt;}
+    m.body=m.body.replace(/\s*\[\[G\d+_\w+\]\]/,'');}
+  if(SAVE.gifts.length>400)SAVE.gifts=SAVE.gifts.slice(-300);
+  if(got){save();updateHud();bigCard('🎁','コインを もらったよ！',`${got.toLocaleString()}コイン`);tone(900,1500,.15,'sine',.06);}}
+{const _mf=mailFetch;mailFetch=async function(){const r=await _mf.apply(this,arguments);try{giftClaim();}catch(e){}return r;};}
+async function giftSend(pid,amt){if(pid===SAVE.pid){toast('じぶんには おくれないよ');return;}if(!GIFT_AMTS.includes(amt)||!((+SAVE.coins||0)>=amt)){toast('コインが たりない');return;}
+  const tok=Math.random().toString(36).slice(2,8),body=`🎁 ${amt.toLocaleString()}コイン プレゼント！ [[G${amt}_${tok}]]`;
+  if(MAILSRV()){const r=await srv('kk_island_mail_send',{p_owner:OWNER,p_to:pid,p_body:body});if(!r||!r.ok){toast('おくれなかった…コインは へってないよ');return;}
+    SAVE.coins-=amt;save();updateHud();net.send('mail',{id:ME.id,to:pid,from:SAVE.pid,n:SAVE.name});await mailFetch();}
+  else{SAVE.coins-=amt;const m={id:Date.now(),from:SAVE.pid,to:pid,body,t:Date.now(),read:true};SAVE.mails.push(m);save();updateHud();PH.list=SAVE.mails;net.send('mail',{id:ME.id,to:pid,from:SAVE.pid,n:SAVE.name,body,mid:m.id});}
+  bigCard('🎁','コインを おくったよ！',`${(PH.names[pid]||'ともだち')}さんに ${amt.toLocaleString()}コイン`);tone(900,1500,.12,'sine',.06);PH.view='thread';renderPhone();}
+{const _rp3=renderPhone;renderPhone=function(){
+  if(PH.view==='gift'){const s=$('#phscr'),pid=PH.to,nm=PH.names[pid]||'だれか';
+    s.innerHTML=`<div id="phbar"><span>${phTime()}</span><span>📶 🔋</span></div><div class="phh"><button data-bk="1">◀</button>${esc(nm)} に コインを あげる</div><p style="padding:6px 12px;text-align:center">いま ${(+SAVE.coins||0).toLocaleString()}コイン</p><div style="padding:6px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px">${GIFT_AMTS.map(a=>`<button class="btn" data-g="${a}" style="padding:12px 4px;font-size:17px">💰 ${a.toLocaleString()}</button>`).join('')}</div><p style="padding:6px 14px;font-size:12px;text-align:center;color:#666">おくると もとには もどせないよ。ともだちを たすけたいときに つかってね</p>`;
+    s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.bk){openPhone('thread',pid);return;}if(b.dataset.g)giftSend(pid,+b.dataset.g);};return;}
+  _rp3();
+  if(PH.view==='thread'){const f=$('#mform'),s=$('#phscr');if(f&&!$('#mgift')){f.insertAdjacentHTML('afterbegin','<button id="mgift" style="font-size:20px;padding:0 10px">💰</button>');const prev=s.onclick;s.onclick=e=>{const b=e.target.closest('#mgift');if(b){sfx.pop();openPhone('gift',PH.to);return;}if(prev)prev(e);};}}};}
 
 initScene();initTrans();initTown();initInsure();buildTower();buildPark();buildMarina();buildDream();buildStreetLamps();buildAirport();buildHawaii();buildJetSpots();buildResort();initGfx();buildShores();addVillagers();resize();dayNight();applySeason();setInterval(dayNight,30000);setInterval(()=>{if(!OVR&&(seasonOf(new Date())!==SEASON||eventOf(new Date())!==EVENT))applySeason();},600000);editorShow();requestAnimationFrame(frame);
 window.ISL={RZ,SU,RS,inSuite,inPool,elevTo,waterSlide,get SLIDE(){return SLIDE},hawHotel:()=>hawHotel(),get JET(){return JET},jetStart,jetLand,jetMenu,JETP,yAt,onPier,houseBlock,townBlock,bizBlock,SOLID,resolve,HW,AP,HWX,fly,get FL(){return FL},get SURF(){return SURF},get TOUR(){return TOUR},surfStart,tourStart,inHawaii,hwH,get scene(){return scene},get renderer(){return renderer},PH,get CAMM(){return CAMM},openPhone,camStart,camEnd,takePhoto,photoList,callTaxi,mailSend,openBigMap,closeBigMap,whereNow,BM,DL,DQ,get DR(){return DR},rideStart,hotelMenu,dayNight,setNow(v){OVR=v;dayNight();},NIGHTVIS,MAR,BOATS,get BOAT(){return BOAT},boardBoat,leaveBoat,marinaMenu,DOCKED,get fishing(){return fishing},P,R,isWaterAt,get SWIM(){return SWIM},PK,PQ,parkStart,parkAction,get PU(){return PU},setTool,get TOOL(){return TOOL},dig,spear,nearSFish,SFISH,openToolShop,TRD,tradeRecv,openTradeTo,inKeibaArea,KB,HOLES,ITEMS,OTHERS,SAVE,action,contextAction,hit,LOTS,get LOTDATA(){return LOTDATA},TREES,openShop,lotAction,renderLot,IN,VG,enterHouse,talkOpen,openCal,applySeason,placeStart,confirmPlace,roomMenu,get INDOOR(){return INDOOR},get TALK(){return TALK},setOVR(v){OVR=v;applySeason();},houseMenu,HL,TRAIN,SHIP,STA,PIERS,SI,get RIDE(){return RIDE},transAction,trainNow,shipNow,openBank,checkLoan,loanOwed,BANK,SHOPS,NPCCARS,get BUS(){return BUS},TOWNP,openShopK,townAction,enterCar,exitCar,get DRIVE(){return DRIVE},get MYCAR(){return MYCAR},openTaxi,TAXI_STANDS,BUS_STOPS,get GUIDE(){return GUIDE},openMarche,TLIGHT,CH,get CHB(){return CHB},startJob,get JOB(){return JOB},chPanel,depBal,JOBS,jobAction,addEnergy,LOTI,LOTT,BIZ,bizAccum,bizMenu,bizBuildMenu,TW,get TWR(){return TWR},openInsure,insDaily,INS,get SIT(){return SIT},STEPS,SEATS,stepAt,get SWIM(){return SWIM},isWaterAt,setAxe,get axeOn(){return axeOn},KB,kNow,raceInfo,openKeiba,settleBets,get KBG(){return KBG},KHORSE,openFamily,tryBaby,getSick,myAge,checkAge,marry,lifeRecv,KIDG,openEat,energyMul,RING,get BOXF(){return BOXF},boxStart,openBoxing,BOXWAIT,get BOXW(){return BOXW}};
