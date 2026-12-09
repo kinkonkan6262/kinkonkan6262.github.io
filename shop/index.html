@@ -110,6 +110,19 @@ function kinpaySound(){
 }
 
 var seenAp=null;
+function loadPts(){
+  if(V.ptsAt&&Date.now()-V.ptsAt<120000)return;V.ptsAt=Date.now();
+  try{
+    rpc('shop_slot_get',{p_token:V.tok}).then(function(z){
+      if(!z||z.error)return;
+      return rpc('shop_slot_total',{p_token:V.tok}).then(function(t){return [z,t]},function(){return [z,null]});
+    }).then(function(a){
+      if(!a)return;
+      V.pts={points:a[0].points,given:(a[1]&&a[1].ok)?a[1].given:null};
+      if(V.state==='ok'&&V.screen==='home')render();
+    }).catch(function(){});
+  }catch(e){}
+}
 function load(){
   if(!V.tok){V.state='notoken';render();return Promise.resolve();}
   return rpc('shop_user_get',{p_token:V.tok}).then(function(d){
@@ -121,6 +134,7 @@ function load(){
       seenAp=ap;
     }catch(e){}
     render();
+    loadPts();
   }).catch(function(e){
     if(V.state==='ok'){toast('つながりません。電波をたしかめてください');return;}
     V.state=(e&&e.status===404)?'notready':'offline';render();
@@ -178,6 +192,7 @@ function homeView(){
     return '<div class="row"><span>'+md(r.created_at)+'  '+esc(r.name)+'</span><span>'+yen(r.price)+'</span></div>'}).join('')+'</div></section>';
   if((d.products||[]).length)h+='<details class="card"><summary>うっている もの</summary><div class="list" style="margin-top:10px">'+d.products.map(function(p){
     return '<div class="row"><span>'+esc(p.name)+'</span><span>'+yen(p.price)+'</span></div>'}).join('')+'</div></details>';
+  if(V.pts)h+='<section class="card"><div class="muted">いまの ポイント</div><div class="ptn">'+V.pts.points+'<span style="font-size:20px"> ポイント</span></div>'+(V.pts.given!==null?'<div class="muted">はじめてから の ごうけい(累計) <b>'+V.pts.given+'</b> ポイント</div>':'')+'</section>';
   h+='<button class="big" data-act="slot">🎰 ポイントスロット</button>';
   h+='<button class="big plain" data-act="log">今月の きろく(1日〜31日)</button>';
   h+='<a class="big plain" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="'+BACK+'">出欠れんらくに もどる</a>';
