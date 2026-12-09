@@ -224,6 +224,13 @@ function main(){
     h+='<div style="margin:6px 0 10px;padding:10px;border:1px solid rgba(255,255,255,.2);border-radius:12px"><div class="muted">'+esc(curM)+' の ごうけい('+PU.items.length+'人)</div><div style="font-size:24px;font-weight:700">'+S.g+'<span style="font-size:15px"> ポイント あたり</span> <span style="font-size:15px;font-weight:400">('+S.n+'回)</span></div><div class="muted">つかった '+S.u+'pt ・ いま みんなが もっている '+S.b+'pt ・ 累計 '+S.c+'pt</div></div>';
     h+='<div class="tblw" style="max-height:340px;overflow-y:auto"><table><thead><tr><th>名前</th><th class="n">あたり(回)</th><th class="n">つかった</th><th class="n">いまの ポイント</th><th class="n">累計</th></tr></thead><tbody>'+PU.items.map(function(x){var tm=(TT&&TT.ok?TT.by_member.filter(function(b){return b.id===x.id})[0]:null);return '<tr><td>'+esc(x.name)+'</td><td class="n">'+x.given+'pt<br><small class="muted">'+x.spins+'回</small></td><td class="n">'+x.used+'pt</td><td class="n"><b>'+x.balance+'pt</b></td><td class="n">'+(tm?tm.given+'pt':'-')+'</td></tr>'}).join('')+'</tbody></table></div>';}
     h+='</details>';
+    if(TT&&TT.ok){
+      var nm={};(ov.members||[]).forEach(function(m){nm[m.id]=m.name});
+      var rows=(TT.by_member||[]).slice().sort(function(p,q){return q.given-p.given});
+      h+='<details style="margin-top:10px"><summary>利用者ごとの 累計(はじまってから)</summary>';
+      h+='<div class="muted" style="margin:6px 0">'+rows.length+'人 ・ ごうけい '+TT.given+'pt'+(TT.since?' ・ '+esc(String(TT.since).replace(/-/g,'/'))+' から':'')+'(おおい じゅん)</div>';
+      h+='<div class="tblw" style="max-height:420px;overflow-y:auto"><table><thead><tr><th>名前</th><th class="n">累計</th><th class="n">つかった</th><th class="n">のこり</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+esc(nm[r.id]||'(やめた人)')+'</td><td class="n"><b>'+r.given+'pt</b></td><td class="n">'+r.used+'pt</td><td class="n">'+(r.given-r.used)+'pt</td></tr>'}).join('')+'</tbody></table></div></details>';
+    }
   }
   h+='</section>';
 
