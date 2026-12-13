@@ -1786,19 +1786,19 @@ let lastCarT=performance.now();
 function stepCars(dt,t){
   if(DRIVE&&RIDE&&RIDE.k==='car'){const d=DRIVE,M=CARM[d.m];
     let ix=JOY.x+((K.ArrowRight||K.KeyD)?1:0)-((K.ArrowLeft||K.KeyA)?1:0),iz=JOY.y+((K.ArrowDown||K.KeyS)?1:0)-((K.ArrowUp||K.KeyW)?1:0);const m=Math.min(1,Math.hypot(ix,iz));
-    if(m>.15){const th=Math.atan2(ix,iz);let dh=th-d.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));const turn=Math.min(Math.abs(dh),dt*(1.2+Math.min(1.8,d.v*.18)));d.h+=Math.sign(dh)*turn;const tv=M.v*m*(Math.abs(dh)>2?.3:1);d.v+=(tv-d.v)*Math.min(1,dt*(tv>d.v?1.1:3));}
+    d.tl=0;if(m>.15){const th=Math.atan2(ix,iz);let dh=th-d.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));const turn=Math.min(Math.abs(dh),dt*(1.2+Math.min(1.8,d.v*.18)));d.h+=Math.sign(dh)*turn;if(M.bike)d.tl=-Math.sign(dh)*Math.min(.45,turn/Math.max(dt,.001)*.22)*Math.min(1,d.v/8);const tv=M.v*m*(Math.abs(dh)>2?.3:1);d.v+=(tv-d.v)*Math.min(1,dt*(tv>d.v?1.1:3));}
     else d.v*=Math.pow(.18,dt);
     const nx=d.x+Math.sin(d.h)*d.v*dt,nz=d.z+Math.cos(d.h)*d.v*dt;let [rx,rz]=resolve(nx,nz,1.3);const r=Math.hypot(rx,rz);if(inOsaka(rx,rz)){rx=Math.max(OSK.x-OSK.hw+3,Math.min(OSK.x+OSK.hw-3,rx));rz=Math.max(OSK.z-OSK.hd+2,Math.min(OSK.z+OSK.hd-2,rz));}else if(inTokyo(rx,rz)){rx=Math.max(TK.x-TK.hw+3,Math.min(TK.x+TK.hw-3,rx));rz=Math.max(TK.z-TK.hd+2,Math.min(TK.z+TK.hd-2,rz));}else if(inHawaii(rx,rz)){const q=Math.hypot(rx-HW.x,rz-HW.z);if(q>HW.R-12){rx=HW.x+(rx-HW.x)*(HW.R-12)/q;rz=HW.z+(rz-HW.z)*(HW.R-12)/q;}}else if(r>RT-3.5){rx*=(RT-3.5)/r;rz*=(RT-3.5)/r;}
     if(Math.hypot(rx-nx,rz-nz)>.05&&d.v>3){if(!d.bumpT||t-d.bumpT>.6){d.bumpT=t;noiseHit(.15,250,.15);}d.v*=.4;}
-    d.x=rx;d.z=rz;d.g.position.set(d.x,yAt(d.x,d.z)+.02,d.z);d.g.rotation.y=d.h;d.g.rotation.z=Math.sin(t*20)*.004*d.v/10;
-    const seat=new THREE.Vector3(d.m===1?-.45:-.4,d.m===2?.75:d.m===1?.65:.55,d.m===2?2:d.m===1?-.5:0).applyMatrix4(d.g.matrixWorld);P.x=seat.x;P.z=seat.z;P.r=d.h;meObj.position.copy(seat);meObj.rotation.y=d.h;
+    d.x=rx;d.z=rz;d.g.position.set(d.x,yAt(d.x,d.z)+.02,d.z);d.g.rotation.y=d.h;d.g.rotation.z=M.bike?(d.lean=(d.lean||0)+((d.tl||0)-(d.lean||0))*Math.min(1,dt*6)):Math.sin(t*20)*.004*d.v/10;
+    const seat=(d.m>=3?new THREE.Vector3(0,CARM[d.m].sy,-.05):new THREE.Vector3(d.m===1?-.45:-.4,d.m===2?.75:d.m===1?.65:.55,d.m===2?2:d.m===1?-.5:0)).applyMatrix4(d.g.matrixWorld);P.x=seat.x;P.z=seat.z;P.r=d.h;meObj.position.copy(seat);meObj.rotation.y=d.h;
     for(const o of VG)if(Math.hypot(o.x-d.x,o.z-d.z)<2&&d.v>2){o.g.userData.hop=1;const a=Math.atan2(o.x-d.x,o.z-d.z);o.x+=Math.sin(a)*1.5;o.z+=Math.cos(a)*1.5;bubble(o.g,'わっ！');}
     if(ENG){ENG.o.frequency.value=40+d.v*6;ENG.g.gain.value=.02+Math.min(.03,d.v*.002);}
     $('#act').textContent='おりる 🚪';}
   $('#carb').style.display=SAVE.cars.length&&me&&!INDOOR?'':'none';$('#carb').textContent=DRIVE?'🚪':(CARM[(carSel()||{m:0}).m].e);
   // ほかの ひとの くるま
   for(const [,o] of OTHERS){if(o.car&&!o.carG){o.carG=makeCar(o.car.m,o.car.c);scene.add(o.carG);o.g.scale.setScalar(.62);}else if(!o.car&&o.carG){scene.remove(o.carG);o.carG=null;o.g.scale.setScalar(1);}
-    if(o.carG){const d=o.car;const back=new THREE.Vector3(d.m===1?.45:.4,0,d.m===2?-2:d.m===1?.5:0);const h=o.g.rotation.y;o.carG.rotation.y=h;o.carG.position.set(o.cx+Math.cos(h)*back.x+Math.sin(h)*back.z,yAt(o.cx,o.cz)+.02,o.cz-Math.sin(h)*back.x+Math.cos(h)*back.z);o.g.position.y=o.carG.position.y+(d.m===2?.75:d.m===1?.65:.55);}}
+    if(o.carG){const d=o.car;const back=d.m>=3?new THREE.Vector3(0,0,.05):new THREE.Vector3(d.m===1?.45:.4,0,d.m===2?-2:d.m===1?.5:0);const h=o.g.rotation.y;o.carG.rotation.y=h;o.carG.position.set(o.cx+Math.cos(h)*back.x+Math.sin(h)*back.z,yAt(o.cx,o.cz)+.02,o.cz-Math.sin(h)*back.x+Math.cos(h)*back.z);o.g.position.y=o.carG.position.y+(d.m>=3?CARM[d.m].sy:d.m===2?.75:d.m===1?.65:.55);}}
 }
 // ---------- パネル ----------
 function shopPanel(title,body){$('#panel').innerHTML=`<h3>${title}</h3>${body}<button class="btn" id="pclose">とじる</button>`;$('#panel').classList.add('show');$('#pclose').onclick=()=>$('#panel').classList.remove('show');}
@@ -1827,10 +1827,10 @@ function openShopK(b){
   if(k==='police'){const D=destList();shopPanel(b.n,`<p style="font-size:19px">おまわりさん「どこへ いきたい？」</p><div class="shop">${D.map((d,i)=>`<button data-gd="${i}">${d.n}</button>`).join('')}</div><p class="sm">あたまの うえに あかい やじるしが でて、いきさきを おしえて くれるよ</p>`);
     $('#panel').onclick=e=>{const bt=e.target.closest('[data-gd]');if(!bt)return;const d=D[+bt.dataset.gd];if(GUIDE&&GUIDE.m)scene.remove(GUIDE.m);GUIDE={x:d.x,z:d.z,n:d.n.replace(/^[^ ]+ /,'')};$('#panel').classList.remove('show');bubble(b.clerk,'やじるしの ほうへ どうぞ！');speak(`${GUIDE.n}は やじるしの ほうです`);};}
   if(k==='cardealer'){const own=SAVE.cars.map((c,i)=>`<button data-sel="${i}">${CARM[c.m].e} ${CARM[c.m].n}（${CARCOLN[c.c]}）<small>${(SAVE.carSel||0)===i?'✅ つかっている':'これに する'}</small></button>`).join('');
-    shopPanel(b.n,`${own?`<h3>じぶんの くるま</h3><div class="shop">${own}</div>`:''}<h3>くるまを かう</h3><p class="sm">いろを えらんでね</p><div style="display:flex;gap:6px;justify-content:center;margin:4px">${CARCOL.map((c,i)=>`<button data-cc="${i}" style="width:34px;height:34px;border-radius:50%;border:3px solid ${(b.cc||0)===i?'#212529':'#fff'};background:#${c.toString(16).padStart(6,'0')}"></button>`).join('')}</div><div class="shop">${CARM.map((m,i)=>`<button data-buy="${i}">${m.e} ${m.n}<small>${m.p.toLocaleString()}コイン ／ はやさ ${'★'.repeat(Math.round(m.v/5))}</small></button>`).join('')}</div><p class="sm">かったら がめんの ${'🚙'} ボタンで いつでも のれるよ</p>`);
+    shopPanel(b.n,`${own?`<h3>じぶんの のりもの</h3><div class="shop">${own}</div>`:''}<h3>くるま・バイクを かう</h3><p class="sm">いろを えらんでね</p><div style="display:flex;gap:6px;justify-content:center;margin:4px">${CARCOL.map((c,i)=>`<button data-cc="${i}" style="width:34px;height:34px;border-radius:50%;border:3px solid ${(b.cc||0)===i?'#212529':'#fff'};background:#${c.toString(16).padStart(6,'0')}"></button>`).join('')}</div><div class="shop">${CARM.map((m,i)=>`<button data-buy="${i}">${m.e} ${m.n}<small>${m.p.toLocaleString()}コイン ／ はやさ ${'★'.repeat(Math.round(m.v/5))}</small></button>`).join('')}</div><p class="sm">かったら がめんの ${'🚙'} ボタンで いつでも のれるよ</p>`);
     $('#panel').onclick=e=>{const bt=e.target.closest('button');if(!bt)return;if(bt.dataset.cc){b.cc=+bt.dataset.cc;return openShopK(b);}
       if(bt.dataset.sel){SAVE.carSel=+bt.dataset.sel;save();if(MYCAR&&!DRIVE){scene.remove(MYCAR.g);MYCAR=null;}return openShopK(b);}
-      if(bt.dataset.buy){const m=+bt.dataset.buy;if(SAVE.cars.length>=5){toast('くるまは 5だいまで');return;}if(!pay(CARM[m].p))return;SAVE.cars.push({m,c:b.cc||0});SAVE.carSel=SAVE.cars.length-1;save();if(MYCAR&&!DRIVE){scene.remove(MYCAR.g);MYCAR=null;}$('#panel').classList.remove('show');sfx.big();bigCard(CARM[m].e,`${CARM[m].n}を かった！`,'🚙ボタンで のれるよ');speak(`${CARM[m].n}を かいました`);}};}
+      if(bt.dataset.buy){const m=+bt.dataset.buy;if(SAVE.cars.length>=8){toast('のりものは 8だいまで');return;}if(!pay(CARM[m].p))return;SAVE.cars.push({m,c:b.cc||0});SAVE.carSel=SAVE.cars.length-1;save();if(MYCAR&&!DRIVE){scene.remove(MYCAR.g);MYCAR=null;}$('#panel').classList.remove('show');sfx.big();bigCard(CARM[m].e,`${CARM[m].n}を かった！`,'🚙ボタンで のれるよ');speak(`${CARM[m].n}を かいました`);}};}
 }
 function destList(){const D=[{n:'⛲ ひろば',x:0,z:8},{n:'🏙️ まちの ふんすい',x:0,z:-104},{n:'🏛️ やくしょ',x:CH.x,z:CH.z+CH.d/2+3.5},{n:'🗼 きんこんかんタワー',x:TW.door.x,z:TW.door.z},{n:'🛡️ ほけんがいしゃ',x:-46,z:-148},{n:'🐎 けいばじょう',x:KB.x-KB.st/2-10,z:KB.z+KB.rad+18},{n:'🥊 ボクシングジム',x:RING.x-RING.h-1.6,z:RING.z+RING.h+3.5},{n:'🏦 ぎんこう',x:BANK.door.x,z:BANK.door.z}];STA.forEach(s=>D.push({n:`🚉 ${s.n} えき`,x:s.x,z:s.z}));D.push({n:'⛴️ みなと',x:PIERS[0].end.x,z:PIERS[0].end.z});
   const my=Object.keys(LOTDATA).map(Number).find(i=>LOTDATA[i]&&LOTDATA[i].mine);if(my!==undefined&&LOTI[my].t==='home'){const L=LOTI[my];D.push({n:'🏠 じぶんの いえ',x:L.cx-1,z:L.cz});}return D;}
@@ -1843,7 +1843,7 @@ function townAction(){
   if(RIDE&&RIDE.k==='friend'){return{label:'おりる 🚪',run:()=>{RIDE=null;BLOCK=false;let x=P.x+1.8,z=P.z;[x,z]=resolve(x,z);P.x=x;P.z=z;sfx.pop();}};}
   if(RIDE)return null;
   if(MYCAR&&Math.hypot(P.x-MYCAR.x,P.z-MYCAR.z)<3.2)return{label:`のる ${CARM[MYCAR.m].e}`,run:enterCar};
-  for(const [id,o] of OTHERS)if(o.carG&&Math.hypot(P.x-o.cx,P.z-o.cz)<3.2)return{label:'となりに のる 🚗',run:()=>{RIDE={k:'friend',id};BLOCK=true;sfx.pop();toast('となりの せきに のった！');net.send('say',{id:ME.id,t:'となり のせてね！'});}};
+  for(const [id,o] of OTHERS)if(o.carG&&o.car&&o.car.m<3&&Math.hypot(P.x-o.cx,P.z-o.cz)<3.2)return{label:'となりに のる 🚗',run:()=>{RIDE={k:'friend',id};BLOCK=true;sfx.pop();toast('となりの せきに のった！');net.send('say',{id:ME.id,t:'となり のせてね！'});}};
   if(!townBuilt||!inTownBox(P.x,P.z,8)&&Math.hypot(P.x-TAXI_STANDS[1].x,P.z-TAXI_STANDS[1].z)>4)return null;
   for(const ts of TAXI_STANDS)if(Math.hypot(P.x-ts.x,P.z-ts.z)<3.5)return{label:'タクシー 🚕',run:()=>openTaxi(ts)};
   for(const b of SHOPS)if(b.k!=='apart'&&Math.hypot(P.x-b.ax,P.z-b.az)<2.6)return{label:b.n.replace(' ',' '),run:()=>openShopK(b)};
@@ -5129,15 +5129,100 @@ function eatsAction(){if(!JOB||JOB.k!=='eats')return null;const od=JOB.od,b=JOB.
     paySalary(job,amt,fast?`はやい！ チップ ${tip}コイン ${who}さん にっこり`:`${who}さんに とどけたよ`);}};
   return null;}
 {const _ja=jobAction;jobAction=function(){const a=eatsAction();if(a)return a;return _ja();};}
+
+// ---- イーツ：たのむ（町の ひとが じてんしゃ…じゃなくて スクーターで とどけに くる）----
+const EATS_MENU=[['🍜','ラーメン',100],['🍳','オムライス',150],['🍨','パフェ',120],['🍛','カレーライス',130]];
+const EATS_FEE=50;
+Object.assign(ITEMS,{eats0:{n:'イーツの ラーメン',e:'🍜',p:60},eats1:{n:'イーツの オムライス',e:'🍳',p:90},eats2:{n:'イーツの パフェ',e:'🍨',p:70},eats3:{n:'イーツの カレーライス',e:'🍛',p:80}});
+Object.assign(EAT,{eats0:55,eats1:55,eats2:55,eats3:55});
+let ETS=null;
+function eatsOrder(i){const it=EATS_MENU[i];if(!it)return;
+  if(ETS){toast('ちゅうもんは ひとつずつ だよ');return;}
+  if(INDOOR||RIDE){toast('そとで あるいている ときに たのんでね');return;}
+  if(tzAreaOf(P.x,P.z)!=='island'){toast('イーツは しまの なかだけ だよ');return;}
+  const b=SHOPS.find(x=>x.k==='resto');if(!b){toast('レストランが みつからない');return;}
+  const price=it[2]+EATS_FEE;if(!pay(price))return;
+  const ap={skin:Math.floor(Math.random()*4),hair:Math.floor(Math.random()*4),hairC:Math.floor(Math.random()*7),shirt:5,pants:7,hat:3};
+  const g=new THREE.Group(),sc=makeBike(3,2);g.add(sc);const av=makeAvatar(ap,'イーツの はいたついん');av.position.set(0,CARM[3].sy,-.05);av.scale.setScalar(.62);g.add(av);
+  B(.5,.46,.5,0xff922b,0,1.05,-.66,g);B(.52,.06,.52,0xffffff,0,1.3,-.66,g);
+  let x=b.ax+rnd(-1,1),z=b.az+3;[x,z]=resolve(x,z,1.2);g.position.set(x,yAt(x,z),z);scene.add(g);
+  ETS={g,av,x,z,h:0,i,price,t0:performance.now()/1000,stuck:0,state:'go',tl:0};
+  closePhone();sfx.pop();speak('ちゅうもん ありがとうございます。イーツが むかいます');toast('🛵 イーツが むかっているよ！ そとで まっていてね');}
+function eatsFinish(ok){if(!ETS)return;const e=ETS;
+  if(ok){SAVE.bag['eats'+e.i]=(SAVE.bag['eats'+e.i]||0)+1;save();updateHud();sfx.big();emote(meObj,'happy');bubble(e.av,'おまたせしました！ イーツです！');
+    bigCard(EATS_MENU[e.i][0],`${EATS_MENU[e.i][1]}が とどいたよ！`,'🍴 たべる で エネルギーを かいふくできるよ');speak('イーツが とどきました');e.state='leave';e.t1=performance.now()/1000;}
+  else{scene.remove(e.g);ETS=null;}}
+function eatsStep(dt){const e=ETS;if(!e)return;const now=performance.now()/1000;
+  if(e.state==='leave'){const t=now-e.t1;e.h+=dt*1.5;e.x+=Math.sin(e.h)*9*dt;e.z+=Math.cos(e.h)*9*dt;e.g.position.set(e.x,yAt(e.x,e.z),e.z);e.g.rotation.y=e.h;if(t>3.2){scene.remove(e.g);ETS=null;}return;}
+  if(tzAreaOf(P.x,P.z)!=='island'||now-e.t0>300){SAVE.coins+=e.price;save();updateHud();toast('🛵 おとどけ できなかった… おかねは かえしたよ');eatsFinish(false);return;}
+  if(INDOOR){e.g.visible=true;return;}
+  const tx=P.x-Math.sin(P.r)*0,tz=P.z,dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);
+  if(d<3.4){eatsFinish(true);return;}
+  const want=Math.atan2(dx,dz);let dh=want-e.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));e.h+=Math.sign(dh)*Math.min(Math.abs(dh),dt*3.2);
+  const sp=Math.min(11,4+d*.4),nx=e.x+Math.sin(e.h)*sp*dt,nz=e.z+Math.cos(e.h)*sp*dt;let [rx,rz]=resolve(nx,nz,1.1);
+  const moved=Math.hypot(rx-e.x,rz-e.z);if(moved<sp*dt*.4){e.stuck+=dt;e.h+=dt*1.6*(e.i%2?1:-1);}else e.stuck=Math.max(0,e.stuck-dt);
+  // うまく すすめない ときや、おそすぎる ときは ちかくに ワープ
+  if(e.stuck>2.5||now-e.t0>60){let a=Math.random()*6.28,wx=P.x+Math.cos(a)*14,wz=P.z+Math.sin(a)*14;[wx,wz]=resolve(wx,wz,1.2);rx=wx;rz=wz;e.stuck=0;e.t0=now-30;}
+  e.x=rx;e.z=rz;e.g.position.set(e.x,yAt(e.x,e.z),e.z);e.g.rotation.y=e.h;e.tl+=((Math.abs(dh)>.2?-Math.sign(dh)*.3:0)-e.tl)*Math.min(1,dt*5);e.g.rotation.z=e.tl;
+  if(!e.hornT||now-e.hornT>2.5){e.hornT=now;if(d<30)tone(520,520,.12,'square',.03);}}
+{const _s2=stepCars;stepCars=function(dt,t){try{eatsStep(dt);}catch(e){}return _s2.apply(this,arguments);};}
 {const _rp=renderPhone;renderPhone=function(){
   if(PH.view!=='eats')return _rp.apply(this,arguments);
   const s=$('#phscr');const bar=`<div id="phbar"><span>${phTime()}</span><span>📶 🔋</span></div>`;
-  if(!PH.eats)PH.eats=eatsGen();
-  const left=jobsLeft();
-  s.innerHTML=bar+`<div class="phh"><button data-bk="home">◀</button>🛵 イーツ<span style="flex:1"></span><button data-rf="1">🔄</button></div>`+
-    `<p style="padding:6px 14px;font-size:13px">レストランの りょうりを まちの ひとへ！ はやく とどけると チップ ＋100（きょうは あと ${left}かい）</p>`+
-    (PH.eats.length?PH.eats.map((o,i)=>`<button class="mrow" data-o="${i}"><span>${o.food[0]} ${o.food[1]} → ${esc(o.name)}さん<small>${Math.round(o.dist)}m ／ ${o.pay}コイン</small></span><em style="background:#ff922b;color:#fff;border-radius:10px;padding:1px 10px;font-style:normal">うける</em></button>`).join(''):`<p style="padding:20px;text-align:center">いま ちゅうもんが ないよ</p>`);
-  s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.bk){PH.eats=null;openPhone(b.dataset.bk);}else if(b.dataset.rf){PH.eats=eatsGen();renderPhone();sfx.pop();}else if(b.dataset.o!==undefined){const i=+b.dataset.o;eatsStart(i);PH.eats=null;}};};}
+  if(!PH.tab)PH.tab='order';
+  const tab=(k,t)=>`<button data-tab="${k}" style="flex:1;border:0;border-radius:12px;padding:8px;font:800 14px 'M PLUS Rounded 1c';background:${PH.tab===k?'#ff922b':'#fff'};color:${PH.tab===k?'#fff':'#343a40'}">${t}</button>`;
+  let body='';
+  if(PH.tab==='order'){
+    body=ETS?`<p style="padding:24px 14px;text-align:center;font-size:16px">🛵 イーツの はいたついんが<br>むかっているよ！<br><small>そとで まっていてね</small></p>`
+      :`<p style="padding:6px 14px;font-size:13px">レストランの りょうりを いまいる ばしょまで とどけるよ（はいたつりょう ${EATS_FEE}コイン）</p>`+
+       EATS_MENU.map((o,i)=>`<button class="mrow" data-m="${i}"><span>${o[0]} ${o[1]}<small>${o[2]+EATS_FEE}コイン（${o[2]}＋${EATS_FEE}）</small></span><em style="background:#ff922b;color:#fff;border-radius:10px;padding:1px 10px;font-style:normal">たのむ</em></button>`).join('');
+  }else{
+    if(!PH.eats)PH.eats=eatsGen();const left=jobsLeft();
+    body=`<p style="padding:6px 14px;font-size:13px">レストランの りょうりを まちの ひとへ！ はやく とどけると チップ ＋100（きょうは あと ${left}かい）　<button data-rf="1" style="border:0;background:#fff;border-radius:8px">🔄</button></p>`+
+      (PH.eats.length?PH.eats.map((o,i)=>`<button class="mrow" data-o="${i}"><span>${o.food[0]} ${o.food[1]} → ${esc(o.name)}さん<small>${Math.round(o.dist)}m ／ ${o.pay}コイン</small></span><em style="background:#ff922b;color:#fff;border-radius:10px;padding:1px 10px;font-style:normal">うける</em></button>`).join(''):`<p style="padding:20px;text-align:center">いま ちゅうもんが ないよ</p>`);
+  }
+  s.innerHTML=bar+`<div class="phh"><button data-bk="home">◀</button>🛵 イーツ</div><div style="display:flex;gap:6px;padding:4px 10px">${tab('order','🍽️ たのむ')}${tab('work','🛵 はこぶ（しごと）')}</div>`+body;
+  s.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.bk){PH.eats=null;openPhone(b.dataset.bk);}
+    else if(b.dataset.tab){PH.tab=b.dataset.tab;sfx.pop();renderPhone();}
+    else if(b.dataset.rf){PH.eats=eatsGen();renderPhone();sfx.pop();}
+    else if(b.dataset.m!==undefined){eatsOrder(+b.dataset.m);}
+    else if(b.dataset.o!==undefined){const i=+b.dataset.o;eatsStart(i);PH.eats=null;}};};}
+
+
+// ===================== いろいろな バイク =====================
+CARM.push(
+ {n:'スクーター',p:3000,v:15,e:'🛵',bike:1,sy:.82},
+ {n:'ミニバイク',p:2500,v:12,e:'🏍️',bike:1,sy:.52},
+ {n:'オフロードバイク',p:9000,v:19,e:'🏍️',bike:1,sy:.98},
+ {n:'アメリカン',p:14000,v:22,e:'🏍️',bike:1,sy:.7},
+ {n:'スポーツバイク',p:24000,v:30,e:'🏍️',bike:1,sy:.8});
+function makeBike(m,c){
+  const g=new THREE.Group(),col=CARCOL[c%CARCOL.length],blk=0x212529,chrome=0xdee2e6,dk=0x495057,glass=new THREE.MeshLambertMaterial({color:0x9fd8f5,transparent:true,opacity:.55});
+  const wheel=(z,r,w=.2)=>{const t=C(r,r,w,blk,0,r,z,g,16);t.rotation.z=Math.PI/2;const h=C(r*.55,r*.55,w+.02,chrome,0,r,z,g,10);h.rotation.z=Math.PI/2;};
+  const lamp=(z,y)=>{const hl=S(.13,glow(0xfff9db),0,y,z,g);hl.scale.z=.6;};
+  const tail=(z,y)=>B(.24,.1,.06,new THREE.MeshLambertMaterial({color:0xe03131,emissive:0x400000}),0,y,z,g);
+  const tilt=(mesh,rx)=>{mesh.rotation.x=rx;return mesh;};
+  if(m===3){ // スクーター
+    wheel(.72,.28);wheel(-.62,.28,.24);B(.5,.1,1.0,col,0,.32,0,g);B(.58,.5,.7,col,0,.6,-.55,g);tilt(B(.5,.8,.22,col,0,.72,.58,g),-.18);B(.12,.5,.12,chrome,0,.5,.74,g);
+    B(.78,.07,.07,blk,0,1.14,.52,g);B(.4,.14,.55,blk,0,.92,-.42,g);B(.34,.12,.18,col,0,1.02,.52,g);tilt(B(.42,.34,.04,glass,0,1.3,.5,g),-.3);lamp(.7,.98);tail(-.92,.75);}
+  if(m===4){ // ミニバイク
+    wheel(.5,.22,.16);wheel(-.5,.22,.16);B(.16,.2,.9,col,0,.42,0,g);B(.3,.22,.42,col,0,.62,.12,g);B(.3,.1,.5,blk,0,.6,-.3,g);B(.1,.45,.1,chrome,0,.42,.52,g);
+    B(.62,.05,.05,blk,0,.9,.44,g);C(.06,.06,.3,chrome,.14,.3,-.62,g,8).rotation.x=Math.PI/2;lamp(.5,.78);tail(-.68,.55);}
+  if(m===5){ // オフロード
+    wheel(.88,.4,.18);wheel(-.82,.4,.2);B(.18,.16,1.4,dk,0,.62,0,g);B(.32,.32,.7,col,0,1.0,.22,g);B(.3,.1,.8,blk,0,.98,-.42,g);
+    tilt(B(.1,.95,.1,chrome,0,.7,.88,g),.25);tilt(B(.24,.06,.7,col,0,1.08,.95,g),-.12);B(.85,.05,.05,blk,0,1.42,.56,g);B(.3,.3,.4,dk,0,.55,0,g);
+    tilt(B(.08,.08,.9,chrome,.2,.55,-.55,g),.12);tilt(B(.26,.05,.6,col,0,.9,-1.0,g),.35);lamp(.9,1.1);tail(-1.2,.9);}
+  if(m===6){ // アメリカン
+    wheel(1.0,.34,.18);wheel(-.9,.38,.34);B(.22,.18,1.4,dk,0,.55,0,g);B(.36,.3,.6,col,0,.92,.25,g);B(.4,.1,.7,blk,0,.72,-.4,g);
+    tilt(B(.08,1.1,.08,chrome,0,.7,1.05,g),.5);B(.95,.05,.05,chrome,0,1.3,.62,g);C(.1,.1,1.0,chrome,.26,.42,-.2,g,10).rotation.x=Math.PI/2;C(.1,.1,1.0,chrome,-.26,.5,-.2,g,10).rotation.x=Math.PI/2;
+    B(.34,.1,.4,col,0,.95,-.75,g);B(.04,.5,.04,chrome,0,.95,-.95,g);lamp(1.12,1.05);tail(-1.1,.78);}
+  if(m===7){ // スポーツ
+    wheel(.82,.33,.2);wheel(-.78,.33,.26);B(.2,.2,1.2,dk,0,.55,0,g);B(.46,.46,.85,col,0,.78,.55,g);tilt(B(.4,.32,.04,glass,0,1.12,.7,g),-.5);
+    B(.34,.3,.65,col,0,.88,-.55,g);B(.3,.08,.5,blk,0,.88,-.12,g);B(.5,.04,.04,blk,0,1.02,.42,g);B(.34,.3,.5,0x868e96,0,.45,-.15,g);
+    C(.07,.07,.7,chrome,.24,.42,-.75,g,8).rotation.x=Math.PI/2;lamp(.96,.82);tail(-.92,.9);}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;}
+{const _mc=makeCar;makeCar=function(m,c,taxi){return m>=3?makeBike(m,c):_mc(m,c,taxi);};}
 
 if(isBanned())showBan();
 
