@@ -3556,8 +3556,8 @@ function renderPhone(){const s=$('#phscr');const bar=`<div id="phbar"><span>${ph
   if(PH.view==='home'){s.innerHTML=bar+`<div style="text-align:center;font:800 15px 'M PLUS Rounded 1c';margin-top:6px">${esc(SAVE.name)}の スマホ</div><div id="phhome">
     <button class="app" data-app="taxi"><i style="background:#fcc419">🚕</i>タクシー</button><button class="app" data-app="mail"><i style="background:#74c0fc">✉️</i>メール${PH.unread?`<em>${PH.unread}</em>`:''}</button>
     <button class="app" data-app="cam"><i style="background:#ff8fab">📷</i>カメラ</button><button class="app" data-app="album"><i style="background:#ffd43b">🖼️</i>アルバム</button>
-    <button class="app" data-app="map"><i style="background:#8ce99a">🗺️</i>ちず</button></div>`;
-    s.onclick=e=>{const b=e.target.closest('[data-app]');if(!b)return;const k=b.dataset.app;sfx.pop();if(k==='taxi')callTaxi();if(k==='mail')openPhone('mail');if(k==='cam'){closePhone();camStart();}if(k==='album')openPhone('album');if(k==='map'){closePhone();openBigMap();}};return;}
+    <button class="app" data-app="map"><i style="background:#8ce99a">🗺️</i>ちず</button><button class="app" data-app="eats"><i style="background:#ff922b">🛵</i>イーツ</button></div>`;
+    s.onclick=e=>{const b=e.target.closest('[data-app]');if(!b)return;const k=b.dataset.app;sfx.pop();if(k==='taxi')callTaxi();if(k==='mail')openPhone('mail');if(k==='cam'){closePhone();camStart();}if(k==='album')openPhone('album');if(k==='map'){closePhone();openBigMap();}if(k==='eats')openPhone('eats');};return;}
   if(PH.view==='mail'){const th=mailThreads();s.innerHTML=bar+`<div class="phh"><button data-bk="home">◀</button>✉️ メール<span style="flex:1"></span><button data-new="1">✏️ あたらしく</button></div>`+
       (th.length?th.map(t=>`<button class="mrow" data-th="${esc(t.pid)}"><span>${esc(t.name)}<small>${esc(t.last.body)}</small></span>${t.un?`<em style="background:#ff4d4d;color:#fff;border-radius:10px;padding:1px 8px;font-style:normal">${t.un}</em>`:''}</button>`).join(''):`<p style="padding:20px;text-align:center">まだ メールは ないよ<br>「✏️ あたらしく」で おくろう</p>`)+
       `<p style="padding:6px 14px;font-size:12px;color:#495057">メールは あいてと じぶんしか みえないよ</p>`;
@@ -5105,6 +5105,39 @@ function tzResult(a,i,r,px,pz){const T=TZ[a],res=r&&r.result;
 async function tzSync(){try{const r=await srv('kk_treasure_sync',{p_pid:OWNER});if(!Array.isArray(r))return;
   for(const a of r){if(TZ[a]&&tzGrant(a)){bigCard('💰🌟',`${TZ_PRIZE.toLocaleString()}コイン うけとった！`,`${TZ[a].n}の たから`);}}}catch(e){}}
 setTimeout(tzSync,5000);
+
+
+// ===================== 📱イーツ（りょうりを まちの ひとへ とどける）=====================
+const EATS_FOODS=[['🍛','カレー'],['🍜','ラーメン'],['🍣','おすし'],['🍔','ハンバーガー'],['🍕','ピザ'],['🍙','おにぎり'],['🍱','おべんとう']];
+function eatsGen(){const L=VG.filter(o=>o.v&&o.v.home);const out=[],used=new Set();let guard=0;
+  const rb=SHOPS.find(b=>b.k==='resto');
+  while(out.length<3&&L.length&&guard++<40){const o=pick(L);if(used.has(o.v.n))continue;used.add(o.v.n);
+    const d=rb?Math.hypot(rb.ax-o.v.home[0],rb.az-o.v.home[1]):100;
+    out.push({name:o.v.n,home:o.v.home,food:pick(EATS_FOODS),dist:d,pay:Math.min(600,200+Math.round(d/10)*10)});}
+  return out;}
+function eatsStart(i){const od=PH.eats&&PH.eats[i];if(!od)return;
+  if(JOB){toast('いまの しごとを おわらせてね');return;}if(jobsLeft()<=0){toast('きょうの しごとは おしまい。また あした！');return;}
+  const b=SHOPS.find(x=>x.k==='resto');if(!b){toast('レストランが みつからない');return;}
+  closePhone();JOB={k:'eats',job:{k:'eats',n:'🛵 イーツ'},n:0,t0:Date.now(),step:'pick',od,b};
+  speak('ちゅうもんが はいりました');setGuide(b.ax,b.az,'レストラン');jobPill(`🛵 ${od.food[0]}${od.food[1]}を レストランで うけとろう`);sfx.pop();}
+function eatsAction(){if(!JOB||JOB.k!=='eats')return null;const od=JOB.od,b=JOB.b;
+  if(JOB.step==='pick'&&Math.hypot(P.x-b.ax,P.z-b.az)<3)return{label:`${od.food[0]} うけとる`,run:()=>{JOB.step='go';carryBox(true);JOB.t1=Date.now();
+    JOB.dest={x:od.home[0],z:od.home[1]};setGuide(od.home[0],od.home[1],`${od.name}の いえ`);jobPill(`🛵 ${od.name}さんの いえへ はこぼう！`);sfx.pop();speak(`${od.name}さんの いえへ おねがいします`);}};
+  if(JOB.step==='go'&&Math.hypot(P.x-JOB.dest.x,P.z-JOB.dest.z)<7)return{label:`${od.food[0]} とどける`,run:()=>{carryBox(false);
+    const sec=(Date.now()-JOB.t1)/1000,limit=25+od.dist/5,fast=sec<=limit,tip=fast?100:0;const job=JOB.job,amt=od.pay+tip,who=od.name;
+    const vg=VG.find(o=>o.v&&o.v.n===who);if(vg){try{bubble(vg.g,'ありがとう！ おいしそう！');emote(vg.g,'happy');}catch(e){}}
+    paySalary(job,amt,fast?`はやい！ チップ ${tip}コイン ${who}さん にっこり`:`${who}さんに とどけたよ`);}};
+  return null;}
+{const _ja=jobAction;jobAction=function(){const a=eatsAction();if(a)return a;return _ja();};}
+{const _rp=renderPhone;renderPhone=function(){
+  if(PH.view!=='eats')return _rp.apply(this,arguments);
+  const s=$('#phscr');const bar=`<div id="phbar"><span>${phTime()}</span><span>📶 🔋</span></div>`;
+  if(!PH.eats)PH.eats=eatsGen();
+  const left=jobsLeft();
+  s.innerHTML=bar+`<div class="phh"><button data-bk="home">◀</button>🛵 イーツ<span style="flex:1"></span><button data-rf="1">🔄</button></div>`+
+    `<p style="padding:6px 14px;font-size:13px">レストランの りょうりを まちの ひとへ！ はやく とどけると チップ ＋100（きょうは あと ${left}かい）</p>`+
+    (PH.eats.length?PH.eats.map((o,i)=>`<button class="mrow" data-o="${i}"><span>${o.food[0]} ${o.food[1]} → ${esc(o.name)}さん<small>${Math.round(o.dist)}m ／ ${o.pay}コイン</small></span><em style="background:#ff922b;color:#fff;border-radius:10px;padding:1px 10px;font-style:normal">うける</em></button>`).join(''):`<p style="padding:20px;text-align:center">いま ちゅうもんが ないよ</p>`);
+  s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.bk){PH.eats=null;openPhone(b.dataset.bk);}else if(b.dataset.rf){PH.eats=eatsGen();renderPhone();sfx.pop();}else if(b.dataset.o!==undefined){const i=+b.dataset.o;eatsStart(i);PH.eats=null;}};};}
 
 if(isBanned())showBan();
 
