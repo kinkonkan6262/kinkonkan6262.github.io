@@ -393,9 +393,11 @@ const ITEMS={
  kabu:{n:'かぶ',e:'🤍',p:120},ninjin:{n:'にんじん',e:'🥕',p:200},tomato:{n:'トマト',e:'🍅',p:320},ichigo:{n:'いちご',e:'🍓',p:550},kabocha:{n:'かぼちゃ',e:'🎃',p:900},
  monshiro:{n:'モンシロチョウ',e:'🦋',p:160,b:1},ageha:{n:'アゲハチョウ',e:'🦋',p:300,b:1},mitsubachi:{n:'ミツバチ',e:'🐝',p:250,b:1},tento:{n:'テントウムシ',e:'🐞',p:200,b:1},kabuto:{n:'カブトムシ',e:'🪲',p:1500,b:1}
 };
-const FISHTABLE=[['aji',30],['saba',22],['suzuki',12],['tai',10],['fugu',8],['kani',8],['ika',5],['tako',3],['maguro',1.6],['kujira',.4]];
+const FISHTABLE=[['aji',30],['saba',22],['suzuki',12],['tai',10],['fugu',8],['kani',8],['ika',5],['tako',3],['maguro',1.6],['kujira',.4],['ryuugu',.15],['shiirakansu',.1]];
 function weighted(t){const s=t.reduce((a,b)=>a+b[1],0);let x=Math.random()*s;for(const [k,w] of t){if((x-=w)<=0)return k;}return t[0][0];}
-function addItem(k,n=1){SAVE.bag[k]=(SAVE.bag[k]||0)+n;if(ITEMS[k].f||ITEMS[k].b){if(!SAVE.book[k]){SAVE.book[k]=1;toast(`🎉 ずかんに とうろく！「${ITEMS[k].n}」`);}}save();updateHud();}
+function addItem(k,n=1){SAVE.bag[k]=(SAVE.bag[k]||0)+n;if(ITEMS[k].f||ITEMS[k].b){if(!SAVE.book[k]){SAVE.book[k]=1;toast(`🎉 ずかんに とうろく！「${ITEMS[k].n}」`);}}save();updateHud();zukanCheck();}
+const ZUKAN_PRIZE=100000000;
+function zukanCheck(){if(SAVE.zukanReward)return;const all=Object.keys(ITEMS).filter(k=>ITEMS[k].f||ITEMS[k].b);if(all.length<22||!all.every(k=>SAVE.book[k]))return;SAVE.zukanReward=1;SAVE.coins+=ZUKAN_PRIZE;save();updateHud();setTimeout(()=>{sfx.coin();setTimeout(sfx.coin,150);bigCard('🏆','ずかん コンプリート！',`${ZUKAN_PRIZE.toLocaleString()}コイン もらった！`);speak('ずかんを ぜんぶ あつめました');},1200);}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),2600);}
 function bigCard(emoji,title,sub){$('#card').innerHTML=`<div class="ce">${emoji}</div><b>${title}</b><small>${sub||''}</small>`;$('#card').classList.remove('show');void $('#card').offsetWidth;$('#card').classList.add('show');}
 // ---- アクション ----
@@ -423,7 +425,7 @@ function action(){
   const la=lotAction();if(la){la.run();return;}
   if(a.startsWith('うる')){let sum=0,cnt=0;for(const k in SAVE.bag){sum+=ITEMS[k].p*SAVE.bag[k];cnt+=SAVE.bag[k];}if(!cnt){bubble(meObj,'うるものが ないよ');return;}SAVE.coins+=sum;SAVE.bag={};save();updateHud();sfx.coin();setTimeout(sfx.coin,150);bigCard('🪙',`${cnt}こ うって ${sum.toLocaleString()}コイン！`,`ぜんぶで ${SAVE.coins.toLocaleString()}コイン`);speak(`${sum}コインに なりました`);return;}
   if(a.startsWith('つり')){startFish();return;}
-  if(a.startsWith('つかまえる')){const b=bugs.find(b=>!b.gone&&b.g.position.distanceTo(new THREE.Vector3(P.x,1.2,P.z))<2.2);if(Math.random()<.75){const k=b.kind==='rare'?(Math.random()<.4?'kabuto':'ageha'):pick(['monshiro','monshiro','mitsubachi','tento','ageha']);b.gone=25;b.g.visible=false;sfx.get();bigCard(ITEMS[k].e,`${ITEMS[k].n}を つかまえた！`,`${ITEMS[k].p}コイン`);addItem(k);}else{toast('にげられた！');b.vx=rnd(-4,4);b.vz=rnd(-4,4);}emote(meObj,'jump');return;}
+  if(a.startsWith('つかまえる')){const b=bugs.find(b=>!b.gone&&b.g.position.distanceTo(new THREE.Vector3(P.x,1.2,P.z))<2.2);if(Math.random()<.75){const k=b.kind==='rare'?pick(['kabuto','kabuto','kuwagata','kuwagata','hotaru','suzumushi','ageha']):pick(['monshiro','monshiro','mitsubachi','tento','ageha']);b.gone=25;b.g.visible=false;sfx.get();bigCard(ITEMS[k].e,`${ITEMS[k].n}を つかまえた！`,`${ITEMS[k].p}コイン`);addItem(k);}else{toast('にげられた！');b.vx=rnd(-4,4);b.vz=rnd(-4,4);}emote(meObj,'jump');return;}
   if(a.startsWith('ゆらす')){const t=nearest(TREES.filter(t=>t.kind!=='pine'&&!t.dead),2.4);t.shake=1;sfx.rustle();const left=t.fruits.filter(f=>f.visible);if(left.length&&!t.regrow){left.forEach(f=>f.visible=false);t.regrow=60;setTimeout(()=>{sfx.pop();addItem(t.kind,left.length);toast(`${ITEMS[t.kind].e} ${ITEMS[t.kind].n}を ${left.length}こ ひろった`);},500);}else toast('なにも おちてこなかった');return;}
   if(a.startsWith('つむ')){const f=nearest(FLOWERS.filter(f=>!f.regrow),1.3);f.g.visible=false;f.regrow=45;sfx.pop();addItem('flower');toast('🌸 おはなを つんだ');return;}
   if(a.startsWith('ひろう')){if(Math.random()<.5){sfx.pop();addItem('shell');toast('🐚 かいがらを ひろった');}else toast('なにも なかった');return;}
@@ -2860,7 +2862,7 @@ function dig(){if(digCD>0)return;digCD=1;const fx=P.x+Math.sin(P.r)*1.1,fz=P.z+M
   const k=weighted(tb);setTimeout(()=>{if(!k){toast('なにも でなかった…');return;}addItem(k);const it=ITEMS[k];if(it.p>=800){sfx.big();bigCard(it.e,`${it.n}を ほりあてた！`,`${it.p}コイン`);speak(`${it.n}を ほりあてた`);say(`${it.n} でた！ ${it.e}`);}else{sfx.pop();toast(`${it.e} ${it.n}が でてきた`);}},450);}
 
 // ---- モリで つく(およいでいる とき) ----
-const SPEAR_TABLE=[['aji',18],['saba',16],['suzuki',14],['tai',14],['fugu',10],['kani',8],['ika',9],['tako',7],['maguro',3],['kujira',.4]];
+const SPEAR_TABLE=[['aji',18],['saba',16],['suzuki',14],['tai',14],['fugu',10],['kani',8],['ika',9],['tako',7],['maguro',3],['kujira',.4],['ryuugu',.15],['shiirakansu',.1]];
 const SFISH=[];
 function makeSFish(){const g=new THREE.Group();const c=pick([0x74c0fc,0xffa94d,0xff8787,0xb2f2bb,0xced4da,0xffe066]);
   const b=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8),lam(c));b.scale.set(.45,.45,1);g.add(b);
@@ -3075,6 +3077,9 @@ setInterval(()=>{const t=performance.now()/1000;if(TRD.out&&t-TRD.out.t>70)trade
 // ===================== マリーナ: ボート・クルーザー ／ ふねから つり =====================
 const BOATS={boat:{n:'ボート',e:'🚤',p:8000,sp:10,turn:1.6,d:'ちいさくて かるい つりぶね'},cruiser:{n:'ごうかクルーザー',e:'🛥️',p:50000,sp:17,turn:1.1,d:'はやくて ごうか！ おきの おおものが つれやすい'}};
 Object.assign(ITEMS,{katsuo:{n:'カツオ',e:'🐟',p:700,f:1},kajiki:{n:'カジキ',e:'🐟',p:6000,f:1}});
+// ---- ずかん 22しゅるい（きしょうな さかな2・むし3 を ついか）----
+Object.assign(ITEMS,{shiirakansu:{n:'シーラカンス',e:'🐟',p:20000,f:1},ryuugu:{n:'リュウグウノツカイ',e:'🐉',p:15000,f:1},kuwagata:{n:'クワガタ',e:'🪲',p:1800,b:1},hotaru:{n:'ホタル',e:'✨',p:2500,b:1},suzumushi:{n:'スズムシ',e:'🦗',p:1200,b:1}});
+if(typeof EAT!=='undefined')Object.assign(EAT,{shiirakansu:70,ryuugu:60});
 if(typeof EAT!=='undefined')Object.assign(EAT,{katsuo:28,kajiki:50});
 const MAR={a:.12};{const dx=Math.cos(MAR.a),dz=Math.sin(MAR.a);Object.assign(MAR,{dx,dz,x0:dx*(R-4),z0:dz*(R-4),len:24,w:3.4});
   MAR.end={x:MAR.x0+dx*(MAR.len-1),z:MAR.z0+dz*(MAR.len-1)};MAR.kiosk={x:dx*(R-7)-dz*5,z:dz*(R-7)+dx*5};
@@ -3142,7 +3147,7 @@ function boatAction(){
 {const _va=v3Action;v3Action=function(){const ba=boatAction();if(ba)return ba;if(BOAT)return null;return _va();};}
 // ふねからの つり(おきほど おおもの)
 {const _ac=action;action=function(){if(BOAT&&fishing){if(fishing.state==='bite'){const far=Math.hypot(P.x,P.z)>R+45,cr=BOAT.k==='cruiser';
-    const tb=[['aji',10],['saba',14],['katsuo',12],['suzuki',10],['tai',14],['ika',8],['tako',6],['fugu',6],['maguro',far?(cr?14:8):3],['kajiki',far?(cr?6:2.5):.5],['kujira',far?(cr?2:.8):.2]];
+    const tb=[['aji',10],['saba',14],['katsuo',12],['suzuki',10],['tai',14],['ika',8],['tako',6],['fugu',6],['maguro',far?(cr?14:8):3],['kajiki',far?(cr?6:2.5):.5],['kujira',far?(cr?2:.8):.2],['shiirakansu',far?(cr?1.2:.5):.05],['ryuugu',far?(cr?1.5:.6):.08]];
     const k=weighted(tb),it=ITEMS[k];const size=(rnd(25,70)*(it.p>1000?3:1)).toFixed(0);sfx.big();bigCard(it.e,`${it.n}を つりあげた！`,`${size}cm ／ ${it.p.toLocaleString()}コイン`);speak(`${it.n}を つりあげた`);addItem(k);emote(meObj,'happy');say(`${it.n} つれた！`);}
   else toast('はやすぎ！ にげられた…');endFish();$('#act').classList.remove('bite');return;}
   return _ac();};}
@@ -5041,6 +5046,65 @@ const st=String(e&&e.stack||e).split('\n').slice(0,4).join('\n');if(_en<=3||_en%
 frame=function(){try{_fr();}catch(e){showFrameErr(e);try{renderer.render(scene,camera);}catch(_){}requestAnimationFrame(frame);}};}
 initScene();initTrans();initTown();initInsure();buildTower();buildPark();buildMarina();buildDream();buildStreetLamps();buildAirport();buildHawaii();buildJetSpots();buildResort();initGfx();buildShores();addVillagers();resize();dayNight();applySeason();setInterval(dayNight,30000);setInterval(()=>{if(!OVR&&(seasonOf(new Date())!==SEASON||eventOf(new Date())!==EVENT))applySeason();},600000);editorShow();requestAnimationFrame(frame);
 window.ISL={RZ,SU,RS,inSuite,inPool,elevTo,waterSlide,get SLIDE(){return SLIDE},hawHotel:()=>hawHotel(),get JET(){return JET},jetStart,jetLand,jetMenu,JETP,yAt,onPier,houseBlock,townBlock,bizBlock,SOLID,resolve,HW,AP,HWX,fly,get FL(){return FL},get SURF(){return SURF},get TOUR(){return TOUR},surfStart,tourStart,inHawaii,hwH,get scene(){return scene},get renderer(){return renderer},PH,get CAMM(){return CAMM},openPhone,camStart,camEnd,takePhoto,photoList,callTaxi,mailSend,openBigMap,closeBigMap,whereNow,BM,DL,DQ,get DR(){return DR},rideStart,hotelMenu,dayNight,setNow(v){OVR=v;dayNight();},NIGHTVIS,MAR,BOATS,get BOAT(){return BOAT},boardBoat,leaveBoat,marinaMenu,DOCKED,get fishing(){return fishing},P,R,isWaterAt,get SWIM(){return SWIM},PK,PQ,parkStart,parkAction,get PU(){return PU},setTool,get TOOL(){return TOOL},dig,spear,nearSFish,SFISH,openToolShop,TRD,tradeRecv,openTradeTo,inKeibaArea,KB,HOLES,ITEMS,OTHERS,SAVE,action,contextAction,hit,LOTS,get LOTDATA(){return LOTDATA},TREES,openShop,lotAction,renderLot,IN,VG,enterHouse,talkOpen,openCal,applySeason,placeStart,confirmPlace,roomMenu,get INDOOR(){return INDOOR},get TALK(){return TALK},setOVR(v){OVR=v;applySeason();},houseMenu,HL,TRAIN,SHIP,STA,PIERS,SI,get RIDE(){return RIDE},transAction,trainNow,shipNow,openBank,checkLoan,loanOwed,BANK,SHOPS,NPCCARS,get BUS(){return BUS},TOWNP,openShopK,townAction,enterCar,exitCar,get DRIVE(){return DRIVE},get MYCAR(){return MYCAR},openTaxi,TAXI_STANDS,BUS_STOPS,get GUIDE(){return GUIDE},openMarche,TLIGHT,CH,get CHB(){return CHB},startJob,get JOB(){return JOB},chPanel,depBal,JOBS,jobAction,addEnergy,LOTI,LOTT,BIZ,bizAccum,bizMenu,bizBuildMenu,TW,get TWR(){return TWR},openInsure,insDaily,INS,get SIT(){return SIT},STEPS,SEATS,stepAt,get SWIM(){return SWIM},isWaterAt,setAxe,get axeOn(){return axeOn},KB,kNow,raceInfo,openKeiba,settleBets,get KBG(){return KBG},KHORSE,openFamily,tryBaby,getSick,myAge,checkAge,marry,lifeRecv,KIDG,openEat,energyMul,RING,get BOXF(){return BOXF},boxStart,openBoxing,BOXWAIT,get BOXW(){return BOXW}};
+
+
+// ===================== かくれ たからさがし（きんのスコップ）=====================
+// 島・とうきょう・おおさかの くさむらの どれか1つの したに 1おくコイン。だれにも ばしょは わからない。
+// ばしょは サーバーだけが しっていて、だれかが みつけると べつの くさむらに うめなおされる。
+// ひとり 各エリア 1かいだけ。
+const TZ_PRIZE=1000000000;
+const TZ={
+ island:{n:'きんこんかん島',pts:[[-76.7,-51],[-152.9,-59.2],[-143,-6.4],[78.3,-123],[153.3,53.6],[96.1,-46.9],[123.2,-79.9],[90.5,131.2],[24.8,32],[-114.4,108.6],[93.8,-81.1],[-163.9,8.2],[-125.6,-81],[-96.2,-75.1],[120.1,-52.9],[-88.9,-6.2],[-58.3,34.3],[-62.7,-11.1],[150,-45.6],[-82.4,53.1],[-84.3,-118.6],[-8.8,165.6],[110.5,-122.5],[26.5,161.1],[13.2,-38.5],[-14.2,-42.6],[-97.2,126.7],[-159.3,-27.3],[-88.8,94.4],[-33.8,51.2],[55.7,-43.8],[-139.6,86.7],[-113.7,1.1],[73.9,-96.7],[50.1,143.3],[-78,-142.4]]},
+ tokyo:{n:'とうきょう',pts:[[-3100.1,-0.9],[-3076.9,26.7],[-3102,-57.8],[-3058.1,-34.7],[-2893.7,-40.4],[-3034.8,32.4],[-2952.2,-68.6],[-3074.4,69.2],[-3062,-0.8],[-3108.2,32.9],[-3043,10.7],[-3110,-26.9],[-2936.2,6.7],[-2932.8,-37.1],[-2920,43.6],[-3038.9,-20.8],[-3025.4,54.1],[-2911.4,-6],[-2925,71],[-2956,69.3],[-3104.8,61.4],[-2892.1,33.2],[-3002.5,12.9],[-3092.7,-18.6]]},
+ osaka:{n:'おおさか',pts:[[-40.5,4063.1],[-87,3940.8],[-116.4,4002],[-48.3,3965.2],[102.5,3983.3],[-101.5,3986.7],[75.8,3919.7],[-104.8,4064.7],[-1.8,4051.1],[57,3995.5],[-88.8,4061.1],[54.6,4041.3],[96.2,4078.7],[5.9,3944.3],[-115.7,3930.6],[23.4,3968.1],[-123.2,4086.2],[-56.4,3915.5],[109.7,3965.5],[57.7,3942.4],[0.6,3969.4],[-11,3938.4],[116.6,4080.8],[-7.7,4026.4]]}
+};
+for(const a in TZ){TZ[a].mesh=null;TZ[a].base=[];}
+SAVE.tz=SAVE.tz||{};SAVE.tzd=SAVE.tzd||{};
+function tzAreaOf(x,z){if(typeof inTokyo==='function'&&inTokyo(x,z))return'tokyo';if(typeof inOsaka==='function'&&inOsaka(x,z))return'osaka';if(Math.hypot(x,z)<R+2)return'island';return null;}
+function tzBuild(a,parent){
+  const T=TZ[a];if(T.mesh||!parent)return;
+  const BL=9,N=T.pts.length*BL;
+  const geo=new THREE.ConeGeometry(.08,1,4);geo.translate(0,.5,0);
+  const mesh=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0xffffff}),N);
+  const cols=[0x7bd84a,0x56c02e,0x9be564].map(c=>new THREE.Color(c));
+  const dm=new THREE.Object3D();
+  let s=(a.charCodeAt(0)*7919+a.length*104729)>>>0;const rr=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
+  T.pts.forEach((p,i)=>{const y=(typeof yAt==='function'?yAt(p[0],p[1]):0);
+    for(let j=0;j<BL;j++){const ang=rr()*6.28,d=rr()*.5,hh=.7+rr()*.55;
+      dm.position.set(p[0]+Math.cos(ang)*d,y,p[1]+Math.sin(ang)*d);dm.rotation.set((rr()-.5)*.5,0,(rr()-.5)*.5);dm.scale.set(1,hh,1);dm.updateMatrix();
+      mesh.setMatrixAt(i*BL+j,dm.matrix);mesh.setColorAt(i*BL+j,cols[j%3]);}});
+  mesh.frustumCulled=false;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+  mesh.userData.BL=BL;T.mesh=mesh;T.gone={};parent.add(mesh);
+  const dk=dayKey();T.pts.forEach((p,i)=>{if(SAVE.tzd[a+':'+i]===dk)tzHide(a,i);});
+}
+function tzHide(a,i){const T=TZ[a];if(!T.mesh)return;T.gone[i]=1;const BL=T.mesh.userData.BL,m=new THREE.Matrix4().makeScale(0,0,0);
+  for(let j=0;j<BL;j++)T.mesh.setMatrixAt(i*BL+j,m);T.mesh.instanceMatrix.needsUpdate=true;}
+tzBuild('island',scene);
+{const _b=buildTokyo;buildTokyo=function(){const was=TKX.built;_b.apply(this,arguments);if(!was&&TKX.g)tzBuild('tokyo',TKX.g);};}
+{const _b=buildOsaka;buildOsaka=function(){const was=OSX.built;_b.apply(this,arguments);if(!was&&OSX.g)tzBuild('osaka',OSX.g);};}
+function tzNear(){const a=tzAreaOf(P.x,P.z);if(!a)return null;const T=TZ[a];if(!T.mesh)return null;let best=-1,bd=2.4;
+  for(let i=0;i<T.pts.length;i++){if(T.gone[i])continue;const d=Math.hypot(P.x-T.pts[i][0],P.z-T.pts[i][1]);if(d<bd){bd=d;best=i;}}
+  return best<0?null:{a,i:best};}
+let tzBusy=false;
+function tzAction(){if(TOOL!=='gshovel'||SWIM||DRIVE||RIDE||INDOOR||SIT||tzBusy)return null;const n=tzNear();if(!n||SAVE.tz[n.a])return null;
+  return{label:'ここを ほる 🌟',run:()=>tzDig(n.a,n.i)};}
+{const _v=v3Action;v3Action=function(){const a=tzAction();if(a)return a;return _v();};}
+function tzDig(a,i){if(tzBusy||digCD>0||SAVE.tz[a])return;tzBusy=true;digCD=1.5;
+  noiseHit(.15,500,.12);setTimeout(()=>noiseHit(.12,400,.1),220);emote(meObj,'jump');SAVE.en=Math.max(0,(SAVE.en||0)-.6);
+  const px=TZ[a].pts[i][0],pz=TZ[a].pts[i][1];
+  srv('kk_treasure_dig',{p_pid:OWNER,p_area:a,p_idx:i}).then(r=>{setTimeout(()=>{tzBusy=false;tzResult(a,i,r,px,pz);},350);});}
+function tzGrant(a){if(SAVE.tz[a])return false;SAVE.tz[a]=1;SAVE.coins+=TZ_PRIZE;save();updateHud();return true;}
+function tzResult(a,i,r,px,pz){const T=TZ[a],res=r&&r.result;
+  if(res==='found'){tzGrant(a);tzHide(a,i);sfx.big();setTimeout(sfx.coin,200);stars(px,2,pz);stars(px,3,pz);
+    bigCard('💰🌟',`${TZ_PRIZE.toLocaleString()}コイン ほりあてた！`,`${T.n}の たから！ ひとり 1かいだけ。たからは べつの ばしょに うつったよ`);speak('いちおくコイン ほりあてました');return;}
+  if(res==='miss'||res==='dug'){SAVE.tzd[a+':'+i]=dayKey();save();tzHide(a,i);toast(res==='dug'?'ここは もう ほったよ':'なにも でてこなかった…');return;}
+  if(res==='already'){SAVE.tz[a]=1;save();toast(`${T.n}の たからは もう みつけたよ`);return;}
+  if(res==='limit'){toast('きょうは もう ほりすぎ！ また あした');return;}
+  toast('いま ほれないよ。つうしんを たしかめてね');}
+// つうしんが きれて コインを うけとれなかった ときの すくい
+async function tzSync(){try{const r=await srv('kk_treasure_sync',{p_pid:OWNER});if(!Array.isArray(r))return;
+  for(const a of r){if(TZ[a]&&tzGrant(a)){bigCard('💰🌟',`${TZ_PRIZE.toLocaleString()}コイン うけとった！`,`${TZ[a].n}の たから`);}}}catch(e){}}
+setTimeout(tzSync,5000);
 
 if(isBanned())showBan();
 
