@@ -5227,6 +5227,26 @@ function makeBike(m,c){
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;}
 {const _mc=makeCar;makeCar=function(m,c,taxi){return m>=3?makeBike(m,c):_mc(m,c,taxi);};}
 
+// ===== とうめい にんげん（だれにも みえない・はいったことも わからない） =====
+{
+  const st=document.createElement('style');
+  st.textContent='#ghostb{position:absolute;left:14px;bottom:calc(240px + env(safe-area-inset-bottom));z-index:6;width:56px;height:56px;border-radius:50%;background:#fff3bf;border:3px solid #e0c88a;font-size:26px;box-shadow:0 3px 0 rgba(0,0,0,.12);padding:0}#ghostb.on{background:#c5b3ff;border-color:#7048e8;box-shadow:0 0 14px #9775fa}';
+  document.head.appendChild(st);
+  const b=document.createElement('button');b.id='ghostb';b.title='とうめい';b.textContent='👻';
+  document.body.appendChild(b);
+  const BLOCK=['p','say','emo','poke','box','life'];
+  {const _s=net.send.bind(net);net.send=function(ev,p){if(SAVE.ghost&&BLOCK.includes(ev))return;return _s(ev,p);};}
+  const sync=()=>{b.classList.toggle('on',!!SAVE.ghost);b.textContent=SAVE.ghost?'👻':'👻';b.style.opacity=SAVE.ghost?'1':'.75';};
+  b.onclick=()=>{
+    SAVE.ghost=SAVE.ghost?0:1;save();sync();
+    if(SAVE.ghost){try{net.ch&&net.ch.send('bye',{id:ME.id});}catch(e){}toast('👻 とうめいに なったよ。だれにも みえないよ');}
+    else toast('👀 すがたが みえるように なったよ');
+    tone(500,900,.12,'sine',.05);
+  };
+  sync();
+  // さいしょから とうめいで はいった ばあいも、さいしょの いちど めいぼから けす
+  if(SAVE.ghost)setTimeout(()=>{try{net.ch&&net.ch.send('bye',{id:ME.id});}catch(e){}},4000);
+}
 if(isBanned())showBan();
 
 }
