@@ -255,7 +255,7 @@ function main(){
     h+='<div class="tblw"><table><tbody>'+V.cart.map(function(c,i){var p=product(c);return '<tr><td>'+esc(p?p.name:c)+'</td><td class="n">'+yen(p?p.price:0)+'</td><td><button class="btn ng s" data-act="rm" data-i="'+i+'">×</button></td></tr>'}).join('')+'</tbody></table></div>';
   }else h+='<p class="muted" style="margin:0">バーコードを読み取ると ここに入ります</p>';
   h+='<div class="big'+(over?' over':'')+'">合計 '+yen(total)+'</div>'+(over?'<div class="banner">上限を こえています</div>':'');
-  h+='<div class="row"><button class="btn p" data-act="pay"'+(V.cart.length&&!over&&!V.busy?'':' disabled')+'>決済する</button><button class="btn" data-act="clear"'+(V.cart.length?'':' disabled')+'>クリア</button></div></section>';
+  h+='<div class="row"><button class="btn p" data-act="pay"'+(V.cart.length&&!over&&!V.busy?'':' disabled')+'>決済する</button><button class="btn" data-act="ppay"'+(V.cart.length&&!V.busy?'':' disabled')+'>ポイントで はらう</button><button class="btn" data-act="clear"'+(V.cart.length?'':' disabled')+'>クリア</button></div><div class="muted" style="margin-top:6px">「ポイントで はらう」は、つけに ならず、工賃からも ひきません(200ポイント以上の人だけ)</div></section>';
 
   /* 今月の合計 */
   h+='<section class="card"><h2>いつでも 金額を 追加</h2><p class="muted" style="margin:0 0 8px">上の「レジ」で えらんだ人('+esc(m?m.name:'')+')に、前からの つけ などを 追加します。上限を こえても 入れられます。</p>'+
@@ -433,6 +433,19 @@ var ACT={
       else{var e=r&&r.error;say(e==='limit'?'上限を こえるので 決済できません(あと '+yen(r.remaining)+')':e==='noitem'?'登録されていない商品が あります: '+r.code:e==='nomember'?'この利用者は えらべません':'決済できませんでした');}
       return load().then(function(){focusScan();});
     }).catch(function(e){V.busy=false;fail(e);});
+  },
+  ppay:function(){
+    if(V.busy||!V.cart.length)return;
+    var m=member(V.member),tot=cartTotal();
+    var names=V.cart.map(function(c){var p=product(c);return p?p.name:c}).join('、');
+    if(!window.confirm((m?m.name+' さん':'この人')+'が、ポイントで '+tot+'円ぶん('+tot+'ポイント)の 商品を 買います。\n'+names+'\nいいですか?'))return;
+    V.busy=true;render();
+    rpc('shop_staff_point_buy',{p_member_id:V.member,p_total:tot,p_items:names}).then(function(r){
+      V.busy=false;
+      if(r&&r.ok){V.cart=[];kinpaySound();say('ポイントで 買いました: '+r.name+' さん '+r.used+'ポイント(のこり '+r.points+'ポイント)',true);}
+      else{var e=r&&r.error;say(e==='min'?'ポイントは '+r.min_points+'ポイントから つかえます(いま '+r.points+'ポイント)':e==='short'?'ポイントが たりません(いま '+r.points+'ポイント / ひつよう '+r.need+'ポイント)':e==='nomember'?'この利用者は えらべません':'できませんでした',false);}
+      return load().then(function(){focusScan();});
+    }).catch(function(e){V.busy=false;if(e&&(e.status===404||e.code==='PGRST202')){say('Supabase に「追加31」(shop_pointbuy.sql)を 先に 実行してください',false);render();}else fail(e);});
   },
   psave:function(d,t){
     var row=t.closest('tr'),g=function(f){return row.querySelector('[data-f="'+f+'"]')};
