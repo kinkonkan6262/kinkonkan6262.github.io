@@ -516,7 +516,7 @@ const net={ch:null,
     if(!this.available())return false;
     const cfg=window.KK_CONFIG;this.sb=window.supabase.createClient(cfg.url,cfg.anonKey,{realtime:{params:{eventsPerSecond:5}}});
     const c=this.sb.channel('kk-island-main',{config:{broadcast:{self:false},presence:{key:ME.id}}});
-    ['p','say','emo','bye','poke','lots','box','life','trade','mail'].forEach(ev=>c.on('broadcast',{event:ev},m=>on(ev,m.payload)));
+    ['p','say','emo','bye','poke','lots','box','life','trade','mail','blast','hit'].forEach(ev=>c.on('broadcast',{event:ev},m=>on(ev,m.payload)));
     c.on('presence',{event:'leave'},({key})=>on('bye',{id:key}));
     c.subscribe(st=>{if(st==='SUBSCRIBED'){c.track({n:SAVE.name});$('#online').textContent='🟢 オンライン';}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')$('#online').textContent='⚪ ひとりモード';});
     this.ch={send:(ev,p)=>c.send({type:'broadcast',event:ev,payload:p})};return true;
@@ -4943,18 +4943,18 @@ function bombCarve(pt){const R=BZ.R,now=Date.now(),mw=new THREE.Vector3(),va=new
       const my=Math.max(va.clone().applyMatrix4(o.matrixWorld).y,vb.clone().applyMatrix4(o.matrixWorld).y,vc.clone().applyMatrix4(o.matrixWorld).y);if(my<.6)continue;
       if(!tris){tris=[];if(!o.userData.orig)o.userData.orig=arr.slice();}
       tris.push(i);for(let k=0;k<9;k++)arr[i+k]=0;}
-    if(tris&&tris.length){A.needsUpdate=true;BZ.rest.push({m:o,idx:tris,at:now+OUT_MS});total+=tris.length;}}
+    if(tris&&tris.length){A.needsUpdate=true;BZ.rest.push({m:o,idx:tris,at:now+(BZ.ms||OUT_MS)});total+=tris.length;}}
   // うごかない ぶひん（くみたて いえ）を かくす
   const B=new THREE.Box3(),S=new THREE.Vector3(),C=new THREE.Vector3();let hid=0;
   for(const c of scene.children){if(!c.isGroup||c.userData.dyn||!c.visible||c.children.length>60||c===meObj||(VEH&&c===VEH.g))continue;
     B.setFromObject(c);if(B.isEmpty())continue;B.getSize(S);if(S.y<3||Math.min(S.x,S.z)<3.5||S.x>45||S.z>45)continue;B.getCenter(C);if(Math.hypot(C.x-pt.x,C.z-pt.z)>R)continue;
-    c.visible=false;BZ.rest.push({g:c,at:now+OUT_MS});hid++;total+=20;}
+    c.visible=false;BZ.rest.push({g:c,at:now+(BZ.ms||OUT_MS)});hid++;total+=20;}
   // あたり はんてい も いっしょに なくす
-  const sol=[];for(let i=SOLID.length-1;i>=0;i--){const q=SOLID[i];if(Math.hypot(q.x-pt.x,q.z-pt.z)<R){sol.push(q);SOLID.splice(i,1);}}if(sol.length)BZ.rest.push({sol,at:now+OUT_MS});
-  try{const rc=[];for(let i=TRECTS.length-1;i>=0;i--){const r=TRECTS[i];if(Math.hypot((r.x0+r.x1)/2-pt.x,(r.z0+r.z1)/2-pt.z)<R){rc.push(r);TRECTS.splice(i,1);}}if(rc.length)BZ.rest.push({rc,at:now+OUT_MS});}catch(e){}
+  const sol=[];for(let i=SOLID.length-1;i>=0;i--){const q=SOLID[i];if(Math.hypot(q.x-pt.x,q.z-pt.z)<R){sol.push(q);SOLID.splice(i,1);}}if(sol.length)BZ.rest.push({sol,at:now+(BZ.ms||OUT_MS)});
+  try{const rc=[];for(let i=TRECTS.length-1;i>=0;i--){const r=TRECTS[i];if(Math.hypot((r.x0+r.x1)/2-pt.x,(r.z0+r.z1)/2-pt.z)<R){rc.push(r);TRECTS.splice(i,1);}}if(rc.length)BZ.rest.push({rc,at:now+(BZ.ms||OUT_MS)});}catch(e){}
   // がれき
-  for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.6+Math.random()*1.2,.4+Math.random()*.8,.6+Math.random()*1.2),new THREE.MeshLambertMaterial({color:[0x6b6b6b,0x8a7f72,0x4a4a4a][i%3]}));
-    m.position.set(pt.x+(Math.random()-.5)*10,Math.max(0,yAt(pt.x,pt.z))+.3,pt.z+(Math.random()-.5)*10);m.rotation.set(Math.random(),Math.random()*3,Math.random());m.userData.dyn=1;scene.add(m);BZ.rest.push({rub:m,at:now+OUT_MS});}
+  for(let i=0;i<(BZ.norub?0:7);i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.6+Math.random()*1.2,.4+Math.random()*.8,.6+Math.random()*1.2),new THREE.MeshLambertMaterial({color:[0x6b6b6b,0x8a7f72,0x4a4a4a][i%3]}));
+    m.position.set(pt.x+(Math.random()-.5)*10,Math.max(0,yAt(pt.x,pt.z))+.3,pt.z+(Math.random()-.5)*10);m.rotation.set(Math.random(),Math.random()*3,Math.random());m.userData.dyn=1;scene.add(m);BZ.rest.push({rub:m,at:now+(BZ.ms||OUT_MS)});}
   return total>=8?total:0;}
 setInterval(()=>{const now=Date.now();for(let i=BZ.rest.length-1;i>=0;i--){const r=BZ.rest[i];if(now<r.at)continue;BZ.rest.splice(i,1);
   try{if(r.m){const arr=r.m.geometry.attributes.position.array,o=r.m.userData.orig;if(o){for(const i0 of r.idx)for(let k=0;k<9;k++)arr[i0+k]=o[i0+k];r.m.geometry.attributes.position.needsUpdate=true;}}
@@ -5246,6 +5246,91 @@ function makeBike(m,c){
   sync();
   // さいしょから とうめいで はいった ばあいも、さいしょの いちど めいぼから けす
   if(SAVE.ghost)setTimeout(()=>{try{net.ch&&net.ch.send('bye',{id:ME.id});}catch(e){}},4000);
+}
+// ===== ぜんたい だいばくはつ（1にち ふっきゅう できない） =====
+const BLAST={until:0,cost:500000};
+function blastLeft(){return Math.max(0,BLAST.until-Date.now());}
+function blastActive(){return blastLeft()>0;}
+function blastFmt(){const m=Math.ceil(blastLeft()/60000);return m>=60?Math.floor(m/60)+'じかん '+(m%60)+'ふん':m+'ふん';}
+function blastCarve(quiet){
+  const sv=BZ.R,sm=BZ.ms,sr=BZ.norub;BZ.ms=blastLeft();BZ.norub=quiet?1:0;const Y=60;
+  const jobs=[[0,0,R+25]];
+  try{if(TKX.built)jobs.push([TK.x,TK.z,Math.hypot(TK.hw,TK.hd)+15]);}catch(e){}
+  try{if(OSX.built)jobs.push([OSK.x,OSK.z,Math.hypot(OSK.hw,OSK.hd)+15]);}catch(e){}
+  try{if(HWX.g)jobs.push([HW.x,HW.z,HW.R+35]);}catch(e){}
+  for(const [x,z,r] of jobs){try{BZ.R=r;bombCarve(new THREE.Vector3(x,Y,z));}catch(e){showFrameErrSafe(e);}}
+  BZ.R=sv;BZ.ms=sm;BZ.norub=sr;}
+function blastApply(until,fresh){
+  if(!(until>Date.now()))return;
+  BLAST.until=Math.max(BLAST.until,until);try{SAVE.blastUntil=BLAST.until;save();}catch(e){}
+  blastCarve(!fresh);
+  if(fresh){
+    let n=0;try{for(const q of bombTargets()){const w=SN.wanted;try{if(q.k==='h')hawKill(q);else wpHit(q);}catch(e){}SN.wanted=w;n++;}}catch(e){}
+    try{for(const [,o] of OTHERS){emote(o.g,'oops');bubble(o.g,'わー！');}if(meObj){emote(meObj,'oops');bubble(meObj,'わー！');}}catch(e){}
+    try{noiseHit(1,90,1.2);tone(90,20,1.4,'sawtooth',.18);}catch(e){}
+    bigCard('💥','まちが ばくはつ した！','たてものは 1にち ふっきゅう できないよ');
+  }
+  blastUi();}
+function blastUi(){const pill=$('#blastp'),b=$('#blastb');if(!pill||!b)return;
+  if(blastActive()){pill.style.display='';pill.textContent='🏚️ ふっきゅうまで あと '+blastFmt();b.style.display='none';}
+  else{pill.style.display='none';b.style.display=INDOOR?'none':'';}}
+{
+  const st=document.createElement('style');
+  st.textContent='#blastb{position:absolute;left:14px;bottom:calc(310px + env(safe-area-inset-bottom));z-index:6;width:56px;height:56px;border-radius:50%;background:#ffd8d8;border:3px solid #e03131;font-size:26px;box-shadow:0 3px 0 rgba(0,0,0,.12);padding:0}#blastp{position:absolute;left:50%;transform:translateX(-50%);top:calc(290px + env(safe-area-inset-top));z-index:7;display:none;background:#ffe3e3;color:#8a1c1c;border:3px solid #e03131;border-radius:20px;padding:4px 12px;font:800 14px sans-serif}#blastm{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}#blastm div.bx{background:#fff8e6;color:#3b2a08;border:4px solid #e03131;border-radius:20px;max-width:320px;padding:18px;text-align:center;font:700 17px/1.6 sans-serif}#blastm button{margin:8px 6px 0;min-height:48px;padding:0 18px;border-radius:24px;border:3px solid #fff;font:800 17px sans-serif;color:#fff}';
+  document.head.appendChild(st);
+  const b=document.createElement('button');b.id='blastb';b.textContent='💣';b.title='だいばくはつ';document.body.appendChild(b);
+  const pl=document.createElement('div');pl.id='blastp';document.body.appendChild(pl);
+  const m=document.createElement('div');m.id='blastm';m.innerHTML='<div class="bx"><div style="font-size:44px">💥</div>だいばくはつ<br><small style="font-weight:400">みんなの まちの たてものが ぜんぶ こわれて、<b>1にち</b> ふっきゅう できません。たてものの なかにも はいれません。（いえ・かぐ・コインは なくなりません）<br>'+BLAST.cost.toLocaleString()+'コイン かかります。ほんとうに いい？</small><br><button id="blastyes" style="background:#e03131">ばくはつ する</button><button id="blastno" style="background:#868e96">やめる</button></div>';
+  document.body.appendChild(m);
+  b.onclick=()=>{if(blastActive())return;if(INDOOR||RIDE||DRIVE){toast('そとで あるいている ときに つかえるよ');return;}m.style.display='flex';};
+  $('#blastno').onclick=()=>{m.style.display='none';};
+  $('#blastyes').onclick=async()=>{m.style.display='none';
+    if(blastActive())return;if(SAVE.coins<BLAST.cost){toast('コインが たりない');return;}
+    let until=0,ok=false;const r=await srv('kk_island_blast_set',{p_pid:OWNER});
+    if(r&&r.ok){until=+r.until;ok=true;}
+    else if(r&&r.until&&!r.ok){BLAST.until=+r.until;blastApply(+r.until,false);toast('もう ばくはつ して います');return;}
+    else{until=Date.now()+24*3600*1000;ok=true;} // サーバーが つかえない ときは この たんまつ だけ
+    if(!ok)return;
+    if(!pay(BLAST.cost))return;
+    try{net.send('blast',{id:ME.id,until});}catch(e){}
+    blastApply(until,true);};
+  const _rv=net.recv;net.recv=function(ev,p){if(ev==='blast'){if(p&&p.until>Date.now()&&!blastActive())blastApply(+p.until,true);return;}return _rv.call(net,ev,p);};
+  const guard=fn=>function(){if(blastActive()){toast('💥 こわれていて はいれないよ（あと '+blastFmt()+'）');return;}return fn.apply(this,arguments);};
+  openShopK=guard(openShopK);enterHouse=guard(enterHouse);deptMenu=guard(deptMenu);condoMenu=guard(condoMenu);
+  {const _bt=buildTokyo;buildTokyo=function(){const was=TKX.built;_bt.apply(this,arguments);if(!was&&blastActive())setTimeout(()=>blastCarve(true),1500);};}
+  {const _bo=buildOsaka;buildOsaka=function(){const was=OSX.built;_bo.apply(this,arguments);if(!was&&blastActive())setTimeout(()=>blastCarve(true),1500);};}
+  setInterval(blastUi,5000);
+  // ほかの ひとが ばくはつ させた ばあい／あとから はいった ばあい（サーバーに きく）
+  const poll=async()=>{const r=await srv('kk_island_blast_get',{});if(r&&+r.until>Date.now()&&!blastActive())blastApply(+r.until,false);else if(r&&+r.until>BLAST.until)BLAST.until=+r.until;};
+  if(SAVE.blastUntil>Date.now()){BLAST.until=SAVE.blastUntil;setTimeout(()=>{blastCarve(true);blastUi();},8000);setTimeout(()=>blastCarve(true),25000);}
+  setTimeout(poll,6000);setInterval(poll,60000);
+  blastUi();
+}
+// ===== ぶきで たたかう（プレイヤーどうし。コインや いえは へらない） =====
+{
+  const st=document.createElement('style');
+  st.textContent='#hitb{position:absolute;left:78px;bottom:calc(240px + env(safe-area-inset-bottom));z-index:6;width:56px;height:56px;border-radius:50%;background:#ffe3a3;border:3px solid #e8590c;font-size:26px;box-shadow:0 3px 0 rgba(0,0,0,.12);padding:0}';
+  document.head.appendChild(st);
+  const b=document.createElement('button');b.id='hitb';b.textContent='🔨';b.title='ぶきで こうげき';document.body.appendChild(b);
+  let cd=0,immune=0,downT=null;
+  const down=()=>{
+    if(downT||Date.now()<immune||SAVE.ghost||INDOOR||DRIVE||RIDE)return;
+    immune=Date.now()+16000; // たてつづけには やられない
+    const was=BLOCK;BLOCK=true;let n=0;
+    try{bubble(meObj,'いたっ！');emote(meObj,'oops');tone(300,80,.3,'square',.08);}catch(e){}
+    downT=setInterval(()=>{n++;try{meObj.rotation.x=-1.45;}catch(e){}
+      if(n>=70){clearInterval(downT);downT=null;try{meObj.rotation.x=0;}catch(e){}if(!TALK)BLOCK=was&&TALK?true:false;}},50);
+  };
+  b.onclick=()=>{
+    if(Date.now()<cd)return;if(INDOOR||DRIVE||RIDE||downT){return;}
+    let best=null,bd=4.5;for(const [id,o] of OTHERS){if(o.bot)continue;const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;best=[id,o];}}
+    cd=Date.now()+1500;sfx.pop();
+    try{emote(meObj,'oops');}catch(e){}
+    if(!best){toast('ちかくに ひとが いないよ');return;}
+    try{net.send('hit',{id:ME.id,to:best[0]});}catch(e){}
+    try{emote(best[1].g,'oops');bubble(best[1].g,'いたっ！');}catch(e){}
+    toast('🔨 '+(best[1].name||'だれか')+'さんを たおした！');};
+  const _rv=net.recv;net.recv=function(ev,p){if(ev==='hit'){if(p&&p.to===ME.id)down();return;}return _rv.call(net,ev,p);};
 }
 if(isBanned())showBan();
 
