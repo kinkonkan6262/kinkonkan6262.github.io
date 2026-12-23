@@ -516,7 +516,7 @@ const net={ch:null,
     if(!this.available())return false;
     const cfg=window.KK_CONFIG;this.sb=window.supabase.createClient(cfg.url,cfg.anonKey,{realtime:{params:{eventsPerSecond:5}}});
     const c=this.sb.channel('kk-island-main',{config:{broadcast:{self:false},presence:{key:ME.id}}});
-    ['p','say','emo','bye','poke','lots','box','life','trade','mail','blast','hit'].forEach(ev=>c.on('broadcast',{event:ev},m=>on(ev,m.payload)));
+    ['p','say','emo','bye','poke','lots','box','life','trade','mail','blast','hit','maildel','tboom'].forEach(ev=>c.on('broadcast',{event:ev},m=>on(ev,m.payload)));
     c.on('presence',{event:'leave'},({key})=>on('bye',{id:key}));
     c.subscribe(st=>{if(st==='SUBSCRIBED'){c.track({n:SAVE.name});$('#online').textContent='🟢 オンライン';}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')$('#online').textContent='⚪ ひとりモード';});
     this.ch={send:(ev,p)=>c.send({type:'broadcast',event:ev,payload:p})};return true;
@@ -3567,12 +3567,14 @@ function renderPhone(){const s=$('#phscr');const bar=`<div id="phbar"><span>${ph
     s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.bk)openPhone(b.dataset.bk);else if(b.dataset.new)openPhone('newmail');else if(b.dataset.th)openPhone('thread',b.dataset.th);};return;}
   if(PH.view==='newmail'){const cs=mailContacts();s.innerHTML=bar+`<div class="phh"><button data-bk="mail">◀</button>だれに おくる？</div>`+(cs.length?cs.map(c=>`<button class="mrow" data-to="${esc(c.pid)}">${esc(c.name)}<span>${c.on?'🟢':''}</span></button>`).join(''):`<p style="padding:20px;text-align:center">いま しまに いる ひとや、メールを くれた ひとに おくれるよ</p>`);
     s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.bk)openPhone(b.dataset.bk);else if(b.dataset.to)openPhone('thread',b.dataset.to);};return;}
-  if(PH.view==='thread'){const pid=PH.to,nm=PH.names[pid]||'だれか';const ms=PH.list.filter(m=>m.from===pid&&m.to===SAVE.pid||m.to===pid&&m.from===SAVE.pid).sort((a,b)=>a.t-b.t);
-    s.innerHTML=bar+`<div class="phh"><button data-bk="mail">◀</button>${esc(nm)}</div><div id="mthread">${ms.map(m=>`<div class="bub ${m.from===SAVE.pid?'me':''}">${esc(m.body)}<small>${new Date(m.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')||'<p style="padding:20px;text-align:center">さいしょの メールを おくろう！</p>'}</div>
+  if(PH.view==='thread'){const pid=PH.to,nm=PH.names[pid]||'だれか';const ms=PH.list.filter(m=>!mailDel(m.id)&&(m.from===pid&&m.to===SAVE.pid||m.to===pid&&m.from===SAVE.pid)).sort((a,b)=>a.t-b.t);
+    s.innerHTML=bar+`<div class="phh"><button data-bk="mail">◀</button>${esc(nm)}<span style="flex:1"></span>${ms.length?'<button data-delall="1" id="mdall">🗑 ぜんぶ けす</button>':''}</div><div id="mthread">${ms.map(m=>`<div class="bub ${m.from===SAVE.pid?'me':''}">${esc(m.body)}<small>${new Date(m.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} <button data-del="${m.id}" style="background:none;border:0;font-size:15px;padding:0 4px">🗑</button></small></div>`).join('')||'<p style="padding:20px;text-align:center">さいしょの メールを おくろう！</p>'}</div>
       <div id="mform"><input id="mtext" maxlength="200" placeholder="メールを かく"><button id="msend">おくる</button></div>`;
     s.scrollTop=s.scrollHeight;const unread=ms.filter(m=>m.to===SAVE.pid&&!m.read).map(m=>m.id);if(unread.length)mailMarkRead(pid,unread);
     $('#mtext').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#msend').click();});$('#mtext').addEventListener('keyup',e=>e.stopPropagation());
-    s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.bk)openPhone(b.dataset.bk);else if(b.id==='msend'){const v=$('#mtext').value.trim();if(!v)return;mailSend(pid,v);}};return;}
+    s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.bk)openPhone(b.dataset.bk);else if(b.id==='msend'){const v=$('#mtext').value.trim();if(!v)return;mailSend(pid,v);}
+      else if(b.dataset.del){mailDelete(ms.filter(m=>String(m.id)===b.dataset.del));}
+      else if(b.dataset.delall){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='ほんとうに？ もういちど';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='🗑 ぜんぶ けす';}},3500);return;}mailDelete(ms);}};return;}
   if(PH.view==='album'){s.innerHTML=bar+`<div class="phh"><button data-bk="home">◀</button>🖼️ アルバム</div><div class="alb" id="albg"><p style="grid-column:1/4;text-align:center">よみこみちゅう…</p></div>`;
     photoList().then(L=>{const g=$('#albg');if(!g)return;g.innerHTML=L.length?L.map(p=>`<img data-ph="${p.id}" src="${p.data}">`).join(''):'<p style="grid-column:1/4;text-align:center;padding:20px">まだ しゃしんが ないよ<br>📷 カメラで とろう！</p>';});
     s.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.bk){openPhone(b.dataset.bk);return;}const im=e.target.closest('[data-ph]');if(im)photoView(+im.dataset.ph,im.src);};return;}}
@@ -3586,22 +3588,30 @@ function callTaxi(){if(DRIVE||RIDE||BOAT){toast('いまは よべないよ');ret
 // ---------- メール ----------
 const MAILSRV=()=>!!(window.KK_CONFIG&&window.KK_CONFIG.url);
 {const prev=net.send;net.send=function(ev,p){if(ev==='p'&&p){p.pid=SAVE.pid;}return prev.call(net,ev,p);};}
-{const _r=net.recv;net.recv=function(ev,p){if(ev==='mail'){if(p&&p.to===SAVE.pid)mailIncoming(p);return;}const r=_r.call(net,ev,p);if(ev==='p'&&p&&p.pid){const o=OTHERS.get(p.id);if(o){o.pid=p.pid;PH.names[p.pid]=p.n;}}return r;};}
+{const _r=net.recv;net.recv=function(ev,p){if(ev==='maildel'){if(p&&p.to===SAVE.pid&&Array.isArray(p.ids)){let n=0;SAVE.mailDel=SAVE.mailDel||{};for(const id of p.ids){const m=PH.list.find(x=>String(x.id)===String(id)&&(x.from===p.from||x.to===p.from));if(m){SAVE.mailDel[m.id]=1;n++;}}
+      if(n){if(!MAILSRV())SAVE.mails=SAVE.mails.filter(x=>!SAVE.mailDel[x.id]);PH.unread=PH.list.filter(x=>x.to===SAVE.pid&&!x.read&&!mailDel(x.id)).length;save();try{if($('#phone').classList.contains('show'))renderPhone();}catch(e){}}}return;}if(ev==='mail'){if(p&&p.to===SAVE.pid)mailIncoming(p);return;}const r=_r.call(net,ev,p);if(ev==='p'&&p&&p.pid){const o=OTHERS.get(p.id);if(o){o.pid=p.pid;PH.names[p.pid]=p.n;}}return r;};}
 function mailContacts(){const m=new Map();for(const [,o] of OTHERS)if(!o.bot&&o.pid)m.set(o.pid,{pid:o.pid,name:o.name||'だれか',on:1});
   for(const x of PH.list){const op=x.from===SAVE.pid?x.to:x.from;if(!m.has(op))m.set(op,{pid:op,name:PH.names[op]||'だれか',on:0});}return [...m.values()];}
-function mailThreads(){const T=new Map();for(const m of PH.list){const op=m.from===SAVE.pid?m.to:m.from;const t=T.get(op)||{pid:op,name:PH.names[op]||'だれか',last:m,un:0};if(m.t>=t.last.t)t.last=m;if(m.to===SAVE.pid&&!m.read)t.un++;T.set(op,t);}return [...T.values()].sort((a,b)=>b.last.t-a.last.t);}
+const mailDel=id=>!!(SAVE.mailDel&&SAVE.mailDel[id]);
+function mailThreads(){const T=new Map();for(const m of PH.list){if(mailDel(m.id))continue;const op=m.from===SAVE.pid?m.to:m.from;const t=T.get(op)||{pid:op,name:PH.names[op]||'だれか',last:m,un:0};if(m.t>=t.last.t)t.last=m;if(m.to===SAVE.pid&&!m.read)t.un++;T.set(op,t);}return [...T.values()].sort((a,b)=>b.last.t-a.last.t);}
 let mailRegT=0;
 async function mailRegister(){if(!MAILSRV()||!SAVE.name)return;const r=await srv('kk_island_me',{p_owner:OWNER,p_pid:SAVE.pid,p_name:SAVE.name});if(r&&r.pid&&r.pid!==SAVE.pid){SAVE.pid=r.pid;save();}}
-async function mailFetch(){if(!MAILSRV()){PH.list=SAVE.mails;PH.unread=PH.list.filter(m=>m.to===SAVE.pid&&!m.read).length;return;}
+async function mailFetch(){if(!MAILSRV()){PH.list=SAVE.mails;PH.unread=PH.list.filter(m=>m.to===SAVE.pid&&!m.read&&!mailDel(m.id)).length;return;}
   const r=await srv('kk_island_mail_list',{p_owner:OWNER});if(Array.isArray(r)){PH.list=r.map(m=>({id:m.id,from:m.from_pid,to:m.to_pid,body:m.body,t:new Date(m.created_at).getTime(),read:m.read}));r.forEach(m=>{if(m.from_name)PH.names[m.from_pid]=m.from_name;if(m.to_name)PH.names[m.to_pid]=m.to_name;});}
   else if(r===null){await mailRegister();}
-  const before=PH.unread;PH.unread=PH.list.filter(m=>m.to===SAVE.pid&&!m.read).length;return PH.unread>before;}
+  const before=PH.unread;PH.unread=PH.list.filter(m=>m.to===SAVE.pid&&!m.read&&!mailDel(m.id)).length;return PH.unread>before;}
 async function mailSend(to,body){body=body.slice(0,200);if(MAILSRV()){const r=await srv('kk_island_mail_send',{p_owner:OWNER,p_to:to,p_body:body});if(!r||!r.ok){toast(r&&r.why==='many'?'メールを おくりすぎ。すこし まってね':'おくれなかった（もういちど ためしてね）');if(!r)mailRegister();return;}net.send('mail',{id:ME.id,to,from:SAVE.pid,n:SAVE.name});await mailFetch();}
   else{const m={id:Date.now(),from:SAVE.pid,to,body,t:Date.now(),read:true};SAVE.mails.push(m);save();PH.list=SAVE.mails;net.send('mail',{id:ME.id,to,from:SAVE.pid,n:SAVE.name,body,mid:m.id});}
   tone(900,1300,.12,'sine',.05);toast('✉️ おくったよ');if(PH.view==='thread')renderPhone();}
-async function mailIncoming(p){if(p.n)PH.names[p.from]=p.n;if(!MAILSRV()){if(!p.body)return;SAVE.mails.push({id:p.mid||Date.now(),from:p.from,to:SAVE.pid,body:p.body,t:Date.now(),read:false});save();PH.list=SAVE.mails;PH.unread=PH.list.filter(m=>m.to===SAVE.pid&&!m.read).length;}
+async function mailIncoming(p){if(p.n)PH.names[p.from]=p.n;if(!MAILSRV()){if(!p.body)return;SAVE.mails.push({id:p.mid||Date.now(),from:p.from,to:SAVE.pid,body:p.body,t:Date.now(),read:false});save();PH.list=SAVE.mails;PH.unread=PH.list.filter(m=>m.to===SAVE.pid&&!m.read&&!mailDel(m.id)).length;}
   else await mailFetch();if(!SAVE.phone)return;tone(1200,1500,.1,'sine',.05);tone(1500,1800,.1,'sine',.05,.15);toast(`✉️ ${p.n||'だれか'}さんから メールが きたよ`);if($('#phone').classList.contains('show')&&(PH.view==='mail'||PH.view==='thread'&&PH.to===p.from))renderPhone();}
-async function mailMarkRead(pid,ids){PH.list.forEach(m=>{if(ids.includes(m.id))m.read=true;});PH.unread=PH.list.filter(m=>m.to===SAVE.pid&&!m.read).length;if(MAILSRV())srv('kk_island_mail_read',{p_owner:OWNER,p_from:pid});else save();}
+function mailDelete(list){if(!list.length)return;SAVE.mailDel=SAVE.mailDel||{};const un=[];for(const m of list){SAVE.mailDel[m.id]=1;if(m.to===SAVE.pid&&!m.read){m.read=true;un.push(m);}}
+  try{const peers=new Map();for(const m of list){const op=m.from===SAVE.pid?m.to:m.from;(peers.get(op)||peers.set(op,[]).get(op)).push(m.id);}for(const [op,ids] of peers)net.send('maildel',{id:ME.id,to:op,from:SAVE.pid,ids});}catch(e){}
+  if(un.length){try{mailMarkRead(un[0].from,un.map(m=>m.id));}catch(e){}}
+  const ks=Object.keys(SAVE.mailDel);if(ks.length>3000)for(const k of ks.slice(0,ks.length-3000))delete SAVE.mailDel[k];
+  if(!MAILSRV()){SAVE.mails=SAVE.mails.filter(m=>!list.some(x=>x.id===m.id));PH.list=SAVE.mails;}
+  PH.unread=PH.list.filter(m=>m.to===SAVE.pid&&!m.read&&!mailDel(m.id)).length;save();sfx.pop();toast('🗑 メールを けしたよ');renderPhone();try{updateHud();}catch(e){}}
+async function mailMarkRead(pid,ids){PH.list.forEach(m=>{if(ids.includes(m.id))m.read=true;});PH.unread=PH.list.filter(m=>m.to===SAVE.pid&&!m.read&&!mailDel(m.id)).length;if(MAILSRV())srv('kk_island_mail_read',{p_owner:OWNER,p_from:pid});else save();}
 setInterval(()=>{if(!me)return;mailRegT--;if(mailRegT<=0){mailRegT=10;mailRegister();}if(SAVE.phone)mailFetch().then(nw=>{if(nw)toast('✉️ あたらしい メールが あるよ');});},30000);
 setTimeout(()=>{if(me){mailRegister().then(()=>mailFetch());}},6000);
 // ---------- カメラ ----------
@@ -5698,6 +5708,15 @@ function blastUi(){const pill=$('#blastp'),b=$('#blastb');if(!pill||!b)return;
       if(k==='get'){const o2=O[f.id];if(!o2)return;const a=Math.floor(Math.min(FCAP,(Date.now()-o2.t)/3.6e6)*inc);if(a<1){toast('まだ うりあげが ないよ');return;}
         const t=Math.ceil(a*FTAX);depSet(depBal()+(a-t));o2.t=Date.now();save();updateHud();sfx.coin();toast(`📒 つうちょうに ${(a-t).toLocaleString()}コイン はいった（ぜいきん ${t.toLocaleString()}）`);facMenu(f,r);}};}
   for(const n of ['tokyoTownAction','osAction','hawAction']){try{const w=wrap(n);if(w){if(n==='tokyoTownAction')tokyoTownAction=w;else if(n==='osAction')osAction=w;else hawAction=w;}}catch(e){}}
+}
+// ===== せんしゃの ほうだんで りようしゃ・しょくいんの いえも ふっとばす（いえ・かぐ・コインは なくならない。しばらくすると なおる） =====
+{
+  const TBR=10,TBMS=10*60*1000; // はんけい10m ／ 10ぷんで なおる
+  const carve=(x,y,z)=>{const R0=BZ.R,M0=BZ.ms;BZ.R=TBR;BZ.ms=TBMS;try{return bombCarve(new THREE.Vector3(x,y,z));}catch(e){return 0;}finally{BZ.R=R0;BZ.ms=M0;}};
+  let TKF=false;
+  {const _e=wpExpl;wpExpl=function(pt){const r=_e.apply(this,arguments);if(TKF&&pt){TKF=false;const n=carve(pt.x,pt.y,pt.z);try{net.send('tboom',{id:ME.id,x:+pt.x.toFixed(1),y:+pt.y.toFixed(1),z:+pt.z.toFixed(1)});}catch(e){}if(n)try{snMsg('🏚️ いえが こわれた！',1000);}catch(e){}}return r;};}
+  {const _t=tankFire;tankFire=function(){TKF=true;try{return _t.apply(this,arguments);}finally{TKF=false;}};}
+  const _rv2=net.recv;net.recv=function(ev,p){if(ev==='tboom'){if(p&&isFinite(p.x)&&isFinite(p.z)&&Math.hypot(p.x-P.x,p.z-P.z)<400)carve(+p.x,+p.y||0,+p.z);return;}return _rv2.call(net,ev,p);};
 }
 if(isBanned())showBan();
 
