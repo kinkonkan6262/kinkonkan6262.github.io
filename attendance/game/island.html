@@ -5675,13 +5675,26 @@ function blastUi(){const pill=$('#blastp'),b=$('#blastb');if(!pill||!b)return;
     const w=function(){const r=orig.apply(this,arguments);if(!r||!r.run){if(!r&&!DRIVE){const t=nearTower();if(t)return{label:t.n,run:()=>facMenu(t,{run:()=>toast('ビルの なかには はいれないよ（オーナーには なれるよ）')})};}return r;}const f=nearFac();if(!f)return r;
       return{label:r.label,run:()=>facMenu(f,r)};};
     return w;};
-  function facMenu(f,r){const O=own(),o=O[f.id],pr=priceOf(f),inc=Math.round(pr/200);
-    if(!o){shopPanel('🏢 '+f.n,`<p class="sm">この しせつを <b>かって オーナー</b> に なれるよ。まいじかん うりあげが たまるよ（${FCAP}じかんぶん まで）。うりあげは ぜいきん ${FTAX*100}% を ひいて、<b>じぶんの つうちょう（ぎんこうの ちょきん）</b>に はいるよ。</p><div class="shop"><button data-fb="buy">💰 かう<small>${pr.toLocaleString()}コイン ／ 1じかん ${inc.toLocaleString()}コイン</small></button><button data-fb="in">🚪 ふつうに はいる</button></div>`);}
+  const incOf=id=>{const O=own();return O[id]?(O[id].inc||0):0;};
+  // まえに かった たてもの（inc が ない）の うりあげを あとから もとめる
+  const resolveInc=id=>{try{const rd=x=>Math.round(x);
+    if(id.startsWith('T:')){const c=id[2];for(const t of towersOf(c,null))if('T:'+c+rd(t.x)+','+rd(t.z)===id)return Math.round(Math.max(60000000,Math.round(t.h)*2000000)/200);return 0;}
+    const list=id[0]==='t'?TT.doors:id[0]==='o'?OS.doors:null;
+    if(list){for(const d of list)if(id===id[0]+':'+rd(d.x)+','+rd(d.z))return Math.round(priceOf({k:d.k})/200);return 0;}
+    if(id==='h:hotel')return Math.round(priceOf({k:'hotel'})/200);
+    for(const s of HWX.shops)if(id==='h:'+rd(s.x)+','+rd(s.z))return Math.round(priceOf({k:s.kind||'shop'})/200);}catch(e){}return 0;};
+  function sweep(quiet){const O=own();for(const id in O){if(!O[id].inc){const v=resolveInc(id);if(v)O[id].inc=v;}}let tot=0,tax=0,n=0;const now=Date.now();
+    for(const id in O){const o=O[id];const inc=o.inc;if(!inc)continue;const hrs=Math.min(FCAP,(now-o.t)/3.6e6);const a=Math.floor(hrs*inc);if(a<1)continue;
+      const t=Math.ceil(a*FTAX);tot+=a-t;tax+=t;n++;o.t=hrs>=FCAP?now:o.t+(a/inc)*3.6e6;}
+    if(tot>0){depSet(depBal()+tot);save();try{updateHud();}catch(e){}if(!quiet)toast(`📒 じどうふりこみ：${n}けんの うりあげ ${tot.toLocaleString()}コインが つうちょうに はいったよ`);}return tot;}
+  setTimeout(()=>sweep(false),6000);setInterval(()=>sweep(true),60000);
+  function facMenu(f,r){sweep(true);const O=own(),o=O[f.id],pr=priceOf(f),inc=Math.round(pr/200);if(o&&!o.inc)o.inc=inc;
+    if(!o){shopPanel('🏢 '+f.n,`<p class="sm">この しせつを <b>かって オーナー</b> に なれるよ。まいじかん うりあげが たまるよ（${FCAP}じかんぶん まで）。うりあげは ぜいきん ${FTAX*100}% を ひいて、<b>じどうで じぶんの つうちょう（ぎんこうの ちょきん）</b>に ふりこまれるよ。</p><div class="shop"><button data-fb="buy">💰 かう<small>${pr.toLocaleString()}コイン ／ 1じかん ${inc.toLocaleString()}コイン</small></button><button data-fb="in">🚪 ふつうに はいる</button></div>`);}
     else{const hrs=Math.min(FCAP,(Date.now()-o.t)/3.6e6),amt=Math.floor(hrs*inc),tax=Math.ceil(amt*FTAX);
-      shopPanel('🏢 '+f.n+'（あなたの しせつ）',`<p class="sm">たまった うりあげ：<b>${amt.toLocaleString()}</b>コイン（ぜいきん ${tax.toLocaleString()}）<br>つうちょうに はいるよ（いまの ちょきん ${depBal().toLocaleString()}）</p><div class="shop"><button data-fb="get">📒 つうちょうに いれる</button><button data-fb="in">🚪 はいる</button></div>`);}
+      shopPanel('🏢 '+f.n+'（あなたの しせつ）',`<p class="sm">📒 うりあげは <b>じどうで つうちょうに ふりこみ</b>（1じかん ${inc.toLocaleString()}コイン、ぜいきん ${FTAX*100}%）<br>いまの ちょきん：<b>${depBal().toLocaleString()}</b>コイン</p><div class="shop"><button data-fb="in">🚪 はいる</button></div>`);}
     $('#panel').onclick=e=>{const b=e.target.closest('[data-fb]');if(!b)return;const k=b.dataset.fb;
       if(k==='in'){$('#panel').classList.remove('show');r.run();return;}
-      if(k==='buy'){if(!pay(pr))return;O[f.id]={t:Date.now()};save();sfx.big();bigCard('🏢','オーナーに なった！',f.n.replace(/^\S+\s/,'')+' を かったよ');facMenu(f,r);return;}
+      if(k==='buy'){if(!pay(pr))return;O[f.id]={t:Date.now(),inc:inc};save();sfx.big();bigCard('🏢','オーナーに なった！',f.n.replace(/^\S+\s/,'')+' を かったよ');facMenu(f,r);return;}
       if(k==='get'){const o2=O[f.id];if(!o2)return;const a=Math.floor(Math.min(FCAP,(Date.now()-o2.t)/3.6e6)*inc);if(a<1){toast('まだ うりあげが ないよ');return;}
         const t=Math.ceil(a*FTAX);depSet(depBal()+(a-t));o2.t=Date.now();save();updateHud();sfx.coin();toast(`📒 つうちょうに ${(a-t).toLocaleString()}コイン はいった（ぜいきん ${t.toLocaleString()}）`);facMenu(f,r);}};}
   for(const n of ['tokyoTownAction','osAction','hawAction']){try{const w=wrap(n);if(w){if(n==='tokyoTownAction')tokyoTownAction=w;else if(n==='osAction')osAction=w;else hawAction=w;}}catch(e){}}
