@@ -5529,7 +5529,7 @@ function makeBike(m,c){
   if(SAVE.ghost)setTimeout(()=>{try{net.ch&&net.ch.send('bye',{id:ME.id});}catch(e){}},4000);
 }
 // ===== ぜんたい だいばくはつ（1にち ふっきゅう できない） =====
-const BLAST={until:0,cost:500000};
+const BLAST={until:0,cost:100000000000};
 function blastLeft(){return Math.max(0,BLAST.until-Date.now());}
 function blastActive(){return blastLeft()>0;}
 function blastFmt(){const m=Math.ceil(blastLeft()/60000);return m>=60?Math.floor(m/60)+'じかん '+(m%60)+'ふん':m+'ふん';}
