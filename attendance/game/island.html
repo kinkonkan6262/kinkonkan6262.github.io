@@ -5596,11 +5596,11 @@ function blastUi(){const pill=$('#blastp'),b=$('#blastb');if(!pill||!b)return;
   let cd=0,immune=0,downT=null;
   const down=()=>{
     if(downT||Date.now()<immune||SAVE.ghost||INDOOR||DRIVE||RIDE)return;
-    immune=Date.now()+16000; // たてつづけには やられない
+    immune=Date.now()+76000; // たてつづけには やられない
     const was=BLOCK;BLOCK=true;let n=0;
     try{bubble(meObj,'いたっ！');emote(meObj,'oops');tone(300,80,.3,'square',.08);}catch(e){}
     downT=setInterval(()=>{n++;try{meObj.rotation.x=-1.45;}catch(e){}
-      if(n>=70){clearInterval(downT);downT=null;try{meObj.rotation.x=0;}catch(e){}if(!TALK)BLOCK=was&&TALK?true:false;}},50);
+      if(n>=1200){clearInterval(downT);downT=null;try{meObj.rotation.x=0;}catch(e){}if(!TALK)BLOCK=was&&TALK?true:false;}},50);
   };
   b.onclick=()=>{
     if(Date.now()<cd)return;if(INDOOR||DRIVE||RIDE||downT){return;}
@@ -5612,6 +5612,44 @@ function blastUi(){const pill=$('#blastp'),b=$('#blastb');if(!pill||!b)return;
     try{emote(best[1].g,'oops');bubble(best[1].g,'いたっ！');}catch(e){}
     toast('🔨 '+(best[1].name||'だれか')+'さんを たおした！');};
   const _rv=net.recv;net.recv=function(ev,p){if(ev==='hit'){if(p&&p.to===ME.id)down();return;}return _rv.call(net,ev,p);};
+}
+// ===== マシンガン・せんとうき（プレイヤーを たおす。たおれる だけ。コインや いえは へらない） =====
+{
+  const st=document.createElement('style');
+  st.textContent='#mgb,#jgb{position:absolute;width:56px;height:56px;border-radius:50%;border:3px solid #c92a2a;font-size:26px;box-shadow:0 3px 0 rgba(0,0,0,.12);padding:0;background:#ffc9c9}#mgb{left:142px;bottom:calc(240px + env(safe-area-inset-bottom));z-index:6}#jgb{right:14px;bottom:calc(200px + env(safe-area-inset-bottom));z-index:60;display:none;width:72px;height:72px;font-size:32px}';
+  document.head.appendChild(st);
+  const mg=document.createElement('button');mg.id='mgb';mg.textContent='🔫';mg.title='マシンガン';document.body.appendChild(mg);
+  const jg=document.createElement('button');jg.id='jgb';jg.textContent='💥';jg.title='きかんほう';document.body.appendChild(jg);
+  let cdM=0,cdJ=0;
+  const tracer=(x1,y1,z1,x2,y2,z2,col)=>{try{const dx=x2-x1,dy=y2-y1,dz=z2-z1,L=Math.hypot(dx,dy,dz);
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,L,5),new THREE.MeshBasicMaterial({color:col||0xffe066}));
+    m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx,dy,dz).normalize());scene.add(m);setTimeout(()=>{scene.remove(m);m.geometry.dispose();m.material.dispose();},140);}catch(e){}};
+  // まえの むきに いる いちばん ちかい プレイヤー
+  const pick=(fx,fz,ox,oz,range,cos)=>{let best=null,bd=range;for(const [id,o] of OTHERS){if(o.bot)continue;const dx=o.x-ox,dz=o.z-oz,d=Math.hypot(dx,dz);if(d<.5||d>bd)continue;if((dx*fx+dz*fz)/d<cos)continue;bd=d;best=[id,o];}return best;};
+  const burst=(n,gap,fn)=>{for(let i=0;i<n;i++)setTimeout(fn,i*gap);};
+  const sound=()=>{try{noiseHit(.08,900,.05);tone(180,90,.05,'square',.05);}catch(e){}};
+  mg.onclick=()=>{
+    if(Date.now()<cdM)return;if(SAVE.ghost){toast('とうめいの ときは うてないよ');return;}
+    if(INDOOR||DRIVE||RIDE){toast('ここでは うてないよ');return;}
+    cdM=Date.now()+900;const fx=Math.sin(P.r),fz=Math.cos(P.r),y=(meObj?meObj.position.y:0)+1.3;
+    const best=pick(fx,fz,P.x,P.z,16,.82);
+    burst(6,70,()=>{sound();const ex=best?best[1].x:P.x+fx*16,ez=best?best[1].z:P.z+fz*16;tracer(P.x+fx*.8,y,P.z+fz*.8,ex+(Math.random()-.5)*.6,y-.2,ez+(Math.random()-.5)*.6);});
+    try{emote(meObj,'oops');}catch(e){}
+    if(!best){toast('🔫 ちかくに あいてが いないよ');return;}
+    try{net.send('hit',{id:ME.id,to:best[0],k:'mg'});}catch(e){}
+    try{emote(best[1].g,'oops');bubble(best[1].g,'うわぁ！');}catch(e){}
+    toast('🔫 '+(best[1].name||'だれか')+'さんを たおした！');};
+  jg.onclick=()=>{
+    if(!JET||JET.ph!=='fly'||Date.now()<cdJ)return;if(SAVE.ghost){toast('とうめいの ときは うてないよ');return;}
+    cdJ=Date.now()+1200;const cp=Math.cos(JET.pitch),fx=Math.sin(JET.yaw)*cp,fz=Math.cos(JET.yaw)*cp;
+    const best=pick(Math.sin(JET.yaw),Math.cos(JET.yaw),JET.x,JET.z,160,.9);
+    burst(8,60,()=>{sound();const t=best?[best[1].x,.8,best[1].z]:[JET.x+fx*120,JET.y-4,JET.z+fz*120];
+      tracer(JET.x+fx*3-Math.cos(JET.yaw)*1.4,JET.y-.5,JET.z+fz*3+Math.sin(JET.yaw)*1.4,t[0],t[1],t[2],0xff9f43);tracer(JET.x+fx*3+Math.cos(JET.yaw)*1.4,JET.y-.5,JET.z+fz*3-Math.sin(JET.yaw)*1.4,t[0],t[1],t[2],0xff9f43);});
+    if(!best){toast('💥 まえに あいてが いないよ（じめんの ひとを ねらってね）');return;}
+    try{net.send('hit',{id:ME.id,to:best[0],k:'jet'});}catch(e){}
+    try{emote(best[1].g,'oops');bubble(best[1].g,'ひゃあ！');}catch(e){}
+    toast('💥 '+(best[1].name||'だれか')+'さんを たおした！');};
+  setInterval(()=>{jg.style.display=(JET&&JET.ph==='fly')?'block':'none';},300);
 }
 if(isBanned())showBan();
 
