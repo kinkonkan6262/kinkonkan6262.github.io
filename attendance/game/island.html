@@ -4182,7 +4182,7 @@ function buildTokyo(){if(TKX.built)return;TKX.built=1;const G=new THREE.Group();
   const mt=tkWinTex(false),me=tkWinTex(true);const mats=[0xd0d4da,0x9fc3e6,0xe3d5bf,0x8f98a8].map(c=>new THREE.MeshLambertMaterial({color:c,map:mt,emissive:0xffffff,emissiveMap:me,emissiveIntensity:.4}));
   const tower=(x,z,w,d,h,mi,solid=true)=>{const g=new THREE.BoxGeometry(w,h,d);const uv=g.attributes.uv;
     for(let f=0;f<6;f++){const ext=f<2?d:w;for(let v=0;v<4;v++){const i=f*4+v;if(f===2||f===3)uv.setXY(i,.01,.01);else uv.setXY(i,uv.getX(i)*ext/10,uv.getY(i)*h/16);}}
-    const m=new THREE.Mesh(g,mats[mi%4]);m.position.set(TK.x+x,h/2+.3,TK.z+z);G.add(m);if(solid)addSolid(TK.x+x,TK.z+z,Math.max(w,d)/2*1.05);return m;};
+    const m=new THREE.Mesh(g,mats[mi%4]);m.position.set(TK.x+x,h/2+.3,TK.z+z);G.add(m);(window.__TWR=window.__TWR||{t:[],o:[]}).t.push({x:TK.x+x,z:TK.z+z,w,d,h});if(solid)addSolid(TK.x+x,TK.z+z,Math.max(w,d)/2*1.05);return m;};
   const flat=(w,d,c,x,z,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.06,d),lam(c));m.position.set(TK.x+x,y,TK.z+z);m.receiveShadow=true;G.add(m);return m;};
   flat(TK.hw*2,TK.hd*2,0x9aa0a8,0,0,.3);flat(12,TK.hd*2,0x3b3f46,0,0,.34);flat(2,TK.hd*2,0xc4c8cf,-7,0,.35);flat(2,TK.hd*2,0xc4c8cf,7,0,.35);
   flat(26,TK.hd*2-6,0x8fc66f,21,0,.33);flat(14,TK.hd*2-6,0x8fc66f,-14,0,.33);flat(86,TK.hd*2-6,0xa9d98a,-75,0,.33);
@@ -4704,7 +4704,7 @@ for(let r=0;r<3;r++)for(let c=0;c<3;c++){const z=OSK.z-70+r*24;{const L={i:600+r
 function osBuild(){if(OSX.built)return;OSX.built=1;const G=new THREE.Group();scene.add(G);OSX.g=G;const X=OSK.x,Z=OSK.z;
   const mt=tkWinTex(false),me=tkWinTex(true);const mats=[0xd0d4da,0x9fc3e6,0xe3d5bf,0x8f98a8].map(c=>new THREE.MeshLambertMaterial({color:c,map:mt,emissive:0xffffff,emissiveMap:me,emissiveIntensity:.4}));
   const tower=(x,z,w,d,h,mi,solid=true,mat)=>{const g=new THREE.BoxGeometry(w,h,d);const uv=g.attributes.uv;for(let f=0;f<6;f++){const ext=f<2?d:w;for(let v=0;v<4;v++){const i=f*4+v;if(f===2||f===3)uv.setXY(i,.01,.01);else uv.setXY(i,uv.getX(i)*ext/10,uv.getY(i)*h/16);}}
-    const m=new THREE.Mesh(g,mat||mats[Math.abs(mi)%4]);m.position.set(X+x,h/2+.3,Z+z);G.add(m);if(solid){const n=Math.max(1,Math.round(Math.max(w,d)/Math.min(w,d)));const r=Math.min(w,d)/2*1.02;for(let k=0;k<n;k++){const o=(k-(n-1)/2)*Math.min(w,d);if(w>=d)addSolid(X+x+o,Z+z,r);else addSolid(X+x,Z+z+o,r);}}return m;};
+    const m=new THREE.Mesh(g,mat||mats[Math.abs(mi)%4]);m.position.set(X+x,h/2+.3,Z+z);G.add(m);(window.__TWR=window.__TWR||{t:[],o:[]}).o.push({x:X+x,z:Z+z,w,d,h});if(solid){const n=Math.max(1,Math.round(Math.max(w,d)/Math.min(w,d)));const r=Math.min(w,d)/2*1.02;for(let k=0;k<n;k++){const o=(k-(n-1)/2)*Math.min(w,d);if(w>=d)addSolid(X+x+o,Z+z,r);else addSolid(X+x,Z+z+o,r);}}return m;};
   const flat=(w,d,c,x,z,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.06,d),lam(c));m.position.set(X+x,y,Z+z);m.receiveShadow=true;G.add(m);return m;};
   const sea=new THREE.Mesh(new THREE.PlaneGeometry(1800,1500),new THREE.MeshLambertMaterial({color:0x2b8fd6}));sea.rotation.x=-Math.PI/2;sea.position.set(X,-.6,Z);G.add(sea);
   flat(OSK.hw*2,OSK.hd*2,0x9aa0a8,0,0,.3);flat(12,OSK.hd*2,0x3b3f46,0,0,.34);flat(2,OSK.hd*2,0xc4c8cf,-7,0,.35);flat(2,OSK.hd*2,0xc4c8cf,7,0,.35);
@@ -5650,6 +5650,41 @@ function blastUi(){const pill=$('#blastp'),b=$('#blastb');if(!pill||!b)return;
     try{emote(best[1].g,'oops');bubble(best[1].g,'ひゃあ！');}catch(e){}
     toast('💥 '+(best[1].name||'だれか')+'さんを たおした！');};
   setInterval(()=>{jg.style.display=(JET&&JET.ph==='fly')?'block':'none';},300);
+}
+// ===== とうきょう・おおさか・ハワイの しょうぎょうしせつを かえる（りようしゃも しょくいんも みんな かえる） =====
+{
+  const BIGK=['condo','bank','stock','dept','pachi','city','port','hotel'];
+  const priceOf=f=>f.price||(BIGK.includes(f.k)?50000000:10000000);
+  const FTAX=.10,FCAP=24;
+  const own=()=>(SAVE.fac=SAVE.fac||{});
+  const nearFac=()=>{
+    if(inTokyo(P.x,P.z)){for(const d of TT.doors)if(Math.hypot(P.x-d.x,P.z-d.z)<2.8)return{id:'t:'+Math.round(d.x)+','+Math.round(d.z),k:d.k,n:`${d.e} ${d.n}`};}
+    else if(inOsaka(P.x,P.z)){for(const d of OS.doors)if(Math.hypot(P.x-d.x,P.z-d.z)<3)return{id:'o:'+Math.round(d.x)+','+Math.round(d.z),k:d.k,n:`${d.e} ${d.n}`};}
+    else if(inHawaii(P.x,P.z)){for(const s of HWX.shops)if(Math.hypot(P.x-s.x,P.z-s.z)<2.6)return{id:'h:'+Math.round(s.x)+','+Math.round(s.z),k:s.kind||'shop',n:(s.n||'🏝️ おみせ')};
+      if(Math.hypot(P.x-HWX.hotel.x,P.z-HWX.hotel.z)<3.5)return{id:'h:hotel',k:'hotel',n:'🌺 ホテル'};}
+    return null;};
+  // こうそうビル（オフィス・タワーマンション）：まちに ある おおきな ビルを ぜんぶ かえる
+  const TW={};
+  const towersOf=(city,G)=>{if(TW[city])return TW[city];const src=((window.__TWR||{})[city])||[];const L=src.filter(t=>t.h>=20&&t.w>=12&&t.d>=5&&t.w<=60).map(t=>({x:t.x,z:t.z,w:t.w,d:t.d,h:t.h}));
+    L.sort((a,b)=>a.x-b.x||a.z-b.z);L.forEach((t,i)=>{t.i=i;});return TW[city]=L;};
+  const nearTower=()=>{let city=null,G=null;if(inTokyo(P.x,P.z)){city='t';}else if(inOsaka(P.x,P.z)){city='o';}else return null;
+    for(const t of towersOf(city,G)){const dx=Math.max(Math.abs(P.x-t.x)-t.w/2,0),dz=Math.max(Math.abs(P.z-t.z)-t.d/2,0);if(Math.hypot(dx,dz)<3.5){
+      const mans=t.i%3===2;return{id:'T:'+city+Math.round(t.x)+','+Math.round(t.z),k:'tower',n:(mans?'🏙️ タワーマンション ':'🏢 オフィスビル ')+Math.round(t.h)+'m',price:Math.max(60000000,Math.round(t.h)*2000000)};}}
+    return null;};
+  const wrap=(name)=>{const orig=eval(name);if(typeof orig!=='function')return;
+    const w=function(){const r=orig.apply(this,arguments);if(!r||!r.run){if(!r&&!DRIVE){const t=nearTower();if(t)return{label:t.n,run:()=>facMenu(t,{run:()=>toast('ビルの なかには はいれないよ（オーナーには なれるよ）')})};}return r;}const f=nearFac();if(!f)return r;
+      return{label:r.label,run:()=>facMenu(f,r)};};
+    return w;};
+  function facMenu(f,r){const O=own(),o=O[f.id],pr=priceOf(f),inc=Math.round(pr/200);
+    if(!o){shopPanel('🏢 '+f.n,`<p class="sm">この しせつを <b>かって オーナー</b> に なれるよ。まいじかん うりあげが たまるよ（${FCAP}じかんぶん まで）。うけとるとき ぜいきん ${FTAX*100}% を おさめるよ。</p><div class="shop"><button data-fb="buy">💰 かう<small>${pr.toLocaleString()}コイン ／ 1じかん ${inc.toLocaleString()}コイン</small></button><button data-fb="in">🚪 ふつうに はいる</button></div>`);}
+    else{const hrs=Math.min(FCAP,(Date.now()-o.t)/3.6e6),amt=Math.floor(hrs*inc),tax=Math.ceil(amt*FTAX);
+      shopPanel('🏢 '+f.n+'（あなたの しせつ）',`<p class="sm">たまった うりあげ：<b>${amt.toLocaleString()}</b>コイン（ぜいきん ${tax.toLocaleString()}）</p><div class="shop"><button data-fb="get">💴 うけとる</button><button data-fb="in">🚪 はいる</button></div>`);}
+    $('#panel').onclick=e=>{const b=e.target.closest('[data-fb]');if(!b)return;const k=b.dataset.fb;
+      if(k==='in'){$('#panel').classList.remove('show');r.run();return;}
+      if(k==='buy'){if(!pay(pr))return;O[f.id]={t:Date.now()};save();sfx.big();bigCard('🏢','オーナーに なった！',f.n.replace(/^\S+\s/,'')+' を かったよ');facMenu(f,r);return;}
+      if(k==='get'){const o2=O[f.id];if(!o2)return;const a=Math.floor(Math.min(FCAP,(Date.now()-o2.t)/3.6e6)*inc);if(a<1){toast('まだ うりあげが ないよ');return;}
+        const t=Math.ceil(a*FTAX);SAVE.coins+=a-t;o2.t=Date.now();save();updateHud();sfx.coin();toast(`💴 ${(a-t).toLocaleString()}コイン うけとった（ぜいきん ${t.toLocaleString()}）`);facMenu(f,r);}};}
+  for(const n of ['tokyoTownAction','osAction','hawAction']){try{const w=wrap(n);if(w){if(n==='tokyoTownAction')tokyoTownAction=w;else if(n==='osAction')osAction=w;else hawAction=w;}}catch(e){}}
 }
 if(isBanned())showBan();
 
