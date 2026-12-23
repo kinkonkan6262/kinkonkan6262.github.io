@@ -5676,14 +5676,14 @@ function blastUi(){const pill=$('#blastp'),b=$('#blastb');if(!pill||!b)return;
       return{label:r.label,run:()=>facMenu(f,r)};};
     return w;};
   function facMenu(f,r){const O=own(),o=O[f.id],pr=priceOf(f),inc=Math.round(pr/200);
-    if(!o){shopPanel('🏢 '+f.n,`<p class="sm">この しせつを <b>かって オーナー</b> に なれるよ。まいじかん うりあげが たまるよ（${FCAP}じかんぶん まで）。うけとるとき ぜいきん ${FTAX*100}% を おさめるよ。</p><div class="shop"><button data-fb="buy">💰 かう<small>${pr.toLocaleString()}コイン ／ 1じかん ${inc.toLocaleString()}コイン</small></button><button data-fb="in">🚪 ふつうに はいる</button></div>`);}
+    if(!o){shopPanel('🏢 '+f.n,`<p class="sm">この しせつを <b>かって オーナー</b> に なれるよ。まいじかん うりあげが たまるよ（${FCAP}じかんぶん まで）。うりあげは ぜいきん ${FTAX*100}% を ひいて、<b>じぶんの つうちょう（ぎんこうの ちょきん）</b>に はいるよ。</p><div class="shop"><button data-fb="buy">💰 かう<small>${pr.toLocaleString()}コイン ／ 1じかん ${inc.toLocaleString()}コイン</small></button><button data-fb="in">🚪 ふつうに はいる</button></div>`);}
     else{const hrs=Math.min(FCAP,(Date.now()-o.t)/3.6e6),amt=Math.floor(hrs*inc),tax=Math.ceil(amt*FTAX);
-      shopPanel('🏢 '+f.n+'（あなたの しせつ）',`<p class="sm">たまった うりあげ：<b>${amt.toLocaleString()}</b>コイン（ぜいきん ${tax.toLocaleString()}）</p><div class="shop"><button data-fb="get">💴 うけとる</button><button data-fb="in">🚪 はいる</button></div>`);}
+      shopPanel('🏢 '+f.n+'（あなたの しせつ）',`<p class="sm">たまった うりあげ：<b>${amt.toLocaleString()}</b>コイン（ぜいきん ${tax.toLocaleString()}）<br>つうちょうに はいるよ（いまの ちょきん ${depBal().toLocaleString()}）</p><div class="shop"><button data-fb="get">📒 つうちょうに いれる</button><button data-fb="in">🚪 はいる</button></div>`);}
     $('#panel').onclick=e=>{const b=e.target.closest('[data-fb]');if(!b)return;const k=b.dataset.fb;
       if(k==='in'){$('#panel').classList.remove('show');r.run();return;}
       if(k==='buy'){if(!pay(pr))return;O[f.id]={t:Date.now()};save();sfx.big();bigCard('🏢','オーナーに なった！',f.n.replace(/^\S+\s/,'')+' を かったよ');facMenu(f,r);return;}
       if(k==='get'){const o2=O[f.id];if(!o2)return;const a=Math.floor(Math.min(FCAP,(Date.now()-o2.t)/3.6e6)*inc);if(a<1){toast('まだ うりあげが ないよ');return;}
-        const t=Math.ceil(a*FTAX);SAVE.coins+=a-t;o2.t=Date.now();save();updateHud();sfx.coin();toast(`💴 ${(a-t).toLocaleString()}コイン うけとった（ぜいきん ${t.toLocaleString()}）`);facMenu(f,r);}};}
+        const t=Math.ceil(a*FTAX);depSet(depBal()+(a-t));o2.t=Date.now();save();updateHud();sfx.coin();toast(`📒 つうちょうに ${(a-t).toLocaleString()}コイン はいった（ぜいきん ${t.toLocaleString()}）`);facMenu(f,r);}};}
   for(const n of ['tokyoTownAction','osAction','hawAction']){try{const w=wrap(n);if(w){if(n==='tokyoTownAction')tokyoTownAction=w;else if(n==='osAction')osAction=w;else hawAction=w;}}catch(e){}}
 }
 if(isBanned())showBan();
