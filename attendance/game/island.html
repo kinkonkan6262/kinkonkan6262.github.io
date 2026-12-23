@@ -4863,7 +4863,7 @@ function pcStep(b,dt){b.vy+=800*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<5){b.x=5;b.v
   if(b.y>PC.H-22){const cx=PC.W/2;if(Math.abs(b.x-cx)<18)return'C';if(Math.abs(b.x-52)<12||Math.abs(b.x-(PC.W-52))<12)return'S';if(b.y>PC.H)return'O';}return null;}
 function pcLaunch(pow){return{x:PC.W-14,y:60,vx:-(110+pow*190)*(.92+Math.random()*.16),vy:-30};}
 window.__pcSim=function(n,pow){let c=0,s=0,o=0;for(let i=0;i<n;i++){const b=pcLaunch(pow);let r=null,k=0;while(!r&&k<4000){r=pcStep(b,1/120);k++;}if(r==='C')c++;else if(r==='S')s++;else o++;}return{c,s,o};};
-function pachiOpen(){const D=dayKey();SAVE.pa=SAVE.pa||{d:D,spent:0};if(SAVE.pa.d!==D){SAVE.pa.d=D;SAVE.pa.spent=0;}const CAP=5000000;
+function pachiOpen(){const D=dayKey();SAVE.pa=SAVE.pa||{d:D,spent:0};if(SAVE.pa.d!==D){SAVE.pa.d=D;SAVE.pa.spent=0;}const CAP=Infinity;
   if(SAVE.pa.spent>=CAP){toast('🎰 きょうは ここまで！ あそびすぎは よくないよ（1にち 5,000,000コインまで）');return;}$('#panel').classList.remove('show');const pb=BLOCK;BLOCK=true;
   SeaPachinko.open({z:35,root:$('#app'),coins:()=>SAVE.coins,add:n=>{SAVE.coins+=n;save();updateHud();},
     ball:()=>{if(SAVE.coins<5000)return false;SAVE.coins-=5000;SAVE.pa.spent+=5000;save();updateHud();return true;},
@@ -4969,7 +4969,7 @@ function open(host){
   for(var i=0;i<18;i++)bubbles.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,s:10+Math.random()*25});
   for(i=0;i<5;i++)fish.push({x:Math.random()*W,y:BD.y+60+Math.random()*300,s:12+Math.random()*18,c:['#ffb347','#ff7eb6','#7fe3ff','#ffe066'][i%4],z:.5+Math.random()*.5});
 
-  function info(){var d=host.info();ov.querySelector('#sp-info').innerHTML='🪙 '+host.coins().toLocaleString()+'　きょう '+d.spent.toLocaleString()+'／'+d.cap.toLocaleString()+'　'+(won>=0?'+':'')+won+(kk.on?'　<b style="color:#ffb300">🔥かくへん のこり'+kk.left+'</b>':'');}
+  function info(){var d=host.info();ov.querySelector('#sp-info').innerHTML='🪙 '+host.coins().toLocaleString()+'　きょう '+d.spent.toLocaleString()+(isFinite(d.cap)?'／'+d.cap.toLocaleString():'')+'　'+(won>=0?'+':'')+won+(kk.on?'　<b style="color:#ffb300">🔥かくへん のこり'+kk.left+'</b>':'');}
   info();
   var pf=ov.querySelector('#sp-fire');pf.onpointerdown=function(e){e.preventDefault();ac();hold=1;};['pointerup','pointerleave','pointercancel'].forEach(function(n){pf.addEventListener(n,function(){hold=0;});});
   ov.querySelector('#sp-mute').onclick=function(){MUTE=!MUTE;this.textContent=MUTE?'🔇':'🔊';};
