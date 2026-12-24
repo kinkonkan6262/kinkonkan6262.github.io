@@ -2171,6 +2171,11 @@ function syncKids(owner,list,keyPrefix){const want=new Set();(list||[]).forEach(
 function stepKids(dt){for(const [,e] of KIDG){const o=e.owner;if(!o)continue;const back=o.r+Math.PI+(e.i-1)*.7,dist=1.6+e.i*.5;const tx=o.x+Math.sin(back)*dist,tz=o.z+Math.cos(back)*dist;const d=Math.hypot(tx-e.x,tz-e.z);
   if(d>30){e.x=tx;e.z=tz;}const mv=d>.4;if(mv){const sp=Math.min(d*2.5,9);e.r=Math.atan2(tx-e.x,tz-e.z);e.x+=Math.sin(e.r)*sp*dt;e.z+=Math.cos(e.r)*sp*dt;}
   e.g.visible=!INDOOR&&!(o.me&&(DRIVE||RIDE));e.g.position.set(e.x,yAt(e.x,e.z),e.z);let dr=e.r-e.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));e.g.rotation.y+=dr*Math.min(1,dt*8);animAvatar(e.g,dt,mv,.5);}}
+// ---------- こどもの どくりつ（20さいで いえを でて ひとりだち） ----------
+function kidsIndep(){const L=SAVE.life;if(!L||!L.kids)return;L.grown=L.grown||[];const out=L.kids.filter(k=>ageOf(k.born)>=20);if(!out.length)return;
+  L.kids=L.kids.filter(k=>!out.includes(k));for(const k of out){k.out=Date.now();L.grown.push(k);}save();
+  const k=out[0];try{bigCard('🎓',`${k.n}が 20さいに なって どくりつ しました！`,'じぶんの いえで ひとりだち。げんきでね！');speak(`${k.n}が どくりつ しました`);[523,659,784,1047].forEach((f,i)=>tone(f,f,.25,'triangle',.07,i*.15));}catch(e){}
+  if(out.length>1)setTimeout(()=>toast(`🎓 ほかに ${out.length-1}にんも どくりつ しました`),2500);}
 // ---------- びょうき・けが ----------
 function getSick(k,why){if(SAVE.life.sick)return;const hrs=k==='kega'?12:24;SAVE.life.sick={k,until:Date.now()+hrs*3600000};save();const s=SICK[k];bigCard(s.e,`${s.n}に なっちゃった`,why||'びょういんで みてもらおう（まちの 🏥）');speak(`${s.n}に なりました。びょういんへ いこう`);drawLife();}
 function cure(){SAVE.life.sick=null;save();drawLife();}
@@ -2180,7 +2185,7 @@ function lifeDaily(){const dk=dayKey();if(SAVE.life.sickDay===dk)return;SAVE.lif
 let PROP=null;
 function lifeSend(m){net.send('life',{id:ME.id,u:SAVE.uid,n:SAVE.name,...m});}
 function famHTML(){const L=SAVE.life,a=myAge();
-  return `<div style="background:linear-gradient(135deg,#fff0f6,#e7f5ff);border:3px solid #f783ac;border-radius:18px;padding:10px;text-align:left;font-size:16px;line-height:1.7">👪 <b>かぞく</b><br>じぶん：${esc(SAVE.name)}（${SAVE.ap.sex===1?'おんな':'おとこ'}・${a}さい・${stageOf(a)}）<br>${L.spouse?`💍 はいぐうしゃ：${esc(L.spouse.n)}<br>`:''}${L.kids.length?`👶 こども：${L.kids.map(k=>`${esc(k.n)}（${ageOf(k.born)}さい）`).join('、')}<br>`:''}${L.anc.length?`🕊️ ごせんぞさま：${L.anc.map(x=>`${esc(x.n)}（${x.age}さい）`).join('、')}<br>`:''}${SAVE.life.sick&&Date.now()<SAVE.life.sick.until?`${SICK[SAVE.life.sick.k].e} いま ${SICK[SAVE.life.sick.k].n}<br>`:''}<small>だい${L.gen}せだい ／ しまの 1ねん ＝ ほんものの 1にち</small></div>`;}
+  return `<div style="background:linear-gradient(135deg,#fff0f6,#e7f5ff);border:3px solid #f783ac;border-radius:18px;padding:10px;text-align:left;font-size:16px;line-height:1.7">👪 <b>かぞく</b><br>じぶん：${esc(SAVE.name)}（${SAVE.ap.sex===1?'おんな':'おとこ'}・${a}さい・${stageOf(a)}）<br>${L.spouse?`💍 はいぐうしゃ：${esc(L.spouse.n)}<br>`:''}${L.kids.length?`👶 こども：${L.kids.map(k=>`${esc(k.n)}（${ageOf(k.born)}さい）`).join('、')}<br>`:''}${(L.grown&&L.grown.length)?`🎓 どくりつした こども：${L.grown.map(k=>`${esc(k.n)}（${ageOf(k.born)}さい）`).join('、')}<br>`:''}${L.anc.length?`🕊️ ごせんぞさま：${L.anc.map(x=>`${esc(x.n)}（${x.age}さい）`).join('、')}<br>`:''}${SAVE.life.sick&&Date.now()<SAVE.life.sick.until?`${SICK[SAVE.life.sick.k].e} いま ${SICK[SAVE.life.sick.k].n}<br>`:''}<small>だい${L.gen}せだい ／ しまの 1ねん ＝ ほんものの 1にち</small></div>`;}
 function openFamily(){const L=SAVE.life,a=myAge();
   const cands=[...OTHERS].filter(([id,o])=>!o.bot&&o.u&&!o.sp&&(o.ag==null||o.ag>=18));
   shopPanel('👪 こせき・こんいん まどぐち',`${famHTML()}
@@ -2214,14 +2219,14 @@ function tryBaby(){const L=SAVE.life;if(!L.spouse||L.kids.length>=4||myAge()<18|
 // ---------- ろうすい ----------
 let passing=false;
 function checkAge(){const a=myAge();if(passing||a<SAVE.life.span)return;passing=true;BLOCK=true;
-  const L=SAVE.life;const heirs=L.kids.slice().sort((x,y)=>x.born-y.born);
+  const L=SAVE.life;const heirs=[...L.kids,...(L.grown||[])].sort((x,y)=>x.born-y.born);
   lifeSend({t:'pass'});
   shopPanel('🕊️ てんごくへ',`<div style="font-size:52px">🕊️🌈</div><p style="font-size:19px">${esc(SAVE.name)}さん（${a}さい）は<br>しずかに てんごくへ たびだちました。<br>たくさんの おもいで ありがとう。</p>
    <h3>いえを つぐ ひとを えらんでね</h3>${heirs.length?`<div class="shop">${heirs.map((k,i)=>`<button data-heir="${i}">${k.sex?'👧':'👦'} ${esc(k.n)}<small>${ageOf(k.born)}さい</small></button>`).join('')}</div>`:`<p class="sm">こどもが いないので、しんせきの こが いえを つぎます</p><button class="btn" data-heir="new">👤 しんせきの こ</button>`}<p class="sm">コイン・いえ・かぐ・くるまは そのまま ひきつぐよ</p>`);
   $('#panel').querySelector('#pclose')&&($('#panel').querySelector('#pclose').style.display='none');
   $('#panel').onclick=e=>{const b=e.target.closest('[data-heir]');if(!b)return;L.anc.push({n:SAVE.name,age:a,d:Date.now()});L.spouse=null;
     if(b.dataset.heir==='new'){const sex=Math.random()<.5?0:1;SAVE.ap={...SAVE.ap,sex,hair:Math.floor(Math.random()*4),hairC:Math.floor(Math.random()*6)};L.born=Date.now()-20*YEAR_MS;SAVE.name=SAVE.name.slice(0,4)+'ジュニア';}
-    else{const k=heirs[+b.dataset.heir];L.kids=L.kids.filter(x=>x!==k);SAVE.name=k.n;SAVE.ap={...SAVE.ap,...k.ap,sex:k.sex};L.born=k.born;}
+    else{const k=heirs[+b.dataset.heir];L.kids=L.kids.filter(x=>x!==k);L.grown=(L.grown||[]).filter(x=>x!==k);SAVE.name=k.n;SAVE.ap={...SAVE.ap,...k.ap,sex:k.sex};L.born=k.born;}
     L.gen++;L.span=80+Math.floor(Math.random()*16);L.sick=null;L.lastBaby=0;save();passing=false;BLOCK=false;$('#panel').classList.remove('show');rebuildMe();
     bigCard('🌱',`${SAVE.name}さんが いえを つぎました`,`だい${L.gen}せだいの はじまり`);speak(`${SAVE.name}さんが いえを つぎました`);};}
 function rebuildMe(){if(!meObj)return;SAVE.ap.age=myAge();const pos=meObj.position.clone(),ry=meObj.rotation.y;scene.remove(meObj);meObj=makeAvatar(SAVE.ap,SAVE.name);meObj.position.copy(pos);meObj.rotation.y=ry;scene.add(meObj);drawLife();}
@@ -2232,7 +2237,7 @@ let lifeT=0,lastAge=-1,sickT=0,tripT=0;
 function stepLife(dt,t){if(!me)return;stepKids(dt);
   const L=SAVE.life;syncKids({get x(){return P.x},get z(){return P.z},get r(){return P.r},me:1},L.kids,'me:');
   for(const [id,o] of OTHERS)if(o.kd)syncKids({get x(){return o.cx},get z(){return o.cz},get r(){return o.g.rotation.y}},o.kd,id+':');
-  lifeT+=dt;if(lifeT>20){lifeT=0;const a=myAge();if(a!==lastAge){if(lastAge>=0){SAVE.ap.age=a;rebuildMe();if([6,13,20,65].includes(a))bigCard('🎂',`${a}さいに なった！`,stageOf(a)+'に なったよ');}lastAge=a;}checkAge();lifeDaily();
+  lifeT+=dt;if(lifeT>20){lifeT=0;try{kidsIndep();}catch(e){}const a=myAge();if(a!==lastAge){if(lastAge>=0){SAVE.ap.age=a;rebuildMe();if([6,13,20,65].includes(a))bigCard('🎂',`${a}さいに なった！`,stageOf(a)+'に なったよ');}lastAge=a;}checkAge();lifeDaily();
     if(L.sick&&Date.now()>=L.sick.until){L.sick=null;save();toast('😊 びょうきが なおった！');drawLife();}}
   if(L.sick&&Date.now()<L.sick.until){if(SAVE.en>60)SAVE.en=60;sickT-=dt;if(sickT<=0){sickT=rnd(14,26);bubble(meObj,pick(SICK[L.sick.k].say));}}
   if(P.v>5&&SAVE.en<30&&!L.sick){tripT+=dt;if(tripT>30){tripT=0;if(Math.random()<.25){emote(meObj,'oops');getSick('kega','はしっていて ころんじゃった！');}}}
