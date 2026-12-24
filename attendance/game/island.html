@@ -6671,7 +6671,7 @@ VGW.inHall=inHall;
   // かべの ネオン
   for(const z of[HZ0+.4,HZ1-.4]){for(let k=0;k<10;k++){bx(2,.12,.12,neon([0xff3366,0xffd23a,0x33ccff,0xaa66ff][k%4]),-68+k*4.6+1.5,5.6,z);}}
   // はしら
-  for(const [x,z] of[[-58,-32],[-36,-32],[-58,-20],[-36,-20]]){cyl(.5,.55,6.2,0xd8b050,x,3.5,z);cyl(.7,.7,.4,0x7a5a10,x,.55,z);addSolid(HW.x+x,HW.z+z,.75);}
+  for(const [x,z] of[[-58,-37],[-36,-37],[-58,-17],[-36,-17]]){cyl(.5,.55,6.2,0xd8b050,x,3.5,z);cyl(.7,.7,.4,0x7a5a10,x,.55,z);addSolid(HW.x+x,HW.z+z,.75);}
   // シャンデリア
   for(const [x,z] of[[-58,-26],[-46,-26],[-34,-26],[-46,-37],[-46,-15]]){const r=new THREE.Mesh(new THREE.TorusGeometry(1.1,.07,6,24),neon(0xffe9a8));r.rotation.x=Math.PI/2;r.position.set(HW.x+x,5.4,HW.z+z);VG.add(r);glow(x,5.3,z,5,0xffd08a);}
   // まんなかの メダル もよう・ジャックポット ひょうじ
@@ -6699,7 +6699,7 @@ function mkMachine(idx,kind,lx,lz,ry){const g=new THREE.Group();g.position.set(H
   const m={idx,kind,x:HW.x+lx,z:HW.z+lz,ry,fx:HW.x+lx+Math.sin(ry)*1.25,fz:HW.z+lz+Math.cos(ry)*1.25,pc:cv.getContext('2d'),pt};VGW.m.push(m);plateDraw(m);
   for(const s of[-.35,.35])addSolid(m.x+Math.cos(ry)*s,m.z-Math.sin(ry)*s,.5);return m;}
 {let i=0;const north=['A','A','A','A','B','B','B','B'];north.forEach((k,j)=>mkMachine(i++,k,-65+j*5.6,HZ0+1.5,0));
- const south=['W','W','W','W','W','S','S','S','S','S'];south.forEach((k,j)=>mkMachine(i++,k,-66+j*4.8,HZ1-1.5,Math.PI));}
+ const south=['W','W','W','W','W','S','S','S','S','S'];south.forEach((k,j)=>mkMachine(i++,k,-67.5+j*4.55,-31,0));}
 // ---- ごうかな ベガスの みち・ネオン ----
 {const road=new THREE.Mesh(new THREE.PlaneGeometry(64,6),lam(0x2b2e33));road.rotation.x=-Math.PI/2;road.position.set(HW.x+10,.41,HW.z-27);VG.add(road);for(let x=-20;x<=40;x+=4)bx(2,.02,.25,0xf4e8a0,x,.43,-27);
   for(const z of[-30.8,-23.2])bx(64,.08,1.2,0x9a9aa6,10,.42,z);
