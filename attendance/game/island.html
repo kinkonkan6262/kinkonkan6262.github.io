@@ -6806,7 +6806,7 @@ function vegasStep(dt,t){VGW.t+=dt;if(!inHawaii(P.x,P.z))return;const inH=inHall
   if(d==='tk2os'){_tg('back');const iv=setInterval(()=>{if(!TUN.busy){clearInterval(iv);osGo('osto');}},200);return;}
   if(d==='os2tk'){osGo('osback');const iv=setInterval(()=>{if(!OS.busy){clearInterval(iv);_tg('to');}},200);return;}
   return _tg(d);};}
-{const _td2=taxiDests;taxiDests=function(){const L=_td2();if(inTokyo(P.x,P.z))L.push({n:'🏯 おおさか',tun:'tk2os',f:800});else if(inOsaka(P.x,P.z))L.push({n:'🗼 とうきょう',tun:'os2tk',f:800});return L;};}
+{const _td2=taxiDests;taxiDests=function(){const L=_td2();if(inTokyo(P.x,P.z))L.push({n:'🏯 大阪（おおさか）',tun:'tk2os',f:800});else if(inOsaka(P.x,P.z))L.push({n:'🗼 東京（とうきょう）',tun:'os2tk',f:800});return L;};}
 
 if(isBanned())showBan();
 
