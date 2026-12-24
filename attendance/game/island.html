@@ -3758,7 +3758,7 @@ function buildHawaii(){const G=new THREE.Group();scene.add(G);HWX.g=G;
     const le=new THREE.Mesh(new THREE.TorusGeometry(.3,.07,6,14),lam(pick([0xff8fab,0xffd43b,0xb197fc])));le.rotation.x=Math.PI/2;le.position.y=1.42;HWX.vis.push(a);HWX.tour.push({g:a,x:a.position.x,z:a.position.z,tg:pick(spots),w:rs()*3});}
   mergeStatic(G);}
 // ---------- ひこうき ----------
-function fly(dir,free){if(FL)return;if(dir==='to'&&!free&&!pay(100000))return;if(dir==='back'&&!pay(1000))return;if(typeof TOOL!=='undefined'&&TOOL)setTool(null);
+function fly(dir,free){if(FL)return;if(dir==='to'&&!free&&!pay(100000))return;if(dir==='back'&&!pay(100000))return;if(typeof TOOL!=='undefined'&&TOOL)setTool(null);
   const from=dir==='to'?HWX.planes.home:HWX.planes.haw;FL={dir,ph:'taxi',t0:null,pl:from,p0:from.position.clone(),r0:from.rotation.y};RIDE={k:'plane'};BLOCK=true;meObj.visible=false;sfx.big();
   speak(dir==='to'?'きんこんかん エア、ラスベガスいき、まもなく りりく します':'きんこんかん エア、きんこんかん島いき、まもなく りりく します');if(typeof rideLite==='function')rideLite(true);}
 function flyOverlay(dir,ms){const ov=document.createElement('div');ov.style.cssText='position:absolute;inset:0;z-index:30;overflow:hidden;background:linear-gradient(#3d9bf5,#bfe3ff);transition:opacity .6s;opacity:0';
@@ -3810,7 +3810,7 @@ function hawAction(){if(FL)return{label:'ひこうちゅう ✈️',run:()=>{}};
   if(SURF)return{label:'わざ！ 🏄',run:()=>{if(SURF.jt>0)return;SURF.jt=.8;SURF.score++;tone(600,1100,.15,'triangle',.05);splash(P.x,P.z,10);bubble(meObj,pick(['イェーイ！','くるりん！','やったー！']));}};
   if(onAirport(P.x,P.z)&&(Math.hypot(P.x-(AP.x-34),P.z-(AP.z+10))<6||Math.hypot(P.x-HWX.planes.home.position.x,P.z-HWX.planes.home.position.z)<12))return{label:'✈️ ラスベガスいき 100,000🪙',run:()=>fly('to')};
   if(!inHawaii(P.x,P.z))return null;
-  if(Math.hypot(P.x-HWX.counter.x,P.z-HWX.counter.z)<6||Math.hypot(P.x-HWX.planes.haw.position.x,P.z-HWX.planes.haw.position.z)<12)return{label:'✈️ きんこんかん島いき 1000🪙',run:()=>fly('back')};
+  if(Math.hypot(P.x-HWX.counter.x,P.z-HWX.counter.z)<6||Math.hypot(P.x-HWX.planes.haw.position.x,P.z-HWX.planes.haw.position.z)<12)return{label:'✈️ きんこんかん島いき 100,000🪙',run:()=>fly('back')};
   for(const s of HWX.shops)if(Math.hypot(P.x-s.x,P.z-s.z)<2.6){if(s.kind==='surf')return{label:'🏄 サーフィン 300🪙',run:surfStart};if(s.kind==='tour')return{label:'🚁 かんこうツアー 500🪙',run:tourStart};return{label:s.n,run:()=>hawShop(s)};}
   if(Math.hypot(P.x-HWX.hotel.x,P.z-HWX.hotel.z)<3.5)return{label:'🌺 ホテル',run:hawHotel};
   if(Math.hypot(P.x-HWX.board.x,P.z-HWX.board.z)<3.2)return{label:'🏝️ かんこうきょく',run:hawBoard};
@@ -6799,7 +6799,14 @@ function vegasStep(dt,t){VGW.t+=dt;if(!inHawaii(P.x,P.z))return;const inH=inHall
 }
 
 // ---- タクシーの いきさきに ラスベガス（100,000コイン） ----
-{const _td=taxiDests;taxiDests=function(){const L=_td();if(!inTokyo(P.x,P.z)&&!inOsaka(P.x,P.z)&&!inHawaii(P.x,P.z))L.push({n:'🎰 ラスベガス（ひこうき）',fly:1,f:100000});return L;};}
+{const _td=taxiDests;taxiDests=function(){const L=_td();if(!inHawaii(P.x,P.z))L.push({n:'🎰 ラスベガス（ひこうき）',fly:1,f:100000});return L;};}
+
+// ---- とうきょう ⇄ おおさか タクシー（800コイン）----
+{const _tg=tunnelGo;tunnelGo=function(d){
+  if(d==='tk2os'){_tg('back');const iv=setInterval(()=>{if(!TUN.busy){clearInterval(iv);osGo('osto');}},200);return;}
+  if(d==='os2tk'){osGo('osback');const iv=setInterval(()=>{if(!OS.busy){clearInterval(iv);_tg('to');}},200);return;}
+  return _tg(d);};}
+{const _td2=taxiDests;taxiDests=function(){const L=_td2();if(inTokyo(P.x,P.z))L.push({n:'🏯 おおさか',tun:'tk2os',f:800});else if(inOsaka(P.x,P.z))L.push({n:'🗼 とうきょう',tun:'os2tk',f:800});return L;};}
 
 if(isBanned())showBan();
 
