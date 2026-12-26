@@ -6009,15 +6009,16 @@ V.attach=function(ov,dk){if(!dk||ov.__vgs)return;ov.__vgs=1;var C=V.ctx,ST=windo
   var sv=el('button','border:0;border-radius:8px;background:#e8590c;color:#fff;font:900 18px sans-serif;padding:14px 18px;white-space:nowrap','🙋‍♀️ 店員を よぶ');sv.onclick=function(e){e.stopPropagation();V.menu();};
   var at=el('button','border:0;border-radius:8px;background:#2a8a4a;color:#fff;font:900 15px sans-serif;padding:8px 14px;white-space:nowrap','🏧 ATM');at.onclick=function(e){e.stopPropagation();V.atm();};
   r2.appendChild(en);r2.appendChild(mb);r2.appendChild(sv);r2.appendChild(at);if(lcdc)bar.appendChild(lcdc);col.appendChild(l1);col.appendChild(r2);bar.appendChild(col);ov.appendChild(bar);
-  ov.style.paddingTop=(lcdc?(tall?'290px':'190px'):'150px');ov.style.boxSizing='border-box';
-  if(dk.cvw){dk.cvw.style.width='min(100vw,calc((100vh - '+(lcdc?(tall?452:352):316)+'px)*'+(dk.cvw.width/dk.cvw.height).toFixed(4)+'),420px)';}
+  var kz=Math.min(1,innerWidth/420,innerHeight/800)*(innerHeight<720?.85:1);if(kz<1)bar.style.zoom=String(kz);
+  function fit(){var h=Math.ceil(bar.getBoundingClientRect().height)+2;ov.style.paddingTop=h+'px';ov.style.boxSizing='border-box';if(dk.cvw)dk.cvw.style.width='min(100vw,calc((100vh - '+(h+150)+'px)*'+(dk.cvw.width/dk.cvw.height).toFixed(4)+'),420px)';}
+  fit();setTimeout(fit,300);
   var upd=function(){if(!ov.isConnected){clearInterval(iv);return;}
     if(ST&&dk.kind){try{var vw=ST.view(dk.kind,dk.idx,dk.set||1);l1.textContent=ST.line(vw);if(lcdx){ST.draw3D(lcdx,vw);}}catch(e){}}
     if(C){var e=Math.round(C.en());enf.style.width=e+'%';enf.style.background=e>=60?'#40c057':e>=30?'#fab005':'#fa5252';ent.textContent='⚡'+e;var u=C.unread();mb.textContent='✉️ '+u;mb.style.background=u?'#e03131':'#2a6bd8';}};
   var nt=el('div','flex:1 1 100%;background:#3a2a00;border:1px solid #ffd23a;border-radius:8px;padding:4px 8px;font:900 16px sans-serif;color:#ffe9a0;display:none;margin-top:4px');col.appendChild(nt);var ntT=0,lastU=C?C.unread():0,lastF=0;
   function say(t){nt.textContent='🔔 '+t;nt.style.display='block';clearTimeout(ntT);ntT=setTimeout(function(){nt.style.display='none';},6000);}
   V.notes.push(function(t){if(!ov.isConnected)return;say(t);});
-  var _u=upd;upd=function(){_u();if(C){var u=C.unread();if(u>lastU)say('✉️ メールが とどいたよ！（'+u+'つ）');lastU=u;if(Date.now()-lastF>30000){lastF=Date.now();try{C.fetch();}catch(e){}}}};
+  var _u=upd;upd=function(){_u();fit();if(C){var u=C.unread();if(u>lastU)say('✉️ メールが とどいたよ！（'+u+'つ）');lastU=u;if(Date.now()-lastF>30000){lastF=Date.now();try{C.fetch();}catch(e){}}}};
   var iv=setInterval(upd,600);upd();};
 })();
 
