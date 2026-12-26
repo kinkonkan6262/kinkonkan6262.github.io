@@ -691,7 +691,7 @@ async function buyLot(L){
   if(mine>=LT.max){bubble(meObj,`${LT.n}は ${LT.max}つまで`);return;}
   if(SAVE.coins<LT.p){bubble(meObj,`コインが たりない…（${LT.p}ひつよう）`);return;}
   const ok=await srv('kk_island_claim',{p_lot:L.i,p_owner:OWNER,p_name:SAVE.name});
-  if(ok&&ok.ok===false){toast('ほかの人が さきに かいました');loadLots();return;}
+  if(ok&&ok.ok===false){await loadLots();const _od=LOTDATA[L.i];if(_od&&!_od.mine){toast('ほかの人が さきに かいました');return;}toast('とち No.'+L.i+'：サーバーが うけつけないので この たんまつに きろくします');}
   SAVE.coins-=LT.p;LOTDATA[L.i]={name:SAVE.name,mine:true,data:{crops:[]}};SAVE.lots[L.i]=LOTDATA[L.i].data;save();updateHud();renderLot(L.i);
   sfx.big();bigCard(L.t==='biz'?'🏪':L.t==='farm'?'🌾':'🏡',`${LT.n}を かった！`,L.t==='biz'?'かんばんの まえで おみせを たてよう':L.t==='farm'?'24マスの ひろい はたけだよ':'いえを たてたり はたけを つくろう');speak(`${LT.n}を かいました`);net.send('lots',{});
 }
