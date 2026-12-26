@@ -4501,7 +4501,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v33.1227-0035';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v33.1227-0102';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -6003,7 +6003,7 @@ V.mail=function(){var C=V.ctx;if(!C)return;Promise.resolve(C.fetch?C.fetch():0).
 V.notes=[];V.note=function(t){V.notes.forEach(function(f){try{f(t);}catch(e){}});};
 V.attach=function(ov,dk){if(!dk||ov.__vgs)return;ov.__vgs=1;var C=V.ctx,ST=window.VGSTAT;
   var bar=el('div','display:flex;gap:6px;align-items:flex-start;position:absolute;top:0;left:0;right:0;z-index:5;background:rgba(10,8,24,.92);border-bottom:2px solid #ffd23a;padding:3px 6px;box-sizing:border-box;color:#fff;font:800 13px/1.35 sans-serif;pointer-events:auto');
-  var l1=el('div','white-space:normal;color:#ffe9a0;font-size:9px;line-height:1.3');var lcdc=null,lcdx=null,tall=0;if(dk.kind==='W'||dk.kind==='S'){lcdc=el('canvas','width:167px;height:83px;flex:none;border-radius:6px');lcdc.width=256;lcdc.height=128;lcdx=lcdc.getContext('2d');}else if(dk.kind==='A'||dk.kind==='B'){lcdc=el('canvas','width:112px;height:164px;flex:none;border-radius:6px');lcdc.width=256;lcdc.height=376;lcdx=lcdc.getContext('2d');tall=1;}var r2=el('div','display:flex;align-items:center;gap:5px;margin-top:4px;flex-wrap:wrap');var col=el('div','flex:1;min-width:0');
+  var l1=el('div','white-space:normal;color:#ffe9a0;font-size:7px;line-height:1.3');var lcdc=null,lcdx=null,tall=0;if(dk.kind==='W'||dk.kind==='S'){lcdc=el('canvas','width:111px;height:55px;flex:none;border-radius:6px');lcdc.width=256;lcdc.height=128;lcdx=lcdc.getContext('2d');}else if(dk.kind==='A'||dk.kind==='B'){lcdc=el('canvas','width:75px;height:109px;flex:none;border-radius:6px');lcdc.width=256;lcdc.height=376;lcdx=lcdc.getContext('2d');tall=1;}var r2=el('div','display:flex;align-items:center;gap:5px;margin-top:4px;flex-wrap:wrap');var col=el('div','flex:1;min-width:0');
   var en=el('div','flex:1 1 100%;display:flex;align-items:center;gap:6px;font:900 17px sans-serif');var enb=el('div','flex:1;height:16px;background:#333;border-radius:8px;overflow:hidden');var enf=el('div','height:100%;width:50%;background:#40c057');enb.appendChild(enf);var ent=el('span','','⚡');en.appendChild(ent);en.appendChild(enb);
   var mb=el('button','border:0;border-radius:8px;background:#2a6bd8;color:#fff;font:900 15px sans-serif;padding:10px 14px;white-space:nowrap','✉️ 0');mb.onclick=function(e){e.stopPropagation();V.mail();};
   var sv=el('button','border:0;border-radius:8px;background:#e8590c;color:#fff;font:900 18px sans-serif;padding:14px 18px;white-space:nowrap','🙋‍♀️ 店員を よぶ');sv.onclick=function(e){e.stopPropagation();V.menu();};
