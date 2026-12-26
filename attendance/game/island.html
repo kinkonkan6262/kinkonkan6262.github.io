@@ -4501,7 +4501,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v33.1226-2330';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v33.1226-2350';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -6296,32 +6296,74 @@ function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
 function lg(c,x0,y0,x1,y1,st){var g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(function(s){g.addColorStop(s[0],s[1]);});return g;}
 function star(c,cx,cy,R,r,n){c.beginPath();for(var i=0;i<n*2;i++){var a=-Math.PI/2+i*Math.PI/n,rad=i%2?r:R;c.lineTo(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad);}c.closePath();}
 function back(){var cv=document.createElement('canvas');cv.width=720;cv.height=1120;var c=cv.getContext('2d');c.scale(2,2);var W=360,H=560;
-  c.fillStyle=lg(c,0,0,0,H,[[0,'#ff3a3a'],[.5,'#d01818'],[1,'#8a0a10']]);c.fillRect(0,0,W,H);
-  // きいろの なみ・みどりの ほのお ふうの モチーフ
-  [0,1].forEach(function(sd){c.save();if(sd){c.translate(W,0);c.scale(-1,1);}c.fillStyle=lg(c,0,0,30,0,[[0,'#fff35a'],[1,'#e8a800']]);c.beginPath();c.moveTo(0,40);c.bezierCurveTo(30,80,6,140,26,200);c.bezierCurveTo(40,250,10,300,22,360);c.lineTo(0,360);c.fill();c.fillStyle=lg(c,0,380,40,380,[[0,'#2ed05a'],[1,'#0d7a30']]);c.beginPath();c.moveTo(0,330);c.bezierCurveTo(30,350,10,420,40,470);c.lineTo(0,540);c.fill();c.restore();});
-  // ト゜ップ
-  c.fillStyle=lg(c,0,0,0,50,[[0,'#ffe96a'],[1,'#d89000']]);c.beginPath();c.moveTo(50,56);c.quadraticCurveTo(180,-8,310,56);c.quadraticCurveTo(180,24,50,56);c.fill();c.font='900 20px Impact,Arial Black,sans-serif';c.textAlign='center';c.fillStyle='#b01010';c.fillText('LUCKY WING',180,34);
-  [[52,60],[308,60]].forEach(function(p){c.fillStyle='#111';c.beginPath();c.arc(p[0],p[1],22,0,7);c.fill();c.strokeStyle='#555';c.lineWidth=3;c.stroke();});
-  // ばん
-  c.fillStyle='#ffd23a';c.beginPath();c.arc(CX,CY,RR+7,0,7);c.fill();c.fillStyle=lg(c,0,CY-RR,0,CY+RR,[[0,'#c01040'],[.5,'#a8082c'],[1,'#7a0820']]);c.beginPath();c.arc(CX,CY,RR,0,7);c.fill();
-  c.fillStyle='#000';c.fillRect(0,CY+RR*.5+60,0,0);
-  // かざり ドット
-  for(var a=0;a<60;a++){var an=a/60*Math.PI*2;c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(CX+Math.cos(an)*(RR-9),CY+Math.sin(an)*(RR-9),1.8,0,7);c.fill();}
-  // くぎ
-  c.fillStyle='#e8e8f0';PINS.forEach(function(p){c.beginPath();c.arc(p[0],p[1],2,0,7);c.fill();});
-  // ちゅうおう ステージ（はねの したに あって、たまが のると V で あたり）
-  c.fillStyle='rgba(235,240,255,.6)';rr(c,126,114,108,138,10);c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();
-  c.font='900 10px sans-serif';c.textAlign='center';c.fillStyle='#8a0f10';c.fillText('ステージ',180,247);
-  c.fillStyle='#b01040';c.beginPath();c.ellipse(180,206,50,19,0,0,7);c.fill();c.strokeStyle='#ffe066';c.lineWidth=3;c.stroke();
-  c.fillStyle='#10131c';c.beginPath();c.ellipse(180,222,15,8,0,0,7);c.fill();c.strokeStyle='#ffd23a';c.lineWidth=2;c.stroke();c.font='900 13px sans-serif';c.fillStyle='#ffd23a';c.fillText('V',180,236);
-  // レール
-  c.strokeStyle='#ffd23a';c.lineWidth=5;c.lineCap='round';RAILS.forEach(function(R){c.beginPath();c.moveTo(R[0],R[1]);c.lineTo(R[2],R[3]);c.stroke();});
+  function chrome(x0,y0,x1,y1){return lg(c,x0,y0,x1,y1,[[0,'#6c7280'],[.2,'#f4f7ff'],[.45,'#9aa2b4'],[.7,'#ffffff'],[1,'#585e6c']]);}
+  // きょたい ほんたい（くろい ふち）
+  c.fillStyle='#07080e';c.fillRect(0,0,W,H);
+  // ばんめん：ふかい あおの グラデーション ＋ ひかりの ほうしゃ
+  var bg=c.createRadialGradient(CX,CY-20,10,CX,CY-20,300);bg.addColorStop(0,'#2a5cd0');bg.addColorStop(.45,'#15348e');bg.addColorStop(1,'#080f3a');c.fillStyle=bg;c.fillRect(12,10,W-24,H-20);
+  c.save();c.beginPath();c.rect(12,10,W-24,H-20);c.clip();c.translate(CX,CY-20);
+  for(var k=0;k<24;k++){c.rotate(Math.PI/12);c.fillStyle=k%2?'rgba(255,215,90,.16)':'rgba(120,200,255,.10)';c.beginPath();c.moveTo(0,0);c.lineTo(-26,-330);c.lineTo(26,-330);c.closePath();c.fill();}
+  c.restore();
+  // ほし の きらめき
+  for(var q=0;q<70;q++){var sx=18+((q*97)%324),sy=14+((q*53)%520);c.fillStyle='rgba(255,255,255,'+(.25+((q*13)%6)/10)+')';c.fillRect(sx,sy,1.6,1.6);}
+  // りょうがわ の LED チューブ（あおむらさき）
+  [0,1].forEach(function(sd){c.save();if(sd){c.translate(W,0);c.scale(-1,1);}
+    c.shadowColor='#5aa0ff';c.shadowBlur=14;c.strokeStyle='#2a6bff';c.lineWidth=15;c.lineCap='round';c.beginPath();c.moveTo(34,62);c.bezierCurveTo(10,150,6,300,40,430);c.stroke();
+    c.shadowBlur=0;c.strokeStyle='#8fc0ff';c.lineWidth=8;c.beginPath();c.moveTo(34,62);c.bezierCurveTo(10,150,6,300,40,430);c.stroke();
+    c.strokeStyle='#ffffff';c.lineWidth=2.5;c.beginPath();c.moveTo(32,70);c.bezierCurveTo(10,152,7,300,38,426);c.stroke();
+    c.fillStyle='#e8f0ff';for(var d=0;d<26;d++){var t2=d/26,x=34+(-28*3*t2*(1-t2)*(1-t2))+(-4*3*(1-t2)*t2*t2)+6*t2*t2*t2*0,y=62+368*t2;c.beginPath();c.arc(22+Math.sin(t2*Math.PI)*-12+t2*14,y,1.4,0,7);c.fill();}
+    // クロームの かざり ウイング
+    c.fillStyle=chrome(0,100,50,100);c.beginPath();c.moveTo(18,300);c.quadraticCurveTo(46,330,40,380);c.quadraticCurveTo(60,340,56,300);c.quadraticCurveTo(46,270,18,300);c.fill();c.strokeStyle='#3a3e4c';c.lineWidth=1;c.stroke();
+    c.restore();});
+  // うえの クラウン（クローム）
+  c.fillStyle=chrome(60,0,300,0);c.beginPath();c.moveTo(70,0);c.lineTo(290,0);c.lineTo(262,34);c.quadraticCurveTo(180,60,98,34);c.closePath();c.fill();c.strokeStyle='#2b2f3c';c.lineWidth=2;c.stroke();
+  for(var r=0;r<3;r++){c.strokeStyle='rgba(60,70,100,'+(.55-r*.15)+')';c.lineWidth=1.4;c.beginPath();c.ellipse(180,14,40-r*11,17-r*5,0,0,7);c.stroke();}
+  var lc=c.createRadialGradient(180,14,2,180,14,34);lc.addColorStop(0,'rgba(255,255,255,.95)');lc.addColorStop(1,'rgba(150,200,255,0)');c.fillStyle=lc;c.beginPath();c.ellipse(180,14,40,17,0,0,7);c.fill();
+  c.font='900 15px Impact,Arial Black,sans-serif';c.textAlign='center';c.fillStyle='#fff6c8';c.strokeStyle='#7a4a00';c.lineWidth=3;c.strokeText('LUCKY WING',180,50);c.fillText('LUCKY WING',180,50);
+  // かどの ランプ
+  [[40,48],[320,48]].forEach(function(p){var g=c.createRadialGradient(p[0]-4,p[1]-4,2,p[0],p[1],20);g.addColorStop(0,'#fff');g.addColorStop(.4,'#7fb0ff');g.addColorStop(1,'#10205a');c.fillStyle=g;c.beginPath();c.arc(p[0],p[1],19,0,7);c.fill();c.strokeStyle='#c8ccd8';c.lineWidth=3;c.stroke();});
+  // ばん（まるい ゲームばん）
+  c.shadowColor='rgba(255,210,80,.9)';c.shadowBlur=14;c.fillStyle=lg(c,0,CY-RR,0,CY+RR,[[0,'#fff2a0'],[.5,'#d9a020'],[1,'#fff2a0']]);c.beginPath();c.arc(CX,CY,RR+8,0,7);c.fill();c.shadowBlur=0;
+  var pb=c.createRadialGradient(CX,CY-30,10,CX,CY,RR);pb.addColorStop(0,'#ff7a2a');pb.addColorStop(.35,'#e4261c');pb.addColorStop(.75,'#a80a22');pb.addColorStop(1,'#5a0618');c.fillStyle=pb;c.beginPath();c.arc(CX,CY,RR,0,7);c.fill();
+  // ばんの ほのお もよう（きいろ）
+  c.save();c.beginPath();c.arc(CX,CY,RR,0,7);c.clip();
+  for(var f=0;f<9;f++){var fx=CX-130+f*32;c.fillStyle='rgba(255,220,70,.55)';c.beginPath();c.moveTo(fx-16,CY+RR);c.quadraticCurveTo(fx-4,CY+RR-52-(f%3)*18,fx,CY+RR-96-(f%2)*26);c.quadraticCurveTo(fx+6,CY+RR-50,fx+16,CY+RR);c.fill();}
+  c.translate(CX,CY);for(var k2=0;k2<18;k2++){c.rotate(Math.PI/9);c.fillStyle='rgba(255,240,150,.10)';c.beginPath();c.moveTo(0,0);c.lineTo(-18,-RR);c.lineTo(18,-RR);c.fill();}
+  c.restore();
+  c.strokeStyle='#ffffff';c.lineWidth=1.6;c.globalAlpha=.7;c.beginPath();c.arc(CX,CY,RR-2,0,7);c.stroke();c.globalAlpha=1;
+  for(var a=0;a<72;a++){var an=a/72*Math.PI*2;c.fillStyle=a%2?'rgba(255,255,255,.95)':'rgba(255,230,120,.95)';c.beginPath();c.arc(CX+Math.cos(an)*(RR-9),CY+Math.sin(an)*(RR-9),1.9,0,7);c.fill();}
+  // くぎ（キラッと した しんちゅう）
+  PINS.forEach(function(p){var g=c.createRadialGradient(p[0]-.7,p[1]-.7,.2,p[0],p[1],2.4);g.addColorStop(0,'#fff');g.addColorStop(1,'#b8a260');c.fillStyle=g;c.beginPath();c.arc(p[0],p[1],2.1,0,7);c.fill();});
+  // ちゅうおう ステージ（クリスタルの ケース）
+  var sg=c.createLinearGradient(0,114,0,252);sg.addColorStop(0,'rgba(120,190,255,.75)');sg.addColorStop(1,'rgba(30,70,170,.65)');c.fillStyle=sg;rr(c,126,114,108,138,12);c.fill();
+  c.strokeStyle=chrome(126,114,234,252);c.lineWidth=4;rr(c,126,114,108,138,12);c.stroke();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.2;rr(c,131,119,98,128,9);c.stroke();
+  c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.moveTo(130,120);c.lineTo(168,120);c.lineTo(138,250);c.lineTo(130,250);c.fill();
+  // ステージの ゆか（ここに たまが のる）
+  c.fillStyle=lg(c,0,188,0,226,[[0,'#d02a5a'],[1,'#6a0a28']]);c.beginPath();c.ellipse(180,206,50,19,0,0,7);c.fill();c.strokeStyle='#ffe066';c.lineWidth=3;c.stroke();
+  c.font='900 10px sans-serif';c.textAlign='center';c.fillStyle='#ffe9a0';c.fillText('ステージ',180,247);
+  // V の あな（きんの ふち ＋ ひかる V）
+  c.shadowColor='#ffd23a';c.shadowBlur=8;c.fillStyle='#07090f';c.beginPath();c.ellipse(180,222,15,8,0,0,7);c.fill();c.strokeStyle='#ffd23a';c.lineWidth=2.4;c.stroke();c.shadowBlur=0;c.font='900 13px sans-serif';c.fillStyle='#ffd23a';c.fillText('V',180,236);
+  // ステージの うえ の ドットひょうじ（V）
+  c.fillStyle='#0a0e1a';rr(c,160,64,40,26,5);c.fill();c.strokeStyle=chrome(160,64,200,90);c.lineWidth=2.4;c.stroke();
+  var vp=[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[3,1],[4,1],[1,2],[3,2],[1,3],[2,3],[3,3],[2,4]];c.fillStyle='#ffe84a';vp.forEach(function(p){c.fillRect(164+p[0]*6.4,68+p[1]*4.2,5,3.2);});
+  // レール（クローム）
+  c.strokeStyle='#2b2f3c';c.lineWidth=7;c.lineCap='round';RAILS.forEach(function(R){c.beginPath();c.moveTo(R[0],R[1]);c.lineTo(R[2],R[3]);c.stroke();});
+  c.strokeStyle='#e8ecf8';c.lineWidth=4;RAILS.forEach(function(R){c.beginPath();c.moveTo(R[0],R[1]);c.lineTo(R[2],R[3]);c.stroke();});
+  c.strokeStyle='#fff';c.lineWidth=1;RAILS.forEach(function(R){c.beginPath();c.moveTo(R[0]-.8,R[1]-.8);c.lineTo(R[2]-.8,R[3]-.8);c.stroke();});
   // した の トンネル 1・2
   c.strokeStyle='#ffd23a';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(138,372);c.lineTo(148,392);c.moveTo(222,372);c.lineTo(212,392);c.moveTo(180,376);c.lineTo(180,396);c.stroke();
   [[155,'1','はね 1かい',166],[181,'2','はね 2かい',194]].forEach(function(t,k){var x0=k?184:156;c.fillStyle='#10131c';rr(c,x0,394,22,20,5);c.fill();c.strokeStyle=k?'#ff6a3a':'#3ab4ff';c.lineWidth=3;c.stroke();c.font='900 16px sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText(t[1],x0+11,389);c.fillStyle=k?'#ffb08a':'#9fdcff';c.font='900 9px sans-serif';c.fillText(t[2],x0+11,425);});
-  // トレー
-  c.fillStyle=lg(c,0,470,0,H,[[0,'#2a2a2a'],[1,'#0a0a0a']]);c.fillRect(0,462,W,98);
-  c.fillStyle=lg(c,0,470,0,545,[[0,'#2a6bff'],[1,'#0a2f9a']]);c.beginPath();c.moveTo(80,466);c.quadraticCurveTo(180,452,280,466);c.lineTo(250,548);c.lineTo(110,548);c.fill();c.fillStyle='#ffe34a';c.beginPath();c.moveTo(80,466);c.lineTo(110,548);c.lineTo(96,548);c.lineTo(62,468);c.fill();c.beginPath();c.moveTo(280,466);c.lineTo(250,548);c.lineTo(264,548);c.lineTo(298,468);c.fill();
+  // した：クロームの カバー ＋ ダイヤカット の トレー
+  c.fillStyle='#0a0b12';c.fillRect(0,462,W,98);
+  c.fillStyle=chrome(0,0,W,0);c.beginPath();c.moveTo(0,470);c.quadraticCurveTo(70,452,120,462);c.lineTo(100,560);c.lineTo(0,560);c.closePath();c.fill();c.beginPath();c.moveTo(W,470);c.quadraticCurveTo(290,452,240,462);c.lineTo(260,560);c.lineTo(W,560);c.closePath();c.fill();
+  c.fillStyle='rgba(20,24,40,.55)';c.beginPath();c.ellipse(52,520,26,40,.2,0,7);c.fill();c.beginPath();c.ellipse(308,520,26,40,-.2,0,7);c.fill();
+  var tr=lg(c,0,462,0,550,[[0,'#f6f8ff'],[.35,'#9aa6c0'],[1,'#3a4058']]);c.fillStyle=tr;c.beginPath();c.moveTo(112,466);c.quadraticCurveTo(180,448,248,466);c.lineTo(226,552);c.lineTo(134,552);c.closePath();c.fill();c.strokeStyle='#1c2030';c.lineWidth=2;c.stroke();
+  c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.moveTo(180,456);c.lineTo(194,500);c.lineTo(180,546);c.lineTo(166,500);c.closePath();c.fill();
+  c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.2;for(var X=0;X<5;X++){c.beginPath();c.moveTo(180,456);c.lineTo(122+X*29,552);c.stroke();}
+  var lt=c.createRadialGradient(180,500,4,180,500,90);lt.addColorStop(0,'rgba(180,220,255,.55)');lt.addColorStop(1,'rgba(180,220,255,0)');c.fillStyle=lt;c.fillRect(80,440,200,120);
+  // くぎだま の ひょうじ しるし
+  c.font='900 8px sans-serif';c.fillStyle='#c8d4ff';c.textAlign='center';c.fillText('LUCKY WING DX',180,457);
+
   return cv;}
 function open(host){
   var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:'+(host.z||9999)+';background:#05030a;display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden';
