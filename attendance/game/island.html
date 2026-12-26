@@ -4501,7 +4501,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v33.1227-0010';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v33.1227-0035';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -6027,6 +6027,79 @@ V.attach=function(ov,dk){if(!dk||ov.__vgs)return;ov.__vgs=1;var C=V.ctx,ST=windo
 })();
 
 
+/* ---- vg_girl.js ---- */
+/* VGGirl — うごく オリジナルの アイドルの 女の子（きんいろ・ぎんいろ の いしょう） */
+(function(){
+'use strict';
+function girl(c,x,y,s,hc,hd,dc,dd,fl,T,exc){T=T||0;var ph=fl?1.7:0,sp=exc?1.9:1;var jump=exc?Math.abs(Math.sin(T*7+ph))*9:0,bob=Math.sin(T*2.6+ph)*2;var sway=Math.sin(T*3*sp+ph)*.07*(exc?1.6:1);var bl=((T+ph)%3.4)<.13?.12:1;c.save();c.translate(x,y+bob-jump);c.rotate(Math.sin(T*1.8+ph)*.035*(fl?-1:1));c.scale(fl?-s:s,s);c.lineJoin='round';c.lineCap='round';
+  var OL='#3a1a3a',SK='#ffe6d6',SKS='#f2b8a4';
+  function hg(y0,y1){var g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,hc);g.addColorStop(.55,hc);g.addColorStop(1,hd);return g;}
+  var aura=c.createRadialGradient(0,-8,6,0,-8,82);aura.addColorStop(0,'rgba(255,255,255,.65)');aura.addColorStop(.5,'rgba(255,240,200,.22)');aura.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=aura;c.beginPath();c.arc(0,-8,82,0,7);c.fill();
+  // うしろの かみ（ふわっと ながい）
+  c.fillStyle=hg(-60,60);c.beginPath();c.moveTo(-28,-30);c.bezierCurveTo(-34,0,-30,30,-22,44);c.lineTo(22,44);c.bezierCurveTo(30,30,34,0,28,-30);c.closePath();c.fill();
+  // ツインテール（ゆれる カール）
+  [-1,1].forEach(function(k){c.save();c.translate(k*22,-40);c.rotate(k*sway);c.translate(-k*22,40);c.fillStyle=hg(-40,66);c.beginPath();c.moveTo(k*22,-42);c.bezierCurveTo(k*60,-40,k*68,4,k*54,34);c.bezierCurveTo(k*50,54,k*66,62,k*56,74);c.bezierCurveTo(k*38,66,k*34,44,k*38,24);c.bezierCurveTo(k*30,0,k*28,-14,k*20,-22);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=1.1;c.stroke();
+    c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.6;c.beginPath();c.moveTo(k*34,-34);c.bezierCurveTo(k*58,-26,k*60,2,k*50,26);c.stroke();c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=1;c.beginPath();c.moveTo(k*28,-20);c.bezierCurveTo(k*46,-6,k*48,18,k*44,36);c.stroke();c.restore();});
+  // からだ：ブーツ・ニーソ
+  c.fillStyle='#fff';c.fillRect(-12,60,9,26);c.fillRect(3,60,9,26);c.fillStyle=dd;c.beginPath();c.moveTo(-14,80);c.lineTo(-2,80);c.lineTo(-1,92);c.lineTo(-18,92);c.closePath();c.fill();c.beginPath();c.moveTo(2,80);c.lineTo(14,80);c.lineTo(18,92);c.lineTo(1,92);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=1;c.stroke();
+  c.fillStyle=dc;c.fillRect(-12,70,9,3);c.fillRect(3,70,9,3);
+  // ドレス（ミニスカート ＋ フリル3だん）
+  var dg=c.createLinearGradient(-30,0,30,70);dg.addColorStop(0,dc);dg.addColorStop(1,dd);
+  c.fillStyle=dg;c.beginPath();c.moveTo(-13,8);c.lineTo(13,8);c.lineTo(15,30);c.lineTo(-15,30);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=1.1;c.stroke();
+  for(var L=0;L<3;L++){var w=24+L*9,yy=28+L*12;c.fillStyle=L%2?dc:'#ffffff';c.beginPath();c.moveTo(-w,yy);for(var q=0;q<=6;q++){c.quadraticCurveTo(-w+(q+.5)*(2*w/6),yy+12,-w+(q+1)*(2*w/6),yy);}c.lineTo(w-2,yy-10);c.lineTo(-w+2,yy-10);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=.9;c.stroke();}
+  // むね リボン ＆ ゴールド ベルト
+  c.fillStyle='#ffd23a';c.fillRect(-15,26,30,4);c.fillStyle='#fff6a8';c.fillRect(-15,26,30,1.4);
+  c.fillStyle='#ff4f8a';c.beginPath();c.moveTo(0,14);c.lineTo(-10,8);c.lineTo(-10,20);c.closePath();c.fill();c.beginPath();c.moveTo(0,14);c.lineTo(10,8);c.lineTo(10,20);c.closePath();c.fill();c.fillStyle='#ffe066';c.beginPath();c.arc(0,14,3,0,7);c.fill();c.strokeStyle=OL;c.lineWidth=.8;c.stroke();
+  // くび
+  c.fillStyle=SK;c.fillRect(-5,0,10,10);c.fillStyle=SKS;c.fillRect(-5,0,10,4);
+  // うで：うえに あげた うで ＋ マイク
+  var wv=exc?1.7:1,hx=-48+Math.sin(T*4*wv+ph)*7*wv,hy=-28+Math.cos(T*4*wv+ph)*5*wv;
+  c.strokeStyle=OL;c.lineWidth=8.4;c.beginPath();c.moveTo(-13,12);c.quadraticCurveTo(-40,6,hx,hy+2);c.stroke();c.strokeStyle=SK;c.lineWidth=6.4;c.beginPath();c.moveTo(-13,12);c.quadraticCurveTo(-40,6,hx,hy+2);c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.arc(hx,hy,6.2,0,7);c.fill();c.strokeStyle=OL;c.lineWidth=1;c.stroke();
+  c.strokeStyle='#cfd4e4';c.lineWidth=3.6;c.beginPath();c.moveTo(hx,hy);c.lineTo(hx-6,hy-22);c.stroke();c.fillStyle='#ffd23a';c.beginPath();c.arc(hx-7,hy-25,5,0,7);c.fill();c.strokeStyle=OL;c.lineWidth=.9;c.stroke();
+  var rx=40+Math.sin(T*2.4+ph)*3,ry=exc?-22+Math.sin(T*9+ph)*7:44+Math.sin(T*2.4+ph)*3,rcx=exc?44:34,rcy=exc?6:24;c.strokeStyle=OL;c.lineWidth=8.4;c.beginPath();c.moveTo(13,12);c.quadraticCurveTo(rcx,rcy,rx,ry);c.stroke();c.strokeStyle=SK;c.lineWidth=6.4;c.beginPath();c.moveTo(13,12);c.quadraticCurveTo(rcx,rcy,rx,ry);c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.arc(rx+1,ry+2,6,0,7);c.fill();c.strokeStyle=OL;c.lineWidth=1;c.stroke();
+  // かお：かげ づけ
+  var fg=c.createLinearGradient(0,-42,0,6);fg.addColorStop(0,'#fff4ea');fg.addColorStop(.7,SK);fg.addColorStop(1,SKS);
+  c.fillStyle=fg;c.beginPath();c.moveTo(-22,-24);c.bezierCurveTo(-24,-4,-12,6,0,6);c.bezierCurveTo(12,6,24,-4,22,-24);c.bezierCurveTo(22,-44,-22,-44,-22,-24);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=1.2;c.stroke();
+  // ほっぺ
+  [-1,1].forEach(function(k){var bg=c.createRadialGradient(k*14,-6,1,k*14,-6,8);bg.addColorStop(0,'rgba(255,110,130,.7)');bg.addColorStop(1,'rgba(255,110,130,0)');c.fillStyle=bg;c.beginPath();c.arc(k*14,-6,8,0,7);c.fill();});
+  // め（ふくざつ：まつげ・にじ・ハイライト）
+  [-1,1].forEach(function(k){var ex=k*10;c.save();c.translate(ex,-17);c.scale(1,bl);
+    c.fillStyle='#fff';c.beginPath();c.ellipse(0,0,7.4,9,0,0,7);c.fill();
+    var ig=c.createLinearGradient(0,-9,0,9);ig.addColorStop(0,hd);ig.addColorStop(.5,hc);ig.addColorStop(1,'#bff4ff');c.fillStyle=ig;c.beginPath();c.ellipse(0,1,6,8,0,0,7);c.fill();
+    c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=.8;c.beginPath();c.ellipse(0,2,4.2,5.6,0,0,7);c.stroke();
+    c.fillStyle='#1a0f28';c.beginPath();c.ellipse(0,2,2.8,4.2,0,0,7);c.fill();
+    c.fillStyle='#fff';c.beginPath();c.ellipse(-2.2,-3.2,2.4,2.8,0,0,7);c.fill();c.beginPath();c.arc(2.4,5.2,1.2,0,7);c.fill();c.beginPath();c.arc(.8,-5.4,.8,0,7);c.fill();
+    c.strokeStyle=OL;c.lineWidth=2.4;c.beginPath();c.arc(0,0,8,Math.PI*1.08,Math.PI*1.92);c.stroke();
+    c.lineWidth=1.3;c.beginPath();c.moveTo(k*7.6,-3);c.lineTo(k*12,-6);c.moveTo(k*6.4,-6);c.lineTo(k*10,-10);c.stroke();
+    c.strokeStyle='rgba(60,30,50,.5)';c.lineWidth=.9;c.beginPath();c.arc(0,0,7.8,.2,Math.PI-.2);c.stroke();
+    c.restore();
+    c.strokeStyle=hd;c.lineWidth=1.8;c.beginPath();c.moveTo(k*4,-33);c.quadraticCurveTo(k*11,-37,k*17,-31);c.stroke();});
+  c.strokeStyle='#d99080';c.lineWidth=1;c.beginPath();c.moveTo(0,-8);c.lineTo(-1.2,-5);c.lineTo(.8,-4.6);c.stroke();
+  // くち（わらいがお）
+  c.fillStyle='#9a2a3a';c.beginPath();c.moveTo(-5,-2);c.quadraticCurveTo(0,6,5,-2);c.quadraticCurveTo(0,-.6,-5,-2);c.fill();c.fillStyle='#ff8a9a';c.beginPath();c.ellipse(0,1.6,2.4,1.2,0,0,7);c.fill();c.fillStyle='#fff';c.fillRect(-3.4,-1.8,6.8,1.3);c.strokeStyle=OL;c.lineWidth=.9;c.beginPath();c.moveTo(-5,-2);c.quadraticCurveTo(0,6,5,-2);c.stroke();
+  // まえがみ（ふさごとに ハイライト）
+  c.fillStyle=hg(-58,-18);c.beginPath();c.moveTo(-26,-24);c.bezierCurveTo(-30,-62,30,-62,26,-24);c.bezierCurveTo(24,-34,20,-40,14,-44);c.bezierCurveTo(12,-34,8,-30,3,-28);c.bezierCurveTo(1,-38,-4,-42,-10,-44);c.bezierCurveTo(-12,-34,-18,-30,-22,-22);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=1.1;c.stroke();
+  c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.moveTo(-18,-50);c.bezierCurveTo(-8,-56,6,-56,16,-50);c.stroke();c.lineWidth=1.2;c.beginPath();c.moveTo(-6,-44);c.lineTo(-4,-36);c.moveTo(8,-45);c.lineTo(6,-36);c.stroke();
+  c.strokeStyle=hc;c.lineWidth=2.4;c.beginPath();c.moveTo(0,-58);c.bezierCurveTo(-6,-70,6,-72,2,-80);c.stroke();
+  // ティアラ（ほうせき）
+  var tg=c.createLinearGradient(0,-64,0,-52);tg.addColorStop(0,'#fff6a8');tg.addColorStop(1,'#d89a10');c.fillStyle=tg;c.beginPath();c.moveTo(-16,-50);c.lineTo(-13,-60);c.lineTo(-7,-53);c.lineTo(0,-67);c.lineTo(7,-53);c.lineTo(13,-60);c.lineTo(16,-50);c.closePath();c.fill();c.strokeStyle='#8a5a00';c.lineWidth=1;c.stroke();
+  [[0,-58,'#ff3a7a'],[-9,-54,'#3ac8ff'],[9,-54,'#3ac8ff']].forEach(function(g){c.fillStyle=g[2];c.beginPath();c.arc(g[0],g[1],2.1,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(g[0]-.6,g[1]-.6,.7,0,7);c.fill();});
+  // おおきな リボン ＆ イヤリング
+  [-1,1].forEach(function(k){c.fillStyle='#ff4f8a';c.beginPath();c.moveTo(k*26,-40);c.lineTo(k*46,-52);c.lineTo(k*44,-34);c.closePath();c.fill();c.beginPath();c.moveTo(k*26,-40);c.lineTo(k*42,-26);c.lineTo(k*46,-42);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=.9;c.stroke();c.fillStyle='#ffe066';c.beginPath();c.arc(k*26,-40,3.4,0,7);c.fill();c.strokeStyle=OL;c.stroke();
+    c.fillStyle='#ffd23a';c.beginPath();c.arc(k*21,-6,2,0,7);c.fill();c.fillStyle='#7ae0ff';c.beginPath();c.moveTo(k*21,-3);c.lineTo(k*19,1);c.lineTo(k*23,1);c.closePath();c.fill();});
+  // りんかく ライト（ふち どり）
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.2;c.beginPath();c.moveTo(22,-24);c.bezierCurveTo(24,-4,14,5,2,6);c.stroke();
+  for(var o=0;o<4;o++){var an=T*(exc?3:1.4)+o*1.57+ph,rr2=62+Math.sin(T*2+o)*6,pp=.5+.5*Math.sin(T*6+o*2);sparkle(c,Math.cos(an)*rr2,-8+Math.sin(an)*rr2*.8,2.5+pp*4.5,'rgba(255,250,210,'+(.5+pp*.5)+')');}
+  c.restore();}
+function sparkle(c,x,y,r,col){c.save();c.translate(x,y);c.fillStyle=col;c.shadowColor=col;c.shadowBlur=6;c.beginPath();c.moveTo(0,-r);c.quadraticCurveTo(r*.12,-r*.12,r,0);c.quadraticCurveTo(r*.12,r*.12,0,r);c.quadraticCurveTo(-r*.12,r*.12,-r,0);c.quadraticCurveTo(-r*.12,-r*.12,0,-r);c.fill();c.restore();}
+
+var PAL={gold:['#ff7ab8','#d03a86','#ffe27a','#c98a10'],silver:['#5ac8ff','#1e78d8','#f6f8ff','#8d97ad']};
+window.VGGirl={draw:function(c,x,y,s,kind,fl,T,exc){var p=PAL[kind]||PAL.gold;girl(c,x,y,s,p[0],p[1],p[2],p[3],fl,T,exc);},PAL:PAL};
+})();
+
+
 /* ---- vg_slot.js ---- */
 /* VGSlot — スロット2しゅるい（ぜんぶ オリジナルの え・なまえ）
    A: ラッキー サーカス（ピエロ ふうの ボーナスきゅう）  B: ゴールデン ビクトリー（きんいろ・てんじょう2000）
@@ -6210,7 +6283,7 @@ function open(host,o){
     for(var p=parts.length-1;p>=0;p--){var q=parts[p];q.x+=q.vx;q.y+=q.vy;q.vy+=.28;q.l-=dt;if(q.l<=0)parts.splice(p,1);}
     if(jackFx&&Math.random()<.5)parts.push({x:Math.random()*360,y:-5,vx:(Math.random()-.5)*1.5,vy:1+Math.random()*2,l:3,c:Math.random()<.6?'#ffe066':'#fff'});
     render();}
-  function render(){c.clearRect(0,0,360,550);c.drawImage(cab,0,0,360,550);
+  function render(){c.clearRect(0,0,360,550);c.drawImage(cab,0,0,360,550);if(window.VGGirl){var gx=performance.now()/1000,ge=!!bonus;VGGirl.draw(c,32,112,.52,'gold',0,gx,ge);VGGirl.draw(c,328,112,.52,'silver',1,gx,ge);}
     // リール
     c.save();c.beginPath();c.rect(FX,166,300,186);c.clip();c.fillStyle=K==='A'?'#fdfbff':'#fff8e0';c.fillRect(FX,166,300,186);
     for(var i=0;i<3;i++){var x=FX+i*RW,r=rp[i],c0=Math.floor(r),fr=r-c0;
@@ -6295,66 +6368,6 @@ function pickR(){var u=Math.random();for(var i=0;i<RW.length;i++){if(u<RW[i][2])
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function lg(c,x0,y0,x1,y1,st){var g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(function(s){g.addColorStop(s[0],s[1]);});return g;}
 function star(c,cx,cy,R,r,n){c.beginPath();for(var i=0;i<n*2;i++){var a=-Math.PI/2+i*Math.PI/n,rad=i%2?r:R;c.lineTo(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad);}c.closePath();}
-function girl(c,x,y,s,hc,hd,dc,dd,fl){c.save();c.translate(x,y);c.scale(fl?-s:s,s);c.lineJoin='round';c.lineCap='round';
-  var OL='#3a1a3a',SK='#ffe6d6',SKS='#f2b8a4';
-  function hg(y0,y1){var g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,hc);g.addColorStop(.55,hc);g.addColorStop(1,hd);return g;}
-  var aura=c.createRadialGradient(0,-8,6,0,-8,82);aura.addColorStop(0,'rgba(255,255,255,.65)');aura.addColorStop(.5,'rgba(255,240,200,.22)');aura.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=aura;c.beginPath();c.arc(0,-8,82,0,7);c.fill();
-  // うしろの かみ（ふわっと ながい）
-  c.fillStyle=hg(-60,60);c.beginPath();c.moveTo(-28,-30);c.bezierCurveTo(-34,0,-30,30,-22,44);c.lineTo(22,44);c.bezierCurveTo(30,30,34,0,28,-30);c.closePath();c.fill();
-  // ツインテール（ゆれる カール）
-  [-1,1].forEach(function(k){c.fillStyle=hg(-40,66);c.beginPath();c.moveTo(k*22,-42);c.bezierCurveTo(k*60,-40,k*68,4,k*54,34);c.bezierCurveTo(k*50,54,k*66,62,k*56,74);c.bezierCurveTo(k*38,66,k*34,44,k*38,24);c.bezierCurveTo(k*30,0,k*28,-14,k*20,-22);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=1.1;c.stroke();
-    c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.6;c.beginPath();c.moveTo(k*34,-34);c.bezierCurveTo(k*58,-26,k*60,2,k*50,26);c.stroke();c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=1;c.beginPath();c.moveTo(k*28,-20);c.bezierCurveTo(k*46,-6,k*48,18,k*44,36);c.stroke();});
-  // からだ：ブーツ・ニーソ
-  c.fillStyle='#fff';c.fillRect(-12,60,9,26);c.fillRect(3,60,9,26);c.fillStyle=dd;c.beginPath();c.moveTo(-14,80);c.lineTo(-2,80);c.lineTo(-1,92);c.lineTo(-18,92);c.closePath();c.fill();c.beginPath();c.moveTo(2,80);c.lineTo(14,80);c.lineTo(18,92);c.lineTo(1,92);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=1;c.stroke();
-  c.fillStyle=dc;c.fillRect(-12,70,9,3);c.fillRect(3,70,9,3);
-  // ドレス（ミニスカート ＋ フリル3だん）
-  var dg=c.createLinearGradient(-30,0,30,70);dg.addColorStop(0,dc);dg.addColorStop(1,dd);
-  c.fillStyle=dg;c.beginPath();c.moveTo(-13,8);c.lineTo(13,8);c.lineTo(15,30);c.lineTo(-15,30);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=1.1;c.stroke();
-  for(var L=0;L<3;L++){var w=24+L*9,yy=28+L*12;c.fillStyle=L%2?dc:'#ffffff';c.beginPath();c.moveTo(-w,yy);for(var q=0;q<=6;q++){c.quadraticCurveTo(-w+(q+.5)*(2*w/6),yy+12,-w+(q+1)*(2*w/6),yy);}c.lineTo(w-2,yy-10);c.lineTo(-w+2,yy-10);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=.9;c.stroke();}
-  // むね リボン ＆ ゴールド ベルト
-  c.fillStyle='#ffd23a';c.fillRect(-15,26,30,4);c.fillStyle='#fff6a8';c.fillRect(-15,26,30,1.4);
-  c.fillStyle='#ff4f8a';c.beginPath();c.moveTo(0,14);c.lineTo(-10,8);c.lineTo(-10,20);c.closePath();c.fill();c.beginPath();c.moveTo(0,14);c.lineTo(10,8);c.lineTo(10,20);c.closePath();c.fill();c.fillStyle='#ffe066';c.beginPath();c.arc(0,14,3,0,7);c.fill();c.strokeStyle=OL;c.lineWidth=.8;c.stroke();
-  // くび
-  c.fillStyle=SK;c.fillRect(-5,0,10,10);c.fillStyle=SKS;c.fillRect(-5,0,10,4);
-  // うで：うえに あげた うで ＋ マイク
-  c.strokeStyle=OL;c.lineWidth=8.4;c.beginPath();c.moveTo(-13,12);c.quadraticCurveTo(-40,6,-48,-26);c.stroke();c.strokeStyle=SK;c.lineWidth=6.4;c.beginPath();c.moveTo(-13,12);c.quadraticCurveTo(-40,6,-48,-26);c.stroke();
-  c.fillStyle='#fff';c.beginPath();c.arc(-48,-28,6.2,0,7);c.fill();c.strokeStyle=OL;c.lineWidth=1;c.stroke();
-  c.strokeStyle='#cfd4e4';c.lineWidth=3.6;c.beginPath();c.moveTo(-48,-28);c.lineTo(-54,-50);c.stroke();c.fillStyle='#ffd23a';c.beginPath();c.arc(-55,-53,5,0,7);c.fill();c.strokeStyle=OL;c.lineWidth=.9;c.stroke();
-  c.strokeStyle=OL;c.lineWidth=8.4;c.beginPath();c.moveTo(13,12);c.quadraticCurveTo(34,24,40,44);c.stroke();c.strokeStyle=SK;c.lineWidth=6.4;c.beginPath();c.moveTo(13,12);c.quadraticCurveTo(34,24,40,44);c.stroke();
-  c.fillStyle='#fff';c.beginPath();c.arc(41,46,6,0,7);c.fill();c.strokeStyle=OL;c.lineWidth=1;c.stroke();
-  // かお：かげ づけ
-  var fg=c.createLinearGradient(0,-42,0,6);fg.addColorStop(0,'#fff4ea');fg.addColorStop(.7,SK);fg.addColorStop(1,SKS);
-  c.fillStyle=fg;c.beginPath();c.moveTo(-22,-24);c.bezierCurveTo(-24,-4,-12,6,0,6);c.bezierCurveTo(12,6,24,-4,22,-24);c.bezierCurveTo(22,-44,-22,-44,-22,-24);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=1.2;c.stroke();
-  // ほっぺ
-  [-1,1].forEach(function(k){var bg=c.createRadialGradient(k*14,-6,1,k*14,-6,8);bg.addColorStop(0,'rgba(255,110,130,.7)');bg.addColorStop(1,'rgba(255,110,130,0)');c.fillStyle=bg;c.beginPath();c.arc(k*14,-6,8,0,7);c.fill();});
-  // め（ふくざつ：まつげ・にじ・ハイライト）
-  [-1,1].forEach(function(k){var ex=k*10;c.save();c.translate(ex,-17);
-    c.fillStyle='#fff';c.beginPath();c.ellipse(0,0,7.4,9,0,0,7);c.fill();
-    var ig=c.createLinearGradient(0,-9,0,9);ig.addColorStop(0,hd);ig.addColorStop(.5,hc);ig.addColorStop(1,'#bff4ff');c.fillStyle=ig;c.beginPath();c.ellipse(0,1,6,8,0,0,7);c.fill();
-    c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=.8;c.beginPath();c.ellipse(0,2,4.2,5.6,0,0,7);c.stroke();
-    c.fillStyle='#1a0f28';c.beginPath();c.ellipse(0,2,2.8,4.2,0,0,7);c.fill();
-    c.fillStyle='#fff';c.beginPath();c.ellipse(-2.2,-3.2,2.4,2.8,0,0,7);c.fill();c.beginPath();c.arc(2.4,5.2,1.2,0,7);c.fill();c.beginPath();c.arc(.8,-5.4,.8,0,7);c.fill();
-    c.strokeStyle=OL;c.lineWidth=2.4;c.beginPath();c.arc(0,0,8,Math.PI*1.08,Math.PI*1.92);c.stroke();
-    c.lineWidth=1.3;c.beginPath();c.moveTo(k*7.6,-3);c.lineTo(k*12,-6);c.moveTo(k*6.4,-6);c.lineTo(k*10,-10);c.stroke();
-    c.strokeStyle='rgba(60,30,50,.5)';c.lineWidth=.9;c.beginPath();c.arc(0,0,7.8,.2,Math.PI-.2);c.stroke();
-    c.restore();
-    c.strokeStyle=hd;c.lineWidth=1.8;c.beginPath();c.moveTo(k*4,-33);c.quadraticCurveTo(k*11,-37,k*17,-31);c.stroke();});
-  c.strokeStyle='#d99080';c.lineWidth=1;c.beginPath();c.moveTo(0,-8);c.lineTo(-1.2,-5);c.lineTo(.8,-4.6);c.stroke();
-  // くち（わらいがお）
-  c.fillStyle='#9a2a3a';c.beginPath();c.moveTo(-5,-2);c.quadraticCurveTo(0,6,5,-2);c.quadraticCurveTo(0,-.6,-5,-2);c.fill();c.fillStyle='#ff8a9a';c.beginPath();c.ellipse(0,1.6,2.4,1.2,0,0,7);c.fill();c.fillStyle='#fff';c.fillRect(-3.4,-1.8,6.8,1.3);c.strokeStyle=OL;c.lineWidth=.9;c.beginPath();c.moveTo(-5,-2);c.quadraticCurveTo(0,6,5,-2);c.stroke();
-  // まえがみ（ふさごとに ハイライト）
-  c.fillStyle=hg(-58,-18);c.beginPath();c.moveTo(-26,-24);c.bezierCurveTo(-30,-62,30,-62,26,-24);c.bezierCurveTo(24,-34,20,-40,14,-44);c.bezierCurveTo(12,-34,8,-30,3,-28);c.bezierCurveTo(1,-38,-4,-42,-10,-44);c.bezierCurveTo(-12,-34,-18,-30,-22,-22);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=1.1;c.stroke();
-  c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.moveTo(-18,-50);c.bezierCurveTo(-8,-56,6,-56,16,-50);c.stroke();c.lineWidth=1.2;c.beginPath();c.moveTo(-6,-44);c.lineTo(-4,-36);c.moveTo(8,-45);c.lineTo(6,-36);c.stroke();
-  c.strokeStyle=hc;c.lineWidth=2.4;c.beginPath();c.moveTo(0,-58);c.bezierCurveTo(-6,-70,6,-72,2,-80);c.stroke();
-  // ティアラ（ほうせき）
-  var tg=c.createLinearGradient(0,-64,0,-52);tg.addColorStop(0,'#fff6a8');tg.addColorStop(1,'#d89a10');c.fillStyle=tg;c.beginPath();c.moveTo(-16,-50);c.lineTo(-13,-60);c.lineTo(-7,-53);c.lineTo(0,-67);c.lineTo(7,-53);c.lineTo(13,-60);c.lineTo(16,-50);c.closePath();c.fill();c.strokeStyle='#8a5a00';c.lineWidth=1;c.stroke();
-  [[0,-58,'#ff3a7a'],[-9,-54,'#3ac8ff'],[9,-54,'#3ac8ff']].forEach(function(g){c.fillStyle=g[2];c.beginPath();c.arc(g[0],g[1],2.1,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(g[0]-.6,g[1]-.6,.7,0,7);c.fill();});
-  // おおきな リボン ＆ イヤリング
-  [-1,1].forEach(function(k){c.fillStyle='#ff4f8a';c.beginPath();c.moveTo(k*26,-40);c.lineTo(k*46,-52);c.lineTo(k*44,-34);c.closePath();c.fill();c.beginPath();c.moveTo(k*26,-40);c.lineTo(k*42,-26);c.lineTo(k*46,-42);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=.9;c.stroke();c.fillStyle='#ffe066';c.beginPath();c.arc(k*26,-40,3.4,0,7);c.fill();c.strokeStyle=OL;c.stroke();
-    c.fillStyle='#ffd23a';c.beginPath();c.arc(k*21,-6,2,0,7);c.fill();c.fillStyle='#7ae0ff';c.beginPath();c.moveTo(k*21,-3);c.lineTo(k*19,1);c.lineTo(k*23,1);c.closePath();c.fill();});
-  // りんかく ライト（ふち どり）
-  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.2;c.beginPath();c.moveTo(22,-24);c.bezierCurveTo(24,-4,14,5,2,6);c.stroke();
-  c.restore();}
 function sparkle(c,x,y,r,col){c.save();c.translate(x,y);c.fillStyle=col;c.shadowColor=col;c.shadowBlur=6;c.beginPath();c.moveTo(0,-r);c.quadraticCurveTo(r*.12,-r*.12,r,0);c.quadraticCurveTo(r*.12,r*.12,0,r);c.quadraticCurveTo(-r*.12,r*.12,-r,0);c.quadraticCurveTo(-r*.12,-r*.12,0,-r);c.fill();c.restore();}
 var GIRLS=[[62,226,'#ff7ab8','#d03a86','#ff9ad0','#c0306a',0],[298,226,'#5ac8ff','#1e78d8','#8ad8ff','#1a5cb8',1]];
 function back(){var cv=document.createElement('canvas');cv.width=720;cv.height=1120;var c=cv.getContext('2d');c.scale(2,2);var W=360,H=560;
@@ -6394,7 +6407,6 @@ function back(){var cv=document.createElement('canvas');cv.width=720;cv.height=1
   c.restore();
   c.strokeStyle='#ffffff';c.lineWidth=1.6;c.globalAlpha=.7;c.beginPath();c.arc(CX,CY,RR-2,0,7);c.stroke();c.globalAlpha=1;
   for(var a=0;a<72;a++){var an=a/72*Math.PI*2;c.fillStyle=a%2?'rgba(255,255,255,.95)':'rgba(255,230,120,.95)';c.beginPath();c.arc(CX+Math.cos(an)*(RR-9),CY+Math.sin(an)*(RR-9),1.9,0,7);c.fill();}
-  GIRLS.forEach(function(g){girl(c,g[0],g[1],1.0,g[2],g[3],g[4],g[5],g[6]);});
   [[40,150,7],[96,168,5],[50,330,6],[104,300,4],[320,150,7],[264,168,5],[310,330,6],[256,300,4],[70,120,5],[290,120,5]].forEach(function(s){sparkle(c,s[0],s[1],s[2],'#fffbd0');});
   // くぎ（キラッと した しんちゅう）
   PINS.forEach(function(p){var g=c.createRadialGradient(p[0]-.7,p[1]-.7,.2,p[0],p[1],2.4);g.addColorStop(0,'#fff');g.addColorStop(1,'#b8a260');c.fillStyle=g;c.beginPath();c.arc(p[0],p[1],2.1,0,7);c.fill();});
@@ -6513,7 +6525,7 @@ function open(host){
       c.beginPath();c.moveTo(-3,-14);c.quadraticCurveTo(-11,-26,-2,-38);c.quadraticCurveTo(7,-27,3,-14);c.closePath();c.fill();c.stroke();
       c.strokeStyle='rgba(138,90,0,.5)';c.beginPath();c.moveTo(0,-16);c.lineTo(0,-34);c.stroke();c.restore();}
     c.restore();}
-  function render(){c.clearRect(0,0,360,560);c.drawImage(bg,0,0,360,560);robot(stg.length>0,performance.now()/1000);(function(){var tm=performance.now()/1000;[[40,150],[96,168],[50,330],[104,300],[320,150],[264,168],[310,330],[256,300],[66,196],[294,196],[80,262],[280,262]].forEach(function(s,i){var p=.5+.5*Math.sin(tm*5+i*1.7);c.save();c.globalAlpha=p;c.translate(s[0],s[1]);c.fillStyle='#fff';c.shadowColor='#ffe9a0';c.shadowBlur=8;var r=2+p*6;c.beginPath();c.moveTo(0,-r);c.lineTo(r*.2,-r*.2);c.lineTo(r,0);c.lineTo(r*.2,r*.2);c.lineTo(0,r);c.lineTo(-r*.2,r*.2);c.lineTo(-r,0);c.lineTo(-r*.2,-r*.2);c.closePath();c.fill();c.restore();});})();vwings(performance.now()/1000,stg.length>0);
+  function render(){c.clearRect(0,0,360,560);c.drawImage(bg,0,0,360,560);(function(){var tm=performance.now()/1000,ex=!!(hit||stg.length>0||w.open>0);c.save();c.globalAlpha=.94;VGGirl.draw(c,62,226,1.0,'gold',0,tm,ex);VGGirl.draw(c,298,226,1.0,'silver',1,tm,ex);c.restore();})();robot(stg.length>0,performance.now()/1000);(function(){var tm=performance.now()/1000;[[40,150],[96,168],[50,330],[104,300],[320,150],[264,168],[310,330],[256,300],[66,196],[294,196],[80,262],[280,262]].forEach(function(s,i){var p=.5+.5*Math.sin(tm*5+i*1.7);c.save();c.globalAlpha=p;c.translate(s[0],s[1]);c.fillStyle='#fff';c.shadowColor='#ffe9a0';c.shadowBlur=8;var r=2+p*6;c.beginPath();c.moveTo(0,-r);c.lineTo(r*.2,-r*.2);c.lineTo(r,0);c.lineTo(r*.2,r*.2);c.lineTo(0,r);c.lineTo(-r*.2,r*.2);c.lineTo(-r,0);c.lineTo(-r*.2,-r*.2);c.closePath();c.fill();c.restore();});})();vwings(performance.now()/1000,stg.length>0);
     // うえの ウイング（まんなか）
     var op=w.open>0;c.lineCap='round';c.lineJoin='round';
     c.fillStyle=op?'rgba(255,240,90,'+(.22+.16*Math.sin(w.tt*22))+')':'rgba(0,0,0,0)';if(op){c.beginPath();c.moveTo(146,110);c.lineTo(168,128);c.lineTo(192,128);c.lineTo(214,110);c.closePath();c.fill();}
@@ -6971,7 +6983,7 @@ function open(host){
     if(performance.now()-t0>300000){t0=performance.now();host.toast('🎰 もう 5ふん あそんだよ。ひとやすみ しよう！');}
     // えがく
     c.save();if(shake>0)c.translate((Math.random()-.5)*shake*10,(Math.random()-.5)*shake*10);
-    c.clearRect(-20,-20,W+40,H+40);drawCabinet();drawBoard();drawKK();drawRail();drawLCD();drawGauge();drawBalls();drawBottom();drawFX(dt);c.restore();}
+    c.clearRect(-20,-20,W+40,H+40);drawCabinet();drawBoard();if(window.VGGirl){c.save();c.globalAlpha=.92;VGGirl.draw(c,42,452,.55,'gold',0,T,!!jack);VGGirl.draw(c,318,452,.55,'silver',1,T,!!jack);c.restore();}drawKK();drawRail();drawLCD();drawGauge();drawBalls();drawBottom();drawFX(dt);c.restore();}
   bgm('spin');
   requestAnimationFrame(frame);
   return {close:close,force:function(o){queue.push(lottery(o));},state:function(){return {queue:queue.length,show:!!show,jack:jack&&jack.phase,won:won};}};
