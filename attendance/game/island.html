@@ -2752,14 +2752,14 @@ const BIZ={
  game:{n:'ゲームセンター',e:'🎮',c:12000,inc:300,col:0x2b2d42,roof:0x7048e8,aw:['#7048e8','#ff6b9a']},
  hotel:{n:'ホテル',e:'🏨',c:20000,inc:500,col:0xe7f5ff,roof:0x1c3a7a,aw:null,tall:1},
  tower:{n:'グランドタワー',e:'🏢',c:400000,inc:2000,col:0xf0e4c4,roof:0xd9b44a,aw:null,tall:1,tower:1},
- tower60:{n:'60かいタワー',e:'🏙️',c:1000000,inc:2000,col:0xf0e4c4,roof:0xd9b44a,aw:null,tall:1,tower:1,lv0:3},
+ tower60:{n:'60かいタワー',e:'🏙️',c:1000000,inc:2000,col:0xf0e4c4,roof:0xd9b44a,aw:null,tall:1,tower:1,lv0:3}, vshop:{n:'ベガス ブティック',e:'👜',c:50000000,inc:250000,col:0xfff0f5,roof:0xc2255c,aw:['#c2255c','#ffffff'],v:1}, vlounge:{n:'ベガス ラウンジ',e:'🥂',c:150000000,inc:800000,col:0x2b1d4a,roof:0xffd23a,aw:['#7048e8','#ffd23a'],v:1}, vtower100:{n:'100かいビル',e:'🏙️',c:1000000000,inc:3000000,col:0xf0e4c4,roof:0xffd23a,aw:null,tall:1,tower:1,fl:100,hpl:160,v:1},
 };
 const BIZ_TAX=.10,BIZ_CAP=24,PROP_TAX=20;
 function bizMul(b){return 1+.5*((b.lv||1)-1);}
 function bizAccum(b){const h=Math.min(BIZ_CAP,(Date.now()-(b.c||Date.now()))/3600000);return Math.floor(h*BIZ[b.k].inc*bizMul(b));}
 function bizDims(b){return BIZ[b.k].tall?{w:9,d:8,h:9}:{w:9,d:7,h:4.6};}
-function buildBizMesh(b,owner,L){const g=new THREE.Group(),B0=BIZ[b.k],dm=bizDims(b),lv=b.lv||1;const H=B0.tower?lv*52:dm.h+(lv-1)*(B0.tall?3:1.2);
-  let bcol=B0.col;if(B0.tower){const mt=tkWinTex(false),me=tkWinTex(true);mt.repeat.set(1,lv*20/16);me.repeat.set(1,lv*20/16);bcol=new THREE.MeshLambertMaterial({color:0xf0e4c4,map:mt,emissive:0xffffff,emissiveMap:me,emissiveIntensity:.4});}
+function buildBizMesh(b,owner,L){const g=new THREE.Group(),B0=BIZ[b.k],dm=bizDims(b),lv=b.lv||1;const H=B0.tower?lv*(B0.hpl||52):dm.h+(lv-1)*(B0.tall?3:1.2);
+  let bcol=B0.col;if(B0.tower){const mt=tkWinTex(false),me=tkWinTex(true);mt.repeat.set(1,(B0.fl||lv*20)/16);me.repeat.set(1,(B0.fl||lv*20)/16);bcol=new THREE.MeshLambertMaterial({color:0xf0e4c4,map:mt,emissive:0xffffff,emissiveMap:me,emissiveIntensity:.4});}
   const body=B(dm.d,H,dm.w,bcol,.5,H/2,0,g);B(dm.d+.4,.3,dm.w+.4,0xffffff,.5,H+.15,0,g);
   if(!B0.tall){gable(dm.w+.6,1.6,dm.d+.6,B0.roof,.5,H+.3,0,g).rotation.y=Math.PI/2;}else{B(dm.d+.2,.6,dm.w+.2,B0.roof,.5,H+.6,0,g);}
   const wm=new THREE.MeshLambertMaterial({color:0xcfefff,emissive:0});(scene.userData.wins=scene.userData.wins||[]).push(wm);
@@ -2769,7 +2769,7 @@ function buildBizMesh(b,owner,L){const g=new THREE.Group(),B0=BIZ[b.k],dm=bizDim
   if(B0.aw){const tm=new THREE.MeshLambertMaterial({map:canvasTex(128,16,(c,w,h)=>{for(let i=0;i<16;i++){c.fillStyle=i%2?B0.aw[1]:B0.aw[0];c.fillRect(i*8,0,8,h);}}),side:THREE.DoubleSide});const aw=new THREE.Mesh(new THREE.PlaneGeometry(dm.w-.6,1.7),tm);aw.position.set(fx-.75,3.2,0);aw.rotation.y=-Math.PI/2;aw.rotation.x=0;aw.rotateX(-1.05);g.add(aw);}
   const nm=(b.name||`${owner}の ${B0.n}`).slice(0,12);const sn=signMesh(`${B0.e} ${nm}`,Math.min(dm.w-.6,7),.8,'#fffbeb','#5c3d2e');sn.position.set(fx-.06,B0.tower?5:B0.tall?H-1.3:4.15,0);sn.rotation.y=-Math.PI/2;g.add(sn);
   if(lv>1){const st=signMesh('⭐'.repeat(lv),1.6,.4,'#fff3bf','#e8590c');st.position.set(fx-.06,B0.tower?4.2:B0.tall?H-2.1:3.6,0);st.rotation.y=-Math.PI/2;g.add(st);}
-  if(B0.tower){for(let k=1;k<=lv*2;k++)B(dm.d+.5,.35,dm.w+.5,0xd9b44a,.5,k*10*2.6,0,g);B(5,3,5,0xd9b44a,.5,H+1.8,0,g);const an=C(.12,.3,10,0xffffff,.5,H+8,0,g,6);S(.5,new THREE.MeshBasicMaterial({color:0xff3030}),.5,H+13.3,0,g);}
+  if(B0.tower){for(let k=1;k<=(B0.fl?10:lv*2);k++)B(dm.d+.5,.35,dm.w+.5,0xd9b44a,.5,k*(B0.fl?H/11:26),0,g);B(5,3,5,0xd9b44a,.5,H+1.8,0,g);const an=C(.12,.3,10,0xffffff,.5,H+8,0,g,6);S(.5,new THREE.MeshBasicMaterial({color:0xff3030}),.5,H+13.3,0,g);}
   // かざり
   if(b.k==='cafe'){for(const s of[-1,1]){C(.5,.5,.06,0xffffff,fx-2,1,s*2.6,g,12);C(.05,.05,1,0x495057,fx-2,.5,s*2.6,g,6);}}
   if(b.k==='yaoya'){B(1.2,.8,4,0xa0703c,fx-1,.4,0,g);for(let k=0;k<8;k++)S(.18,[0xff922b,0xe03131,0x8ce99a,0xffd43b][k%4],fx-1+(k%2)*.4-.2,.9,-1.6+k*.45,g);}
@@ -2783,10 +2783,10 @@ function bizBlock(x,z,rad){for(const L of LOTS){if(L.t!=='biz')continue;const r=
 function bizAction(L,D){const data=D.data;const door={x:L.cx+L.f*(((data.biz?bizDims(data.biz).d:7)/2)-.5+1.2),z:L.cz};if(Math.hypot(P.x-door.x,P.z-door.z)>2.6)return null;
   if(!data.biz)return{label:'おみせを たてる 🏗️',run:()=>bizBuildMenu(L)};
   const a=bizAccum(data.biz);return{label:`うりあげ 💰${a}`,run:()=>bizMenu(L)};}
-function bizBuildMenu(L){shopPanel('🏗️ どんな おみせに する？',`<p class="sm">たてたら まいじかん うりあげが たまるよ（${BIZ_CAP}じかんぶん まで）。うけとるとき じぎょうぜい ${BIZ_TAX*100}% を やくしょに おさめるよ</p><div class="shop">${Object.entries(BIZ).sort((a,b)=>(b[1].c>=400000)-(a[1].c>=400000)||b[1].c-a[1].c).map(([k,b])=>`<button data-bz="${k}">${b.e} ${b.n}<small>たてる ${b.c.toLocaleString()}コイン ／ 1じかん ${b.inc}コイン</small></button>`).join('')}</div>`);
+function bizBuildMenu(L){shopPanel('🏗️ どんな おみせに する？',`<p class="sm">たてたら まいじかん うりあげが たまるよ（${BIZ_CAP}じかんぶん まで）。うけとるとき じぎょうぜい ${BIZ_TAX*100}% を やくしょに おさめるよ</p><div class="shop">${Object.entries(BIZ).filter(([k,b])=>!b.v||(L.cx>1500&&L.cz<2000)).sort((a,b)=>(b[1].c>=400000)-(a[1].c>=400000)||b[1].c-a[1].c).map(([k,b])=>`<button data-bz="${k}">${b.e} ${b.n}<small>たてる ${b.c.toLocaleString()}コイン ／ 1じかん ${b.inc}コイン</small></button>`).join('')}</div>`);
   $('#panel').onclick=e=>{const bt=e.target.closest('[data-bz]');if(!bt)return;const k=bt.dataset.bz,b0=BIZ[k];if(!pay(b0.c))return;const D=LOTDATA[L.i];D.data.biz={k,lv:b0.lv0||1,c:Date.now(),name:`${SAVE.name}の ${b0.n}`};saveLot(L);renderLot(L.i);$('#panel').classList.remove('show');
     for(let j=0;j<5;j++)setTimeout(()=>{tone(300,200,.08,'square',.06);stars(L.cx,2,L.cz);},j*200);setTimeout(()=>{sfx.big();bigCard(b0.e,`${b0.n}を オープン！`,'あなたは けいえいしゃ です');speak(`${b0.n}を オープンしました`);},1100);};}
-function bizMenu(L){const D=LOTDATA[L.i],b=D.data.biz,b0=BIZ[b.k],a=bizAccum(b),tax=Math.ceil(a*BIZ_TAX),lv=b.lv||1,up=lv<3?(b0.tower?300000:Math.round(b0.c*(lv===1?1:1.5))):0;
+function bizMenu(L){const D=LOTDATA[L.i],b=D.data.biz,b0=BIZ[b.k],a=bizAccum(b),tax=Math.ceil(a*BIZ_TAX),lv=b.lv||1,up=(lv<3&&!b0.fl)?(b0.tower?300000:Math.round(b0.c*(lv===1?1:1.5))):0;
   const hrs=Math.min(BIZ_CAP,(Date.now()-b.c)/3600000);
   shopPanel(`${b0.e} ${esc(b.name)}`,`<div style="background:#fff3bf;border-radius:16px;padding:10px"><p style="font-size:15px;margin:2px">${'⭐'.repeat(lv)} ／ 1じかん ${Math.round(b0.inc*bizMul(b))}コイン</p><p style="font-size:26px;font-weight:800;margin:4px">💰 ${a.toLocaleString()}コイン</p><p class="sm">たまった じかん ${hrs.toFixed(1)}じかん${hrs>=BIZ_CAP?'（いっぱい！ はやく うけとろう）':''}<br>じぎょうぜい −${tax} → てどり ${(a-tax).toLocaleString()}コイン</p><button class="btn" id="bzget">💰 うりあげを うけとる</button></div>
    ${up?`<button class="btn" id="bzup" style="background:#4dabf7;box-shadow:0 4px 0 #1971c2">⬆️ ${b0.tower?`${lv*20+20}かいに `:''}かくちょう（${up.toLocaleString()}コイン・うりあげ ＋50%）</button>`:'<p>⭐⭐⭐ さいだいの おおきさ！</p>'}
@@ -5881,7 +5881,7 @@ function jstFrac(){var d=new Date(Date.now()+9*36e5);return Math.max(.06,Math.mi
 function dens(kind,set,idx){var C=S.cfg||{};
   if(kind==='A'){var a=C.A||{bigD:[273,270,266,259,255,229],regD:[439,399,331,315,255,229]};return {bb:a.bigD[set-1],rb:a.regD[set-1]};}
   if(kind==='B'){var p=((S.mp&&S.mp[idx])||1/1500)*[.85,.92,1,1.05,1.12,1.2][set-1];return {h:1/p};}
-  return {h:198};}
+  return {h:290};}
 function base(kind,idx,set,off){var day=S.dayFn()-off,k=kind==='A'?1:kind==='B'?2:3;
   var gfull=kind==='A'||kind==='B'?500+Math.floor(H(day,idx,k)*2100):900+Math.floor(H(day,idx,k)*3200);
   var g=off?gfull:Math.round(gfull*jstFrac()),d=dens(kind,set,idx),o={g:g,bb:0,rb:0,h:0};
@@ -6258,10 +6258,10 @@ window.VGSlot={sprite:sprite,art:function(k){return cabinet(k);},open:open,sim:s
 
 /* ---- vg_wing.js ---- */
 /* VGWing — 羽根モノ ぱちんこ「ラッキー ウイング」（オリジナルの え）
-   1だま 5,000ポイント / あたり 1/198 / 3R=10,000  5R=50,000  10R=10,000,000 ポイント / あたりの ラッパ */
+   1だま 5,000ポイント / あたり 1/290 / 3R=10,000  5R=50,000  10R=10,000,000 ポイント / あたりの ラッパ */
 (function(){
 'use strict';
-var COST=5000,PHIT=1/198,E0=.2,CATCH_PAY=0,RW=[[3,10000,.62],[5,50000,.285],[10,10000000,.095]];
+var COST=5000,PHIT=1/290,E0=.2,CATCH_PAY=0,RW=[[3,10000,.62],[5,50000,.285],[10,10000000,.095]];
 var CX=180,CY=252,RR=166,G=560,BR=4.2;
 function mkPins(){var p=[],y,x,row=0;for(y=100;y<=352;y+=21,row++){for(x=(row%2?46:56);x<=316;x+=20){var dx=x-CX,dy=y-CY;if(Math.sqrt(dx*dx+dy*dy)>RR-14)continue;if(x>118&&x<242&&y>82&&y<256)continue;if(y>366&&x>124&&x<236)continue;p.push([x,y]);}}return p;}
 var PINS=mkPins();
@@ -6399,7 +6399,15 @@ function open(host){
     var sw=on?Math.sin(tm*10)*6:0;c.fillStyle=body;rr(c,136,160+sw,14,30,6);c.fill();c.stroke();rr(c,210,160-sw,14,30,6);c.fill();c.stroke();
     c.fillStyle=dark;c.beginPath();c.arc(143,192+sw,6,0,7);c.fill();c.stroke();c.beginPath();c.arc(217,192-sw,6,0,7);c.fill();c.stroke();
     c.restore();}
-  function render(){c.clearRect(0,0,360,560);c.drawImage(bg,0,0,360,560);robot(stg.length>0,performance.now()/1000);
+
+  function vwings(tm,on){var cx=180,cy=222,t=tm;c.save();c.lineJoin='round';
+    for(var k=0;k<6;k++){var base=-Math.PI*.95+k*(Math.PI*.9/5);var ang=base+Math.sin(t*5+k*1.1)*.28*(on?1.6:1);
+      c.save();c.translate(cx,cy);c.rotate(ang+Math.PI/2);
+      var g=c.createLinearGradient(0,-16,0,-36);g.addColorStop(0,'#ffd23a');g.addColorStop(1,'#ffffff');c.fillStyle=g;c.strokeStyle='#8a5a00';c.lineWidth=1.4;
+      c.beginPath();c.moveTo(-3,-14);c.quadraticCurveTo(-11,-26,-2,-38);c.quadraticCurveTo(7,-27,3,-14);c.closePath();c.fill();c.stroke();
+      c.strokeStyle='rgba(138,90,0,.5)';c.beginPath();c.moveTo(0,-16);c.lineTo(0,-34);c.stroke();c.restore();}
+    c.restore();}
+  function render(){c.clearRect(0,0,360,560);c.drawImage(bg,0,0,360,560);robot(stg.length>0,performance.now()/1000);vwings(performance.now()/1000,stg.length>0);
     // うえの ウイング（まんなか）
     var op=w.open>0;c.lineCap='round';c.lineJoin='round';
     c.fillStyle=op?'rgba(255,240,90,'+(.22+.16*Math.sin(w.tt*22))+')':'rgba(0,0,0,0)';if(op){c.beginPath();c.moveTo(146,110);c.lineTo(168,128);c.lineTo(192,128);c.lineTo(214,110);c.closePath();c.fill();}
@@ -6415,7 +6423,7 @@ function open(host){
     if(hit){for(var j=0;j<hit.balls.length;j++){var hb=hit.balls[j];c.fillStyle='#e8ecf8';c.beginPath();c.arc(hb.x,hb.y,3.4,0,7);c.fill();}}
     // じょうほう
     c.font='700 11px sans-serif';c.textAlign='left';c.fillStyle='#fff';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3;c.strokeText('うった '+games+'だま',8,556);c.fillText('うった '+games+'だま',8,556);c.textAlign='right';var tt='さいごの あたり +'+lastWin.toLocaleString();c.strokeText(tt,352,556);c.fillText(tt,352,556);
-    c.textAlign='center';c.font='900 11px sans-serif';c.fillStyle='#fff';c.strokeText('1だま 5,000ポイント ／ あたり 1/198',180,452);c.fillText('1だま 5,000ポイント ／ あたり 1/198',180,452);
+    c.textAlign='center';c.font='900 11px sans-serif';c.fillStyle='#fff';c.strokeText('1だま 5,000ポイント ／ あたり 1/290',180,452);c.fillText('1だま 5,000ポイント ／ あたり 1/290',180,452);
     if(hit){drawHit(c,hit);}
     if(msgT>0&&!hit){c.textAlign='center';c.font='900 18px sans-serif';c.globalAlpha=Math.min(1,msgT*2);c.fillStyle='#fff';c.strokeStyle='#b01040';c.lineWidth=5;c.strokeText(msg,180,430);c.fillText(msg,180,430);c.globalAlpha=1;}
     if(flash>0){c.fillStyle='rgba(255,230,120,'+Math.min(.5,flash*.35)+')';c.fillRect(0,0,360,560);}
