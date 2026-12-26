@@ -7264,6 +7264,43 @@ function vgFish(){if(VF)return;const rod=SAVE.vg.rod;VF={st:'wait',t0:performanc
  // タクシー（ベガスの なかの いどう）
  {const _tdv=taxiDests;taxiDests=function(){const L=_tdv();if(inHawaii(P.x,P.z)){L.push({n:'🏪 しょうてんがい',x:HW.x+SX,z:HW.z+SZ-6,f:80},{n:'🎰 カジノ（いりぐち）',x:HW.x-30,z:HW.z+6,f:80});}return L;};}
 }
+
+// ---- ラスベガス しょうぎょうちの 100かいだてビル ----
+{const TP=500000000,TINC=Math.round(TP/200),FL=100,FH=2.4;
+ const isV=L=>L&&L.t==='biz'&&L.cx>1500&&L.cz<2000;
+ let winTex=null;const getWin=()=>{if(winTex)return winTex;const cv=document.createElement('canvas');cv.width=64;cv.height=64;const g=cv.getContext('2d');g.fillStyle='#1c2a44';g.fillRect(0,0,64,64);for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillStyle=((i*7+j*3)%3)?'#ffe9a0':'#6fb6ff';g.fillRect(6+i*30,8+j*30,22,18);}winTex=new THREE.CanvasTexture(cv);winTex.wrapS=winTex.wrapT=THREE.RepeatWrapping;return winTex;};
+ const solids={};
+ function towerMesh(L){const grp=new THREE.Group();const W=9,H=FL*FH;
+  const t=getWin().clone();t.needsUpdate=true;t.repeat.set(4,FL/2);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(W,H,W),new THREE.MeshLambertMaterial({map:t,emissive:0x888888,emissiveMap:t,emissiveIntensity:.55}));body.position.set(0,H/2,0);grp.add(body);
+  for(const [k,w] of[[.7,6.4],[.82,4.4],[.92,2.6]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,H*.09,w),new THREE.MeshLambertMaterial({color:0xc9d3e0,emissive:0x303a48}));m.position.set(0,H+ (k-.5)*H*.09*3,0);grp.add(m);}
+  const sp=new THREE.Mesh(new THREE.CylinderGeometry(.06,.25,24,6),new THREE.MeshBasicMaterial({color:0xffd23a}));sp.position.set(0,H+26,0);grp.add(sp);
+  const bl=new THREE.Mesh(new THREE.SphereGeometry(.6,8,6),new THREE.MeshBasicMaterial({color:0xff3030}));bl.position.set(0,H+38.4,0);grp.add(bl);
+  for(let k=1;k<=4;k++){const r=new THREE.Mesh(new THREE.BoxGeometry(W+.5,.5,W+.5),new THREE.MeshBasicMaterial({color:0xffd23a}));r.position.set(0,H*k/5,0);grp.add(r);}
+  const s=signMesh('🏢 100F ベガス ツイン タワー',8.4,1.2,'#10182a','#ffd23a');s.position.set(0,5.2,W/2+.1);grp.add(s);
+  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xffd890,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.set(30,30,1);gl.position.set(0,3,W/2+2);grp.add(gl);
+  return grp;}
+ {const _rl=renderLot;renderLot=function(i){_rl(i);const L=LOTI[i],g=LOTG[i];if(!isV(L)||!g)return;const D=LOTDATA[i];
+   if(solids[i]){const k=SOLID.indexOf(solids[i]);if(k>=0)SOLID.splice(k,1);solids[i]=null;}
+   if(D&&D.data&&D.data.tower){const m=towerMesh(L);m.position.set(L.cx,hgt?0:0,L.cz);m.position.y=(typeof yAt==='function'?yAt(L.cx,L.cz):.3);g.add(m);const so={x:L.cx,z:L.cz,r:5.2};SOLID.push(so);solids[i]=so;}};}
+ function towerMenu(L,D){const data=D.data=D.data||{},id='lt:'+L.i,F=FAC();
+  if(!data.tower){shopPanel('🏢 しょうぎょうち '+L.i,`<p class="sm">ここに <b>100かいだての ビル</b>を たてられるよ！<br>ねだん ${TP.toLocaleString()}コイン。うりあげは 1じかん ${TINC.toLocaleString()}コインが じどうで つうちょうに ふりこまれるよ（ぜいきん10%）。うるときは 70%。</p><div class="shop"><button data-tw="build">🏗️ ビルを たてる<small>${TP.toLocaleString()}コイン</small></button><button data-tw="shop">🏪 ふつうの おみせに する</button></div>`);
+    $('#panel').onclick=e=>{const b=e.target.closest('[data-tw]');if(!b)return;if(b.dataset.tw==='shop'){$('#panel').classList.remove('show');const a=bizAction(L,D);if(a)a.run();return;}
+      if(!pay(TP))return;data.tower=1;F[id]={t:Date.now(),inc:TINC};save();saveLot(L);renderLot(L.i);sfx.big();bigCard('🏢','100かいだてビルが かんせい！','ラスベガスの しょうぎょうちに あなたの ビルが たったよ');$('#panel').classList.remove('show');};return;}
+  const o=F[id],a=o?hrsAmt(o):0;
+  shopPanel('🏢 100かいだて ベガス ツイン タワー',`<p class="sm">あなたの ビル。うりあげ 1じかん ${TINC.toLocaleString()}コイン（ぜいきん10%）。たまった ぶん：${a.toLocaleString()}</p><div class="shop"><button data-tw="get">📒 いま うけとる</button><button data-tw="sell">💴 うる（${Math.round(TP*.7).toLocaleString()}コイン）</button></div>`);
+  $('#panel').onclick=e=>{const b=e.target.closest('[data-tw]');if(!b)return;
+    if(b.dataset.tw==='get'){const g=collect(id);if(!g){toast('まだ うりあげが ないよ');return;}updateHud();sfx.coin();toast('📒 つうちょうに '+g.toLocaleString()+'コイン はいった');return towerMenu(L,D);}
+    if(b.dataset.tw==='sell'){collect(id);delete F[id];data.tower=0;SAVE.coins+=Math.round(TP*.7);save();saveLot(L);renderLot(L.i);updateHud();sfx.big();toast('💴 ビルを うった');$('#panel').classList.remove('show');}};}
+ {const _la=lotAction;lotAction=function(){const a=_la();if(a)return a;const L=myLotHere();if(!isV(L))return null;const D=LOTDATA[L.i];if(!D||!D.mine)return null;
+   return {label:(D.data&&D.data.tower)?'🏢 100かいだて ビル':'🏢 ビルを たてる（100かい）',run:()=>towerMenu(L,D)};};}
+}
+
+// ---- ストリップ（カジノどおり）を はしる タクシー ----
+{const tx=[];for(const [lane,dir] of[[-28.6,1],[-25.4,-1]])for(let k=0;k<2;k++){let cr=null;try{cr=makeCar(0,2,true);}catch(e){}if(!cr)continue;cr.rotation.y=dir>0?Math.PI/2:-Math.PI/2;VG.add(cr);tx.push({cr,x:-18+k*30+(dir>0?0:12),z:lane,dir,sp:6+k*1.4});}
+ {const _vs=vegasStep;vegasStep=function(dt,t){_vs(dt,t);if(!inHawaii(P.x,P.z))return;for(const T of tx){T.x+=T.dir*T.sp*dt;if(T.x>38)T.x=-20;if(T.x<-20)T.x=38;T.cr.position.set(HW.x+T.x,.45,HW.z+T.z);}};}
+ {const _tdb=taxiDests;taxiDests=function(){const L=_tdb();if(inHawaii(P.x,P.z))L.push({n:'🏙️ しょうぎょうち（ビルがい）',x:HW.x+60,z:HW.z+12,f:80});return L;};}
+}
 }
 
 }
