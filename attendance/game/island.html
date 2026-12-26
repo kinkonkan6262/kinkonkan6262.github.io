@@ -5924,18 +5924,30 @@ S.lcd=function(c,v,W,Hh){c.fillStyle='#1c1f24';rr(c,0,0,W,Hh,8);c.fill();c.fillS
   c.fillStyle='#ff6a6a';c.font='700 8px sans-serif';c.fillText('スタート',9,86);num(c,9,92,15,26,v.g,4,'#ff2a2a','#3a1010');
   c.fillStyle='#10131a';rr(c,92,96,70,24,4);c.fill();c.fillStyle='#fff';c.font='900 8px sans-serif';c.fillText('ハマリ',97,104);c.fillStyle='#ffe066';c.font='900 18px sans-serif';c.textAlign='right';c.fillText(String(v.since),156,110);
   c.textAlign='left';};
-S.draw3D=function(c,v){var W=256,Hh=128;c.clearRect(0,0,W,Hh);c.textBaseline='middle';
-  if(v.kind==='A'){c.fillStyle='#2a0a3a';rr(c,0,0,W,Hh,8);c.fill();c.strokeStyle='#e0508a';c.lineWidth=3;c.stroke();
-    c.fillStyle='#ffe066';c.font='900 13px sans-serif';c.textAlign='center';c.fillText('BB',46,12);c.fillText('RB',46,56);
-    c.fillStyle='#ff9a3a';c.font='900 40px sans-serif';c.fillText(v.bb,46,36);c.font='900 26px sans-serif';c.fillText(v.rb,46,80);
-    c.font='700 10px sans-serif';c.fillStyle='#9fd8ff';c.fillText('1日前',110,12);c.fillText('2日前',160,12);c.fillStyle='#ff7aa8';c.font='900 20px sans-serif';c.fillText(v.bb1,110,34);c.fillText(v.bb2,160,34);c.fillText(v.rb1,110,66);c.fillText(v.rb2,160,66);
-    c.fillStyle='#fff';c.font='700 9px sans-serif';c.fillText('合成',222,12);c.font='900 14px sans-serif';c.fillStyle='#7aff9a';c.fillText(fr(v.pt),222,30);c.font='700 9px sans-serif';c.fillStyle='#fff';c.fillText('BB '+fr(v.pb),222,52);c.fillText('RB '+fr(v.pr),222,66);
-    c.fillStyle='#10131c';rr(c,6,92,244,30,6);c.fill();c.fillStyle='#ffe066';c.font='900 12px sans-serif';c.textAlign='left';c.fillText('ゲーム',12,107);c.font='900 24px sans-serif';c.fillStyle='#ff4aa0';c.fillText(String(v.since).padStart(4,'0'),66,107);c.font='700 10px sans-serif';c.fillStyle='#fff';c.textAlign='right';c.fillText('累計 '+v.g+'回',244,107);}
-  else if(v.kind==='B'){c.fillStyle='#2a2208';rr(c,0,0,W,Hh,8);c.fill();c.strokeStyle='#ffd23a';c.lineWidth=3;c.stroke();
-    c.fillStyle='#ffe066';c.font='900 13px sans-serif';c.textAlign='center';c.fillText('大当たり',46,12);c.fillStyle='#fff';c.font='900 44px sans-serif';c.fillText(v.h,46,52);
-    c.font='700 10px sans-serif';c.fillStyle='#9fd8ff';c.fillText('1日前',120,12);c.fillText('2日前',178,12);c.fillStyle='#ffd23a';c.font='900 24px sans-serif';c.fillText(v.h1,120,42);c.fillText(v.h2,178,42);
-    c.fillStyle='#fff';c.font='700 9px sans-serif';c.fillText('確率',226,12);c.font='900 14px sans-serif';c.fillStyle='#7aff9a';c.fillText(fr(v.ph),226,32);
-    c.fillStyle='#10131c';rr(c,6,70,244,52,6);c.fill();c.fillStyle='#ffe066';c.font='900 12px sans-serif';c.textAlign='left';c.fillText('ハマリ',12,86);c.font='900 26px sans-serif';c.fillStyle='#ff4a4a';c.fillText(String(v.since).padStart(4,'0')+' G',64,86);c.font='700 10px sans-serif';c.fillStyle='#fff';c.fillText('天井 2000Gまで あと '+Math.max(0,2000-v.since),12,108);c.textAlign='right';c.fillText('累計 '+v.g+'回',244,108);}
+
+S.tall=function(c,v,W,H){var A=v.kind==='A',PK='#ff5a9a',GD='#ffe066';
+  c.fillStyle='#7a1040';rr(c,0,0,W,H,10);c.fill();c.strokeStyle=GD;c.lineWidth=3;c.stroke();
+  function panel(y,h){c.fillStyle='#101a52';rr(c,8,y,W-16,h,6);c.fill();c.strokeStyle='#e0508a';c.lineWidth=2;c.stroke();}
+  function pill(x,y,t){c.fillStyle='#2a5ad8';rr(c,x-26,y-8,52,16,8);c.fill();c.fillStyle='#fff';c.font='900 10px sans-serif';c.textAlign='center';c.fillText(t,x,y);}
+  function big(t,x,y,sz,col){c.font='italic 900 '+sz+'px sans-serif';c.textAlign='center';c.lineWidth=sz/9;c.strokeStyle='#fff';c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y);}
+  function pk(t,x,y,sz){c.font='900 '+sz+'px sans-serif';c.textAlign='center';c.lineWidth=sz/10;c.strokeStyle='#fff';c.strokeText(t,x,y);c.fillStyle=PK;c.fillText(t,x,y);}
+  // ① BB / 大当たり
+  panel(8,128);c.fillStyle=GD;c.font='italic 900 20px serif';c.textAlign='center';c.fillText(A?'BB':'大当たり',W/2,24);
+  big(String(A?v.bb:v.h),82,82,A?74:70,'#ff8a2a');pill(182,52,'1日前');pill(226,52,'2日前');pk(String(A?v.bb1:v.h1),182,86,34);pk(String(A?v.bb2:v.h2),226,86,34);
+  // ② RB / かくりつ
+  panel(142,70);c.fillStyle=GD;c.font='italic 900 16px serif';c.textAlign='center';c.fillText(A?'RB':'確率',W/2,156);
+  if(A){big(String(v.rb),70,190,40,'#ff8a2a');pill(182,176,'1日前');pill(226,176,'2日前');pk(String(v.rb1),182,198,24);pk(String(v.rb2),226,198,24);}
+  else{pk(v.ph?'1/'+v.ph:'1/---',W/2,190,38);}
+  // ③ 確率
+  panel(218,70);c.fillStyle='#fff';c.font='italic 900 13px serif';c.textAlign='center';
+  if(A){[['BB',v.pb,48],['RB',v.pr,128],['合成',v.pt,208]].forEach(function(t){c.fillStyle='#fff';c.font='italic 900 13px serif';c.fillText(t[0],t[2],232);pk(t[1]?'1/'+t[1]:'1/---',t[2],264,22);});}
+  else{c.fillText('天井 2000G まで',W/2,232);pk('あと '+Math.max(0,2000-v.since),W/2,264,30);}
+  // ④ ゲーム
+  panel(294,H-302);c.fillStyle=GD;c.font='italic 900 22px serif';c.textAlign='left';c.fillText('ゲーム',16,312);
+  c.fillStyle='#e8e0d8';rr(c,100,303,64,18,3);c.fill();c.fillStyle='#222';c.font='900 11px sans-serif';c.textAlign='center';c.fillText('累計',118,312);c.fillStyle='#000';rr(c,166,303,78,18,3);c.fill();c.fillStyle='#ff6a8a';c.font='900 14px sans-serif';c.textAlign='right';c.fillText(v.g+'回',240,312);
+  var st=String(Math.min(9999,v.since));while(st.length<4)st='0'+st;for(var k=0;k<4;k++){c.fillStyle='#1a2ab0';rr(c,14+k*57,328,52,H-340,4);c.fill();c.strokeStyle='#d8b050';c.lineWidth=1.5;c.stroke();pk(st[k],40+k*57,328+(H-340)/2+2,46);}};
+S.draw3D=function(c,v){var cv=c.canvas,W=cv.width,Hh=cv.height;c.clearRect(0,0,W,Hh);c.textBaseline='middle';
+  if(v.kind==='A'||v.kind==='B')return S.tall(c,v,W,Hh);
   else{S.lcd(c,v,W,Hh);}
 };
 // いま あそんでいる がめんの うえに だす 1ぎょうバー
@@ -5986,14 +5998,14 @@ V.mail=function(){var C=V.ctx;if(!C)return;Promise.resolve(C.fetch?C.fetch():0).
 // ゲームがめんの うえの バー: データ・エネルギー・メール・店員
 V.attach=function(ov,dk){if(!dk||ov.__vgs)return;ov.__vgs=1;var C=V.ctx,ST=window.VGSTAT;
   var bar=el('div','display:flex;gap:6px;align-items:flex-start;position:absolute;top:0;left:0;right:0;z-index:5;background:rgba(10,8,24,.92);border-bottom:2px solid #ffd23a;padding:3px 6px;box-sizing:border-box;color:#fff;font:700 11px/1.3 sans-serif;pointer-events:auto');
-  var l1=el('div','white-space:normal;color:#ffe9a0');var lcdc=null,lcdx=null;if(dk.kind==='W'||dk.kind==='S'){lcdc=el('canvas','width:200px;height:100px;flex:none;border-radius:6px');lcdc.width=256;lcdc.height=128;lcdx=lcdc.getContext('2d');}var r2=el('div','display:flex;align-items:center;gap:5px;margin-top:4px;flex-wrap:wrap');var col=el('div','flex:1;min-width:0');
+  var l1=el('div','white-space:normal;color:#ffe9a0');var lcdc=null,lcdx=null,tall=0;if(dk.kind==='W'||dk.kind==='S'){lcdc=el('canvas','width:200px;height:100px;flex:none;border-radius:6px');lcdc.width=256;lcdc.height=128;lcdx=lcdc.getContext('2d');}else if(dk.kind==='A'||dk.kind==='B'){lcdc=el('canvas','width:134px;height:196px;flex:none;border-radius:6px');lcdc.width=256;lcdc.height=376;lcdx=lcdc.getContext('2d');tall=1;}var r2=el('div','display:flex;align-items:center;gap:5px;margin-top:4px;flex-wrap:wrap');var col=el('div','flex:1;min-width:0');
   var en=el('div','flex:1 1 100%;display:flex;align-items:center;gap:4px;font:900 13px sans-serif');var enb=el('div','flex:1;height:9px;background:#333;border-radius:5px;overflow:hidden');var enf=el('div','height:100%;width:50%;background:#40c057');enb.appendChild(enf);var ent=el('span','','⚡');en.appendChild(ent);en.appendChild(enb);
-  var mb=el('button','border:0;border-radius:8px;background:#2a6bd8;color:#fff;font:900 15px sans-serif;padding:8px 14px;white-space:nowrap','✉️ 0');mb.onclick=function(e){e.stopPropagation();V.mail();};
-  var sv=el('button','border:0;border-radius:8px;background:#e8590c;color:#fff;font:900 16px sans-serif;padding:10px 18px;white-space:nowrap','🙋‍♀️ 店員を よぶ');sv.onclick=function(e){e.stopPropagation();V.menu();};
+  var mb=el('button','border:0;border-radius:8px;background:#2a6bd8;color:#fff;font:900 15px sans-serif;padding:10px 14px;white-space:nowrap','✉️ 0');mb.onclick=function(e){e.stopPropagation();V.mail();};
+  var sv=el('button','border:0;border-radius:8px;background:#e8590c;color:#fff;font:900 18px sans-serif;padding:14px 18px;white-space:nowrap','🙋‍♀️ 店員を よぶ');sv.onclick=function(e){e.stopPropagation();V.menu();};
   var at=el('button','border:0;border-radius:8px;background:#2a8a4a;color:#fff;font:900 15px sans-serif;padding:8px 14px;white-space:nowrap','🏧 ATM');at.onclick=function(e){e.stopPropagation();V.atm();};
   r2.appendChild(en);r2.appendChild(mb);r2.appendChild(sv);r2.appendChild(at);if(lcdc)bar.appendChild(lcdc);col.appendChild(l1);col.appendChild(r2);bar.appendChild(col);ov.appendChild(bar);
-  ov.style.paddingTop=(lcdc?'124px':'96px');ov.style.boxSizing='border-box';
-  if(dk.cvw){dk.cvw.style.width='min(100vw,calc((100vh - '+(lcdc?266:240)+'px)*'+(dk.cvw.width/dk.cvw.height).toFixed(4)+'),420px)';}
+  ov.style.paddingTop=(lcdc?(tall?'208px':'124px'):'96px');ov.style.boxSizing='border-box';
+  if(dk.cvw){dk.cvw.style.width='min(100vw,calc((100vh - '+(lcdc?(tall?350:266):240)+'px)*'+(dk.cvw.width/dk.cvw.height).toFixed(4)+'),420px)';}
   function upd(){if(!ov.isConnected){clearInterval(iv);return;}
     if(ST&&dk.kind){try{var vw=ST.view(dk.kind,dk.idx,dk.set||1);l1.textContent=ST.line(vw);if(lcdx){ST.draw3D(lcdx,vw);}}catch(e){}}
     if(C){var e=Math.round(C.en());enf.style.width=e+'%';enf.style.background=e>=60?'#40c057':e>=30?'#fab005':'#fa5252';ent.textContent='⚡'+e;var u=C.unread();mb.textContent='✉️ '+u;mb.style.background=u?'#e03131':'#2a6bd8';}}
@@ -6879,7 +6891,7 @@ function mkMachine(idx,kind,lx,lz,ry){const g=new THREE.Group();g.position.set(H
   const tray=new THREE.Mesh(new THREE.BoxGeometry(1.1,.1,.46),lam(0xcfd3da));tray.position.set(0,.56,.6);g.add(tray);const st=new THREE.Mesh(new THREE.CylinderGeometry(.27,.22,.5,10),lam(0x222a44));st.position.set(0,.25,1.25);g.add(st);const sc=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.08,10),lam(0xc01840));sc.position.set(0,.52,1.25);g.add(sc);
   const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.0,.1,.1),neon([0xff4aa0,0xffd23a,0xff3030,0x33aaff][['A','B','W','S'].indexOf(kind)]));lamp.position.set(0,2.08,.35);g.add(lamp);
   const cv=document.createElement('canvas');cv.width=256;cv.height=64;const pt=new THREE.CanvasTexture(cv);const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.28),new THREE.MeshBasicMaterial({map:pt}));pl.position.set(0,2.3,.3);g.add(pl);
-  const dcv=document.createElement('canvas');dcv.width=256;dcv.height=128;const dct=new THREE.CanvasTexture(dcv);const big=(kind==='W'||kind==='S'),dpl=new THREE.Mesh(new THREE.PlaneGeometry(big?1.7:1.1,big?.85:.55),new THREE.MeshBasicMaterial({map:dct}));dpl.position.set(0,big?3.0:2.75,.3);g.add(dpl);
+  const tl=(kind==='A'||kind==='B'),dcv=document.createElement('canvas');dcv.width=256;dcv.height=tl?376:128;const dct=new THREE.CanvasTexture(dcv);const dpl=new THREE.Mesh(new THREE.PlaneGeometry(tl?1.4:1.7,tl?2.06:.85),new THREE.MeshBasicMaterial({map:dct}));dpl.position.set(0,tl?3.65:3.0,.3);g.add(dpl);
   const m={dc:dcv.getContext('2d'),dct,idx,kind,x:HW.x+lx,z:HW.z+lz,ry,fx:HW.x+lx+Math.sin(ry)*1.25,fz:HW.z+lz+Math.cos(ry)*1.25,pc:cv.getContext('2d'),pt};VGW.m.push(m);plateDraw(m);dcDraw(m);
   for(const s of[-.35,.35])addSolid(m.x+Math.cos(ry)*s,m.z-Math.sin(ry)*s,.5);return m;}
 {let i=0;const north=['A','A','A','A','B','B','B','B'];north.forEach((k,j)=>mkMachine(i++,k,-65+j*5.6,HZ0+1.5,0));
