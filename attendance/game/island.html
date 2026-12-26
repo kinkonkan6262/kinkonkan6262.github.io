@@ -5910,6 +5910,8 @@ function digit(c,x,y,w,h,ch,on,off){var t=Math.max(2,w*.2),m=SEG[ch]||'';functio
   seg('f',x,y+t*.6,t,h/2-t*.9);seg('b',x+w-t,y+t*.6,t,h/2-t*.9);seg('e',x,y+h/2+t*.3,t,h/2-t*.9);seg('c',x+w-t,y+h/2+t*.3,t,h/2-t*.9);}
 function num(c,x,y,w,h,n,len,on,off){var st=String(Math.max(0,Math.round(n)));if(st.length>len)st=st.slice(-len);while(st.length<len)st=' '+st;for(var i=0;i<len;i++)digit(c,x+i*(w+w*.28),y,w,h,st[i],on,off);}
 S.lcd=function(c,v,W,Hh){c.fillStyle='#1c1f24';rr(c,0,0,W,Hh,8);c.fill();c.fillStyle='#05080a';rr(c,5,5,W-10,Hh-10,5);c.fill();
+  for(var q=0;q<11;q++){var hu=120+q*10;c.fillStyle='hsl('+hu+',85%,'+(40+((q+Math.floor(Date.now()/400))%3)*8)+'%)';rr(c,8+q*22.2,7,20,8,2);c.fill();}
+  c.save();c.translate(0,13);c.scale(1,(Hh-13)/Hh);
   // ひだり: 大当り（赤の大きな 7セグ）
   c.fillStyle='#ff6a6a';c.font='900 9px sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('大当り',9,13);
   num(c,10,20,26,46,v.h,2,'#ff2a2a','#3a1010');
@@ -5919,17 +5921,19 @@ S.lcd=function(c,v,W,Hh){c.fillStyle='#1c1f24';rr(c,0,0,W,Hh,8);c.fill();c.fillS
   // みぎうえ: かくりつ（みどり）
   c.fillStyle='#7aff9a';c.fillText('確率  1/',160,13);num(c,160,19,13,24,v.ph,3,'#3aff5a','#0e2a14');
   // みぎ: ぼうグラフ
-  for(var i=0;i<7;i++){var hh=Math.max(1,Math.min(6,Math.round(((i*37+v.h*7+v.g)%7)))),x=160+i*12;for(var j=0;j<6;j++){c.fillStyle=j<hh?(j<2?'#ff4a2a':'#3aff5a'):'#1a2a1a';c.fillRect(x,76-j*5,9,3.4);}}
+  for(var i=0;i<7;i++){var hh=Math.max(1,Math.min(6,Math.round(((i*37+v.h*7+v.g)%7)))),x=160+i*12;for(var j=0;j<6;j++){c.fillStyle=j===0?'#ff9a1a':(j<hh?'#3aff5a':'#2a2f2a');c.fillRect(x,76-j*5,9,3.4);}}
   // した: スタート（赤の 7セグ）と ハマリ
   c.fillStyle='#ff6a6a';c.font='700 8px sans-serif';c.fillText('スタート',9,86);num(c,9,92,15,26,v.g,4,'#ff2a2a','#3a1010');
   c.fillStyle='#10131a';rr(c,92,96,70,24,4);c.fill();c.fillStyle='#fff';c.font='900 8px sans-serif';c.fillText('ハマリ',97,104);c.fillStyle='#ffe066';c.font='900 18px sans-serif';c.textAlign='right';c.fillText(String(v.since),156,110);
-  c.textAlign='left';};
+  c.restore();c.textAlign='left';};
 
 S.tall=function(c,v,W,H){var A=v.kind==='A',PK='#ff5a9a',GD='#ffe066';
-  c.fillStyle='#7a1040';rr(c,0,0,W,H,10);c.fill();c.strokeStyle=GD;c.lineWidth=3;c.stroke();
-  function panel(y,h){c.fillStyle='#101a52';rr(c,8,y,W-16,h,6);c.fill();c.strokeStyle='#e0508a';c.lineWidth=2;c.stroke();}
+  c.fillStyle='#8a1450';rr(c,0,0,W,H,10);c.fill();c.strokeStyle=GD;c.lineWidth=3;c.stroke();c.strokeStyle='#ff9bd0';c.lineWidth=1.5;rr(c,4,4,W-8,H-8,8);c.stroke();
+  [[16,14,'#6bd13a'],[W-18,12,'#a64bd8'],[W-8,34,'#ffd23a'],[8,32,'#ff8a2a']].forEach(function(b){c.fillStyle=b[2];c.beginPath();c.ellipse(b[0],b[1],9,11,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.ellipse(b[0]-3,b[1]-4,2.5,3.5,0,0,7);c.fill();});
+  function star(x,y,r){c.fillStyle=GD;c.beginPath();for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2);}c.closePath();c.fill();}
+  function panel(y,h){var g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#1a2470');g.addColorStop(1,'#0c1244');c.fillStyle=g;rr(c,10,y,W-20,h,6);c.fill();c.strokeStyle='#ffd23a';c.lineWidth=2.5;c.stroke();}
   function pill(x,y,t){c.fillStyle='#2a5ad8';rr(c,x-26,y-8,52,16,8);c.fill();c.fillStyle='#fff';c.font='900 10px sans-serif';c.textAlign='center';c.fillText(t,x,y);}
-  function big(t,x,y,sz,col){c.font='italic 900 '+sz+'px sans-serif';c.textAlign='center';c.lineWidth=sz/9;c.strokeStyle='#fff';c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y);}
+  function big(t,x,y,sz,col){c.font='italic 900 '+sz+'px sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=sz/6;c.strokeStyle='#1a2a6a';c.strokeText(t,x,y);c.lineWidth=sz/14;c.strokeStyle='#fff';c.strokeText(t,x,y);var g=c.createLinearGradient(0,y-sz/2,0,y+sz/2);g.addColorStop(0,'#ffb04a');g.addColorStop(1,'#e8590c');c.fillStyle=g;c.fillText(t,x,y);}
   function pk(t,x,y,sz){c.font='900 '+sz+'px sans-serif';c.textAlign='center';c.lineWidth=sz/10;c.strokeStyle='#fff';c.strokeText(t,x,y);c.fillStyle=PK;c.fillText(t,x,y);}
   // ① BB / 大当たり
   panel(8,128);c.fillStyle=GD;c.font='italic 900 20px serif';c.textAlign='center';c.fillText(A?'BB':'大当たり',W/2,24);
@@ -5943,7 +5947,7 @@ S.tall=function(c,v,W,H){var A=v.kind==='A',PK='#ff5a9a',GD='#ffe066';
   if(A){[['BB',v.pb,48],['RB',v.pr,128],['合成',v.pt,208]].forEach(function(t){c.fillStyle='#fff';c.font='italic 900 13px serif';c.fillText(t[0],t[2],232);pk(t[1]?'1/'+t[1]:'1/---',t[2],264,22);});}
   else{c.fillText('天井 2000G まで',W/2,232);pk('あと '+Math.max(0,2000-v.since),W/2,264,30);}
   // ④ ゲーム
-  panel(294,H-302);c.fillStyle=GD;c.font='italic 900 22px serif';c.textAlign='left';c.fillText('ゲーム',16,312);
+  panel(294,H-302);c.fillStyle=GD;c.font='italic 900 22px serif';c.textAlign='left';c.fillText('ゲーム',16,312);star(18,H-8,0);star(W-18,H-10,8);star(16,288,7);
   c.fillStyle='#e8e0d8';rr(c,100,303,64,18,3);c.fill();c.fillStyle='#222';c.font='900 11px sans-serif';c.textAlign='center';c.fillText('累計',118,312);c.fillStyle='#000';rr(c,166,303,78,18,3);c.fill();c.fillStyle='#ff6a8a';c.font='900 14px sans-serif';c.textAlign='right';c.fillText(v.g+'回',240,312);
   var st=String(Math.min(9999,v.since));while(st.length<4)st='0'+st;for(var k=0;k<4;k++){c.fillStyle='#1a2ab0';rr(c,14+k*57,328,52,H-340,4);c.fill();c.strokeStyle='#d8b050';c.lineWidth=1.5;c.stroke();pk(st[k],40+k*57,328+(H-340)/2+2,46);}};
 S.draw3D=function(c,v){var cv=c.canvas,W=cv.width,Hh=cv.height;c.clearRect(0,0,W,Hh);c.textBaseline='middle';
