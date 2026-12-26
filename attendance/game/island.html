@@ -6859,7 +6859,11 @@ const inHall=(x,z)=>{const a=x-HW.x,b=z-HW.z;return a>HX0&&a<HX1&&b>HZ0&&b<HZ1;}
 VGW.inHall=inHall;
 // ---- カジノ フロア ----
 {const cx=(HX0+HX1)/2,cz=(HZ0+HZ1)/2,fw=HX1-HX0,fd=HZ1-HZ0;
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(fw,fd),new THREE.MeshLambertMaterial({map:carpet,emissive:0x5a3418}));fl.material.map.repeat.set(fw/2,fd/2);fl.rotation.x=-Math.PI/2;fl.position.set(HW.x+cx,.39,HW.z+cz);VG.add(fl);
+  const mrb=canvasTex(256,256,(c,w,h)=>{const cols=['#f1ece4','#e4ddd2','#e9e4dc','#d9d2c6'];for(let i=0;i<2;i++)for(let j=0;j<2;j++){const g=c.createLinearGradient(i*128,j*128,i*128+128,j*128+128);g.addColorStop(0,cols[(i+j*2)%4]);g.addColorStop(1,cols[(i*3+j)%4]);c.fillStyle=g;c.fillRect(i*128,j*128,128,128);
+  c.lineWidth=1;for(let k=0;k<7;k++){c.strokeStyle='rgba(110,100,95,'+(.12+Math.random()*.2)+')';c.beginPath();let x=i*128+Math.random()*128,y=j*128;c.moveTo(x,y);for(let t=0;t<6;t++){x+=(Math.random()-.5)*34;y+=22;c.lineTo(Math.max(i*128,Math.min(i*128+128,x)),Math.min(j*128+128,y));}c.stroke();}
+  c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(i*128+40,j*128+34,34,14,.5,0,7);c.fill();}
+  c.strokeStyle='#c9a24a';c.lineWidth=3;c.strokeRect(0,0,w,h);c.beginPath();c.moveTo(128,0);c.lineTo(128,h);c.moveTo(0,128);c.lineTo(w,128);c.stroke();});
+  mrb.wrapS=mrb.wrapT=THREE.RepeatWrapping;mrb.repeat.set(fw/8,fd/8);const fl=new THREE.Mesh(new THREE.PlaneGeometry(fw,fd),new THREE.MeshLambertMaterial({map:mrb,emissive:0x24211e}));fl.rotation.x=-Math.PI/2;fl.position.set(HW.x+cx,.39,HW.z+cz);VG.add(fl);
   const wc=0x3a0c1c,tr=0xd8b050;
   bx(fw+.6,6.4,.5,wc,cx,3.55,HZ0);{const a0=HX0-.3,a1=SDX-2.4,b0=SDX+2.4,b1=HX1+.3;bx(a1-a0,6.4,.5,wc,(a0+a1)/2,3.55,HZ1);bx(b1-b0,6.4,.5,wc,(b0+b1)/2,3.55,HZ1);bx(4.8,2.4,.5,wc,SDX,5.35,HZ1);}bx(.5,6.4,fd,wc,HX0,3.55,cz);
   const dz0=DOORZ-2.4,dz1=DOORZ+2.4;bx(.5,6.4,dz0-HZ0,wc,HX1,3.55,(HZ0+dz0)/2);bx(.5,6.4,HZ1-dz1,wc,HX1,3.55,(HZ1+dz1)/2);bx(.5,2.4,dz1-dz0,wc,HX1,5.35,DOORZ);
@@ -6967,7 +6971,7 @@ function vegasRecv(ev,p){if(!p||p.id===ME.id)return;const m=VGW.m[p.m];if(!m)ret
   if(VGW.my&&VGW.my.idx===p.m){if(p.t<VGW.my.t||(p.t===VGW.my.t&&p.id<ME.id)){toast('🚫 おなじ だいを さきに '+p.n+'さんが つかってたよ');vgForceClose();VGW.seats[p.m]={id:p.id,n:p.n,t:p.t,exp:Date.now()+16000};plateDraw(m);}return;}
   VGW.seats[p.m]={id:p.id,n:p.n,t:p.t,exp:Date.now()+16000};plateDraw(m);}
 {const _r=net.recv.bind(net);net.recv=function(ev,p){if(ev==='vseat'||ev==='vleave'){vegasRecv(ev,p);return;}return _r(ev,p);};}
-function vegasStep(dt,t){VGW.t+=dt;if(!inHawaii(P.x,P.z))return;VGW.dcT=(VGW.dcT||0)-dt;if(VGW.dcT<=0){VGW.dcT=3;if(inHall(P.x,P.z))VGW.m.forEach(dcDraw);}const inH=inHall(P.x,P.z);if(VGW.hallLight)VGW.hallLight.intensity=inH?.85:0;
+function vegasStep(dt,t){VGW.t+=dt;if(!inHawaii(P.x,P.z))return;VGW.dcT=(VGW.dcT||0)-dt;if(VGW.dcT<=0){VGW.dcT=3;if(inHall(P.x,P.z))VGW.m.forEach(dcDraw);}const inH=inHall(P.x,P.z);if(VGW.hallLight)VGW.hallLight.intensity=inH?.7:0;
   for(const r of VGW.roofs){const rc=r.userData.rc;r.visible=!!HWX.shown&&!(rc&&P.x>rc[0]&&P.x<rc[1]&&P.z>rc[2]&&P.z<rc[3]);}
   if(VGW.blink)for(const l of VGW.blink){l.visible=((Math.floor(VGW.t*3)+l.userData.k)%2===0);}
   for(const g of VGW.glows){const v=.85+.15*Math.sin(VGW.t*3+g.p);g.s.scale.set(g.b*v,g.b*v,1);}
