@@ -7054,7 +7054,7 @@ refreshVillas();for(const vl of VC.villas){addSolid(vl.x-2.5,vl.z,2.4);addSolid(
 // ---- メニュー ----
 function priceInfo(b){return b.price.toLocaleString();}
 function bizMenu(b){const O=FAC(),o=O[b.id],inc=Math.round(b.price/200);
-  const svc={mall:[['food','🍽️ フードコートで ドリンク・たべもの']],steak:[['steak','🥩 ステーキコース 5,000（⚡まんたん）']],club:[['dance','🪩 フロアで おどる 2,000（ごきげん）']],surf:[['surf','🏄 サーフィンを する 300']],marine:[['rod',SAVE.vg.rod?'🎣 つりざお（もってる）':'🎣 つりざおを かう 3,000（よく つれる）'],['sell','🐟 さかなを ぜんぶ うる（1.5ばい）']],hotel:[['sleep','🛏️ ホテルに とまる 5,000（⚡まんたん）']]}[b.k]||[];
+  const svc={mall:[['food','🍽️ フードコートで ドリンク・たべもの']],steak:[['steak','🥩 ステーキコース 5,000（⚡まんたん）']],club:[['enter','🚪 ナイトクラブの なかに はいる（ホステス・ダンスショー）'],['dance','🪩 フロアで おどる 2,000（ごきげん）']],surf:[['surf','🏄 サーフィンを する 300']],marine:[['rod',SAVE.vg.rod?'🎣 つりざお（もってる）':'🎣 つりざおを かう 3,000（よく つれる）'],['sell','🐟 さかなを ぜんぶ うる（1.5ばい）']],hotel:[['sleep','🛏️ ホテルに とまる 5,000（⚡まんたん）']]}[b.k]||[];
   const svcHtml=svc.map(s=>`<button data-bz="${s[0]}">${s[1]}</button>`).join('');
   let own;if(o){const a=hrsAmt(o);own=`<p class="sm">📒 あなたの しせつ。うりあげは じどうで つうちょうに ふりこまれるよ（1じかん ${inc.toLocaleString()}コイン）。たまった ぶん：${a.toLocaleString()}</p><div class="shop"><button data-bz="get">📒 いま うけとる</button><button data-bz="sell_biz">💴 うる（${Math.round(b.price*.7).toLocaleString()}コイン）</button>${svcHtml}</div>`;}
   else own=`<p class="sm">この しせつを <b>かって オーナー</b>に なれるよ。うりあげ（1じかん ${inc.toLocaleString()}コイン）が じどうで つうちょうに ふりこまれるよ。いつでも うれるよ（かった ねだんの 70%）。</p><div class="shop"><button data-bz="buy">💰 かう（${priceInfo(b)}コイン）</button>${svcHtml}</div>`;
@@ -7065,6 +7065,7 @@ function bizMenu(b){const O=FAC(),o=O[b.id],inc=Math.round(b.price/200);
     if(k==='sell_biz'){collect(b.id);delete O[b.id];SAVE.coins+=Math.round(b.price*.7);save();updateHud();sfx.big();toast('💴 '+Math.round(b.price*.7).toLocaleString()+'コインで うった');return bizMenu(b);}
     if(k==='food'){$('#panel').classList.remove('show');VGSVC.menu();return;}
     if(k==='steak'){if(!pay(5000))return;addEnergy(100,'steak');sfx.coin();toast('🥩 ステーキ おいしい！ ⚡まんたん');return;}
+    if(k==='enter'){$('#panel').classList.remove('show');return clubInside();}
     if(k==='dance'){if(!pay(2000))return;try{emote(meObj,'happy');bubble(meObj,'ノリノリ〜！');}catch(e){}addEnergy(10,'dance');sfx.coin();return;}
     if(k==='surf'){$('#panel').classList.remove('show');return surfStart();}
     if(k==='rod'){if(SAVE.vg.rod){toast('もう もってるよ');return;}if(!pay(3000))return;SAVE.vg.rod=1;save();toast('🎣 つりざおを かった！');return bizMenu(b);}
@@ -7077,6 +7078,37 @@ function villaMenu(vl){const o=SAVE.vg.villa[vl.i],P0=30000000;
   $('#panel').onclick=e=>{const b=e.target.closest('[data-vb]');if(!b)return;const k=b.dataset.vb;
     if(k==='stay'){const dk=new Date().toDateString();SAVE.hotel=SAVE.hotel||{};if(SAVE.hotel.vvday===dk){toast('きょうは もう やすんだよ');return;}SAVE.hotel.vvday=dk;$('#panel').classList.remove('show');hotelSleep('std');return;}
     if(k==='sell'){delete SAVE.vg.villa[vl.i];SAVE.coins+=Math.round(P0*.7);save();updateHud();villaMesh(vl,null);sfx.big();toast('💴 べっそうを うった');$('#panel').classList.remove('show');}};}
+// ---- ナイトクラブの なか ----
+const HOST=[['ミサキ','👩‍🎤',30000],['レイナ','👸',40000],['ココ','💃',50000],['アヤネ','👩‍🦰',60000],['ユリア','👱‍♀️',80000]],HPRICE=100000;
+function clubSt(){SAVE.vg.club=SAVE.vg.club||{hs:{},sd:'',sn:0};return SAVE.vg.club;}
+function hostPending(i){const c=clubSt(),t=c.hs[i];if(!t)return 0;const days=Math.min(7,(Date.now()-t)/864e5);return Math.floor(days*HOST[i][2]/2);}
+function clubInside(){if(window.__clubOv)return;const ov=document.createElement('div');window.__clubOv=ov;BLOCK=true;
+  ov.style.cssText='position:fixed;inset:0;z-index:9500;background:radial-gradient(ellipse at 50% 0%,#5a1a8a,#14052a 70%);color:#fff;font:700 15px sans-serif;overflow:auto;padding:10px 12px 24px;-webkit-overflow-scrolling:touch';
+  const close=()=>{ov.remove();window.__clubOv=null;BLOCK=false;};
+  function draw(){const c=clubSt(),dk=new Date().toDateString(),left=c.sd===dk?Math.max(0,3-c.sn):3;let tot=0;HOST.forEach((h,i)=>tot+=hostPending(i));
+    ov.innerHTML=`<style>@keyframes cb{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}@keyframes sp{to{transform:rotate(360deg)}}.cbb{border:0;border-radius:14px;padding:12px 14px;font:900 16px sans-serif;color:#fff;background:#d6336c;box-shadow:0 3px 0 #801040}.cbb.g{background:#2f9e44;box-shadow:0 3px 0 #1a5a28}.cbb.o{background:#e8590c;box-shadow:0 3px 0 #8a2a00}.cbb.x{background:#555;box-shadow:none}</style>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font:900 20px sans-serif;color:#ff9bff">🪩 ナイトクラブ</div><button class="cbb x" id="cx">でる</button></div>
+    <div style="text-align:center;font-size:44px;margin:4px 0"><span style="display:inline-block;animation:sp 4s linear infinite">🪩</span></div>
+    <div style="text-align:center;margin-bottom:6px;font-size:13px;color:#ffe9a0">🪙 ${Math.floor(SAVE.coins).toLocaleString()}</div>
+    <div id="stg" style="background:linear-gradient(#2a0a4a,#4a1a7a);border:2px solid #ff66ff;border-radius:16px;padding:10px;text-align:center"><div style="font:900 16px sans-serif;color:#ffd23a">🎭 ダンスショー</div><div id="dn" style="font-size:40px;height:56px;margin:4px 0">💃🕺💃</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="cbb" id="sw">👀 みる 50,000</button><button class="cbb o" id="sp">🎤 でる +10,000<small style="display:block;font-size:11px">きょう あと ${left}かい</small></button></div></div>
+    <div style="font:900 16px sans-serif;color:#ffd23a;margin:12px 0 6px">💋 ホステスさん（やとう ${HPRICE.toLocaleString()}コイン）</div>
+    <p style="font-size:12px;color:#ddc;margin:0 0 6px">やとうと、ホステスさんの うりあげの <b>はんぶん</b>が まいにち あなたの しゅうにゅうに！（さいだい 7にち ぶん）</p>
+    ${HOST.map((h,i)=>{const on=c.hs[i],p=hostPending(i);return `<div style="display:flex;align-items:center;gap:10px;background:#2a1050;border-radius:14px;padding:8px 10px;margin-bottom:6px"><div style="font-size:38px;${on?'animation:cb 1.6s ease-in-out infinite':''}">${h[1]}</div><div style="flex:1"><b>${h[0]}</b><div style="font-size:12px;color:#ccb">うりあげ ${h[2].toLocaleString()}／にち → しゅうにゅう <b style="color:#7cf27c">${(h[2]/2).toLocaleString()}</b>／にち</div>${on?`<div style="font-size:12px;color:#ffe9a0">たまった ぶん：${p.toLocaleString()}</div>`:''}</div>${on?`<button class="cbb g" data-g="${i}" style="padding:8px 10px;font-size:13px">うけとる</button><button class="cbb x" data-f="${i}" style="padding:8px 10px;font-size:13px">やめてもらう</button>`:`<button class="cbb" data-h="${i}" style="padding:8px 10px;font-size:13px">やとう</button>`}</div>`;}).join('')}
+    <div style="margin-top:8px"><button class="cbb g" id="ga" style="width:100%">📒 ぜんぶ うけとる（${tot.toLocaleString()}）</button></div>
+    <div style="font-size:11px;color:#bba;margin-top:8px">※ ゲームの なかの コインだけの おはなしだよ。</div>`;
+    ov.querySelector('#cx').onclick=close;
+    const take=(i)=>{const a=hostPending(i);if(a>0){depSet(depBal()+a);}clubSt().hs[i]=Date.now();return a;};
+    ov.onclick=e=>{const b=e.target.closest('[data-h],[data-g],[data-f]');if(!b)return;
+      if(b.dataset.h!=null){const i=+b.dataset.h;if(!pay(HPRICE))return;clubSt().hs[i]=Date.now();save();sfx.big();toast('💋 '+HOST[i][0]+'さんが はたらいてくれるよ！');draw();}
+      else if(b.dataset.g!=null){const a=take(+b.dataset.g);save();updateHud();if(a){sfx.coin();toast('📒 つうちょうに '+a.toLocaleString()+'コイン');}else toast('まだ たまってないよ');draw();}
+      else if(b.dataset.f!=null){const i=+b.dataset.f;take(i);delete clubSt().hs[i];save();updateHud();toast('おつかれさま！');draw();}};
+    ov.querySelector('#ga').onclick=()=>{let t=0;HOST.forEach((h,i)=>{if(clubSt().hs[i])t+=take(i);});save();updateHud();if(t){sfx.coin();toast('📒 つうちょうに '+t.toLocaleString()+'コイン');}else toast('まだ たまってないよ');draw();};
+    const dn=ov.querySelector('#dn'),face=['💃🕺💃','🕺💃🕺','✨💃🕺✨','🎶💃🎶'];
+    const show=(txt)=>{let n=0;const iv=setInterval(()=>{dn.textContent=face[n++%4];if(n>14){clearInterval(iv);dn.textContent='👏👏👏';}},350);try{sfx.big();}catch(x){}};
+    ov.querySelector('#sw').onclick=()=>{if(!pay(50000))return;show();addEnergy(30,'show');toast('🎭 すてきな ショー！ ごきげん ⚡+30');};
+    ov.querySelector('#sp').onclick=()=>{const k=clubSt(),d2=new Date().toDateString();if(k.sd!==d2){k.sd=d2;k.sn=0;}if(k.sn>=3){toast('きょうは もう 3かい でたよ');return;}k.sn++;SAVE.coins+=10000;save();updateHud();show();toast('🎤 ステージに でた！ +10,000コイン');setTimeout(draw,5600);};};
+  document.body.appendChild(ov);draw();}
 // ---- つり ----
 let VF=null;
 function vgFish(){if(VF)return;const rod=SAVE.vg.rod;VF={st:'wait',t0:performance.now(),w:(rod?1800:3500)+Math.random()*(rod?3000:5500)};BLOCK=true;
