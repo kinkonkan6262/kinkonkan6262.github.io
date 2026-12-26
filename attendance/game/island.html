@@ -7072,7 +7072,7 @@ for(let i=0;i<6;i++){const cx=-45+i*18,cz=84;const g=new THREE.Group();g.positio
   const fl=new THREE.Mesh(new THREE.BoxGeometry(11,.1,9),new THREE.MeshLambertMaterial({color:0xe8d8a8}));fl.position.set(0,.05,0);lot.add(fl);
   const sg=signMesh('🏡 べっそう ぶんじょうち No.'+(i+1),4.2,.7,'#fff3bf','#8a3a10');sg.position.set(0,1.6,3.6);lot.add(sg);const pl=new THREE.Mesh(new THREE.BoxGeometry(.15,1.6,.15),new THREE.MeshLambertMaterial({color:0x6a4a2a}));pl.position.set(0,.8,3.6);lot.add(pl);
   const vl={i,x:HW.x+cx,z:HW.z+cz,g,lot,ax:HW.x+cx,az:HW.z+cz+5,mesh:null};VC.villas.push(vl);villaG.push(vl);}
-function villaMesh(vl,ci){if(vl.mesh){vl.g.remove(vl.mesh);vl.mesh=null;}if(ci==null){vl.lot.visible=true;return;}vl.lot.visible=false;
+function villaMesh(vl,ci){if(vl.mesh){vl.g.remove(vl.mesh);vl.mesh=null;}if(ci==null){vl.lot.visible=true;const ow=SAVE.vg.villa[vl.i];vl.lot.children[0].material.color.setHex(ow?0x8fe07a:0xe8d8a8);if(vl.lot.children[1]&&vl.lot.children[1].material.map&&vl.lot.children[1].userData)return;return;}vl.lot.visible=false;
   const [wc,rc]=VCOL[ci],m=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c});
   const bxm=(w,h,d,c,x,y,z,e)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),e||L(c));q.position.set(x,y,z);m.add(q);return q;};
   bxm(9,3.4,6.5,wc,0,1.7,0);bxm(7,3,5.4,wc,0,4.9,-.4);bxm(10,.5,7.4,rc,0,3.6,0);bxm(8,.5,6.3,rc,0,6.6,-.4);
@@ -7080,7 +7080,7 @@ function villaMesh(vl,ci){if(vl.mesh){vl.g.remove(vl.mesh);vl.mesh=null;}if(ci==
   bxm(1.6,2.4,.12,0x5a3a20,0,1.3,3.28);for(const x of[-3,3])bxm(1.6,1.4,.1,0x9fd8f5,x,1.9,3.28);for(const x of[-2.2,0,2.2])bxm(1.4,1.2,.1,0x9fd8f5,x,5,2.34);
   const pool=bxm(5,.15,3,0x42c0f0,0,.1,7.8);const sgm=signMesh('🏡 '+(SAVE.name||'')+' の べっそう',4.4,.6,'#ffffff','#8a3a10');sgm.position.set(0,2.2,3.35);m.add(sgm);
   vl.g.add(m);vl.mesh=m;}
-function refreshVillas(){for(const vl of VC.villas){const o=SAVE.vg.villa[vl.i];villaMesh(vl,o?o.c:null);}}
+function refreshVillas(){for(const vl of VC.villas){const o=SAVE.vg.villa[vl.i];villaMesh(vl,o&&o.c!=null?o.c:null);}}
 refreshVillas();for(const vl of VC.villas){addSolid(vl.x-2.5,vl.z,2.4);addSolid(vl.x+2.5,vl.z,2.4);}
 // ---- メニュー ----
 function priceInfo(b){return b.price.toLocaleString();}
@@ -7102,13 +7102,18 @@ function bizMenu(b){const O=FAC(),o=O[b.id],inc=Math.round(b.price/200);
     if(k==='rod'){if(SAVE.vg.rod){toast('もう もってるよ');return;}if(!pay(3000))return;SAVE.vg.rod=1;save();toast('🎣 つりざおを かった！');return bizMenu(b);}
     if(k==='sell'){let sum=0,n=0;for(const it in SAVE.bag){if(ITEMS[it]&&ITEMS[it].f){const c=SAVE.bag[it];sum+=Math.round(c*ITEMS[it].p*1.5);n+=c;delete SAVE.bag[it];}}if(!n){toast('うる さかなが ないよ');return;}SAVE.coins+=sum;save();updateHud();sfx.coin();toast('🐟 '+n+'ひき ×1.5ばいで '+sum.toLocaleString()+'コイン！');return;}
     if(k==='sleep'){const dk=new Date().toDateString();SAVE.hotel=SAVE.hotel||{};if(SAVE.hotel.vday===dk&&!O['v:hotel']){toast('きょうは もう とまったよ');return;}if(!pay(5000))return;SAVE.hotel.vday=dk;$('#panel').classList.remove('show');hotelSleep('std');return;}};}
-function villaMenu(vl){const o=SAVE.vg.villa[vl.i],P0=30000000;
-  if(!o){shopPanel('🏡 べっそう ぶんじょうち No.'+(vl.i+1),`<p class="sm">うみの ちかくに <b>べっそう</b>を たてられるよ！ ねだん ${P0.toLocaleString()}コイン（かった ねだんの 70%で うれるよ）。ぷーる つき！</p><div class="shop">${VCOL.map((c,i)=>`<button data-vb="${i}">🏡 ${c[2]}の べっそうを たてる<small>${P0.toLocaleString()}コイン</small></button>`).join('')}</div>`);
-    $('#panel').onclick=e=>{const b=e.target.closest('[data-vb]');if(!b)return;if(!pay(P0))return;SAVE.vg.villa[vl.i]={c:+b.dataset.vb,t:Date.now()};save();villaMesh(vl,+b.dataset.vb);sfx.big();bigCard('🏡','べっそうが かんせい！','ラスベガスの うみべに あなたの べっそうが できたよ');$('#panel').classList.remove('show');};return;}
+function villaMenu(vl){const o=SAVE.vg.villa[vl.i],LAND=10000000,BUILD=20000000,P0=LAND+BUILD;
+  const done=()=>$('#panel').classList.remove('show');
+  if(!o){shopPanel('🏡 べっそう ようち No.'+(vl.i+1),`<p class="sm">うみの ちかくの <b>とち</b>を かえるよ！ とち ${LAND.toLocaleString()}コイン（あとで べっそうを たてられる ／ うるときは 70%）。</p><div class="shop"><button data-vb="land">🟩 とちを かう<small>${LAND.toLocaleString()}コイン</small></button></div>`);
+    $('#panel').onclick=e=>{const b=e.target.closest('[data-vb]');if(!b)return;if(!pay(LAND))return;SAVE.vg.villa[vl.i]={land:1,t:Date.now()};save();villaMesh(vl,null);sfx.big();bigCard('🟩','とちを かった！','ここは あなたの とち。べっそうを たてよう');villaMenu(vl);};return;}
+  if(o.c==null){shopPanel('🟩 あなたの とち No.'+(vl.i+1),`<p class="sm">あなたの とち。<b>べっそう</b>を たてられるよ！ ${''}たてる ねだん ${BUILD.toLocaleString()}コイン。ぷーる つき！</p><div class="shop">${VCOL.map((c,i)=>`<button data-vb="${i}">🏡 ${c[2]}の べっそうを たてる<small>${BUILD.toLocaleString()}コイン</small></button>`).join('')}<button data-vb="selland">💴 とちを うる<small>${Math.round(LAND*.7).toLocaleString()}コイン</small></button></div>`);
+    $('#panel').onclick=e=>{const b=e.target.closest('[data-vb]');if(!b)return;const k=b.dataset.vb;
+      if(k==='selland'){delete SAVE.vg.villa[vl.i];SAVE.coins+=Math.round(LAND*.7);save();updateHud();villaMesh(vl,null);toast('💴 とちを うった');done();return;}
+      if(!pay(BUILD))return;o.c=+k;save();villaMesh(vl,+k);sfx.big();bigCard('🏡','べっそうが かんせい！','ラスベガスの うみべに あなたの べっそうが できたよ');done();};return;}
   shopPanel('🏡 あなたの べっそう No.'+(vl.i+1),`<p class="sm">うみが みえる すてきな べっそう。ゆっくり やすんで ⚡まんたんに なれるよ。</p><div class="shop"><button data-vb="stay">🛏️ べっそうに とまる<small>むりょう（1にち 1かい）</small></button><button data-vb="sell">💴 うる<small>${Math.round(P0*.7).toLocaleString()}コイン</small></button></div>`);
   $('#panel').onclick=e=>{const b=e.target.closest('[data-vb]');if(!b)return;const k=b.dataset.vb;
-    if(k==='stay'){const dk=new Date().toDateString();SAVE.hotel=SAVE.hotel||{};if(SAVE.hotel.vvday===dk){toast('きょうは もう やすんだよ');return;}SAVE.hotel.vvday=dk;$('#panel').classList.remove('show');hotelSleep('std');return;}
-    if(k==='sell'){delete SAVE.vg.villa[vl.i];SAVE.coins+=Math.round(P0*.7);save();updateHud();villaMesh(vl,null);sfx.big();toast('💴 べっそうを うった');$('#panel').classList.remove('show');}};}
+    if(k==='stay'){const dk=new Date().toDateString();SAVE.hotel=SAVE.hotel||{};if(SAVE.hotel.vvday===dk){toast('きょうは もう やすんだよ');return;}SAVE.hotel.vvday=dk;done();hotelSleep('std');return;}
+    if(k==='sell'){delete SAVE.vg.villa[vl.i];SAVE.coins+=Math.round(P0*.7);save();updateHud();villaMesh(vl,null);sfx.big();toast('💴 べっそうを うった');done();}};}
 // ---- ナイトクラブの なか ----
 const HOST=[['ミサキ','👩‍🎤',30000],['レイナ','👸',40000],['ココ','💃',50000],['アヤネ','👩‍🦰',60000],['ユリア','👱‍♀️',80000]],HPRICE=100000;
 function clubSt(){SAVE.vg.club=SAVE.vg.club||{hs:{},sd:'',sn:0};return SAVE.vg.club;}
@@ -7154,9 +7159,45 @@ function vgFish(){if(VF)return;const rod=SAVE.vg.rod;VF={st:'wait',t0:performanc
 // ---- アクション ----
 {const _va3=vgAction;vgAction=function(){if(inHawaii(P.x,P.z)&&!FL&&!TOUR&&!VF&&!SURF){
   for(const b of VC.biz){if(Math.hypot(P.x-b.ax,P.z-b.az)<2.6)return {label:b.n+(FAC()[b.id]?'（あなたの）':''),run:()=>bizMenu(b)};}
-  for(const vl of VC.villas){if(Math.hypot(P.x-vl.ax,P.z-vl.az)<3.2){const o=SAVE.vg.villa[vl.i];return {label:o?'🏡 あなたの べっそう No.'+(vl.i+1):'🏡 べっそう ぶんじょうち No.'+(vl.i+1),run:()=>villaMenu(vl)};}}
+  for(const vl of VC.villas){if(Math.hypot(P.x-vl.ax,P.z-vl.az)<3.2){const o=SAVE.vg.villa[vl.i];return {label:o?(o.c==null?'🟩 あなたの とち No.'+(vl.i+1):'🏡 あなたの べっそう No.'+(vl.i+1)):'🏡 べっそうの とちを かう No.'+(vl.i+1),run:()=>villaMenu(vl)};}}
   if(VC.pier&&Math.hypot(P.x-VC.pier.x,P.z-VC.pier.z)<3.2)return {label:'🎣 つりを する',run:vgFish};}
   return _va3();};}
+
+// ---- ベガス タワーと ネオン ききゅう（ラスベガスの よるの まち）----
+{const TX=-52,TZ=-1,G=new THREE.Group();G.position.set(HW.x+TX,GY,HW.z+TZ);VG.add(G);
+ const gm=new THREE.MeshBasicMaterial({color:0xffc84a}),gm2=new THREE.MeshBasicMaterial({color:0xffe9a0});
+ const add=(g,m,x,y,z)=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);G.add(q);return q;};
+ const leg=(sx,sz)=>{ // しただけ ひろがる 4ほんの あし（ななめの はしら）
+   const a=new THREE.Mesh(new THREE.CylinderGeometry(.18,.55,15,5),gm);a.position.set(sx*3.4,7.5,sz*3.4);a.rotation.z=-sx*.2;a.rotation.x=sz*.2;G.add(a);
+   const b=new THREE.Mesh(new THREE.CylinderGeometry(.1,.2,13,5),gm);b.position.set(sx*1.0,21,sz*1.0);b.rotation.z=-sx*.05;b.rotation.x=sz*.05;G.add(b);};
+ for(const sx of[-1,1])for(const sz of[-1,1])leg(sx,sz);
+ add(new THREE.BoxGeometry(7.4,.5,7.4),gm2,0,7.5,0);add(new THREE.BoxGeometry(3.2,.45,3.2),gm2,0,15,0);add(new THREE.BoxGeometry(2.2,.4,2.2),gm2,0,22,0);
+ for(let k=0;k<4;k++){const y=1.5+k*1.7,w=7-k*1.1;add(new THREE.BoxGeometry(w,.14,.14),gm,0,y,w/2-.6);add(new THREE.BoxGeometry(w,.14,.14),gm,0,y,-w/2+.6);add(new THREE.BoxGeometry(.14,.14,w),gm,w/2-.6,y,0);add(new THREE.BoxGeometry(.14,.14,w),gm,-w/2+.6,y,0);}
+ add(new THREE.CylinderGeometry(.05,.22,12,5),gm2,0,28,0);add(new THREE.SphereGeometry(.28,8,6),new THREE.MeshBasicMaterial({color:0xff4a4a}),0,34.2,0);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xffc060,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.set(34,34,1);sp.position.set(0,16,0);G.add(sp);VGW.blink=VGW.blink||[];
+ addSolid(HW.x+TX,HW.z+TZ,3.6);
+ sgn('🗼 ベガス タワー',6,1,'#10182a','#ffd23a',TX,2.6,TZ+5.2,0);
+ // ネオンの ききゅう
+ const BX=TX+40,cv=document.createElement('canvas');cv.width=256;cv.height=128;{const c=cv.getContext('2d');c.fillStyle='#0a1240';c.fillRect(0,0,256,128);for(let i=0;i<16;i++){c.strokeStyle=i%2?'#5ab8ff':'#ffffff';c.lineWidth=5;c.beginPath();c.moveTo(i*16+8,0);c.lineTo(i*16+8,128);c.stroke();}c.fillStyle='#ffc21a';c.fillRect(0,52,256,26);c.fillStyle='#e8302a';for(let i=0;i<16;i++){c.beginPath();c.moveTo(i*16,52);c.lineTo(i*16+8,78);c.lineTo(i*16+16,52);c.fill();}}
+ const tx=new THREE.CanvasTexture(cv);tx.wrapS=THREE.RepeatWrapping;
+ const bl=new THREE.Mesh(new THREE.SphereGeometry(4.6,20,16),new THREE.MeshBasicMaterial({map:tx}));bl.position.set(HW.x+BX,GY+14.5,HW.z+TZ);bl.scale.y=1.15;VG.add(bl);VGW.balloon=bl;
+ for(const [dx,dz] of[[-1.6,-1.6],[1.6,-1.6],[-1.6,1.6],[1.6,1.6]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,7,4),gm);p.position.set(HW.x+BX+dx,GY+6.3,HW.z+TZ+dz);VG.add(p);}
+ const bk=new THREE.Mesh(new THREE.BoxGeometry(4.2,1,4.2),new THREE.MeshLambertMaterial({color:0x8a5a2a}));bk.position.set(HW.x+BX,GY+2.6,HW.z+TZ);VG.add(bk);
+ const sp2=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x66b0ff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp2.scale.set(18,18,1);sp2.position.set(HW.x+BX,GY+14.5,HW.z+TZ);VG.add(sp2);
+ addSolid(HW.x+BX,HW.z+TZ,2.4);
+
+ // ひかりの ながれる ストリート
+ {const rc=document.createElement('canvas');rc.width=512;rc.height=64;const c=rc.getContext('2d');c.fillStyle='#14141c';c.fillRect(0,0,512,64);
+  for(let i=0;i<22;i++){const y=8+Math.random()*48,x=Math.random()*512,l=60+Math.random()*180;const g=c.createLinearGradient(x,0,x+l,0);const col=i%2?'255,70,50':'255,210,80';g.addColorStop(0,'rgba('+col+',0)');g.addColorStop(.5,'rgba('+col+',.95)');g.addColorStop(1,'rgba('+col+',0)');c.fillStyle=g;c.fillRect(x,y,l,2.4+Math.random()*2);}
+  c.fillStyle='#ffe9a0';for(let x=0;x<512;x+=48)c.fillRect(x,30,26,3);
+  const t=new THREE.CanvasTexture(rc);t.wrapS=THREE.RepeatWrapping;t.repeat.set(3,1);
+  const rd=new THREE.Mesh(new THREE.PlaneGeometry(130,9),new THREE.MeshBasicMaterial({map:t}));rd.rotation.x=-Math.PI/2;rd.position.set(HW.x-30,GY+.18,HW.z+TZ+16);VG.add(rd);VGW.road=rd;}
+ sgn('🏡 べっそう の とち ➜ ずっと みなみ ⬇',9,1,'#0c3a5a','#fff3bf',-30,3.2,TZ+9,0);
+ // やしの き
+ for(const [x,z] of[[-58,4],[-42,3],[-38,-4],[-20,3],[-18,-4],[-64,-3]]){const tr=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,5.2,6),new THREE.MeshLambertMaterial({color:0x7a5a30}));tr.position.set(HW.x+x,GY+2.6,HW.z+z);tr.rotation.z=.08;VG.add(tr);
+   for(let k=0;k<6;k++){const lf=new THREE.Mesh(new THREE.BoxGeometry(.5,.08,3.2),new THREE.MeshLambertMaterial({color:0x2f8f3a}));const a=k/6*6.283;lf.position.set(HW.x+x+Math.cos(a)*1.3,GY+5.2,HW.z+z+Math.sin(a)*1.3);lf.rotation.y=-a+Math.PI/2;lf.rotation.x=.45;VG.add(lf);}
+   addSolid(HW.x+x,HW.z+z,.4);}
+}
 }
 
 }
