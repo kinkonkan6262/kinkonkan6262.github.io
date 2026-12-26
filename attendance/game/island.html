@@ -7217,6 +7217,27 @@ function vgFish(){if(VF)return;const rod=SAVE.vg.rod;VF={st:'wait',t0:performanc
   const tx=new THREE.CanvasTexture(cv),b=new THREE.Mesh(new THREE.SphereGeometry(2.4,16,12),new THREE.MeshBasicMaterial({map:tx}));b.position.set(0,19.5,0);b.scale.y=1.2;G.add(b);}
  sgn('🎰 CASINO ROYAL 🎰',9,1.5,'#2a0612','#ffd23a',GX,6.4,GZ+.8,0);
 }
+
+// ---- ラスベガス しょうてんがい（みちと みせの とち・タクシー）----
+{const SX=40,SZ=36,L0=36,L1=94;const mk=(w,d,col,x,z,y,em)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.08,d),new THREE.MeshLambertMaterial({color:col,emissive:em||0}));m.position.set(HW.x+x,y,HW.z+z);VG.add(m);return m;};
+ // みち：ストリップから みなみへ（コネクター）と、ひがしへ のびる しょうてんがい
+ mk(8,SZ+27+4,0x2e3036,SX,.38,(SZ-27)/2+2);mk(1.6,SZ+27+4,0xd8d4cc,SX-4.8,.39,(SZ-27)/2+2);mk(1.6,SZ+27+4,0xd8d4cc,SX+4.8,.39,(SZ-27)/2+2);
+ mk(L1-SX-4,8,0x2e3036,(SX+4+L1)/2,.38,SZ);mk(L1-SX-4,1.6,0xd8d4cc,(SX+4+L1)/2,.39,SZ-4.8);mk(L1-SX-4,1.6,0xd8d4cc,(SX+4+L1)/2,.39,SZ+4.8);
+ for(let x=SX+6;x<L1;x+=6)mk(2.6,.3,0xfff3bf,x,.42,SZ,0x554400);for(let z=-24;z<SZ-4;z+=6)mk(.3,2.6,0xfff3bf,SX,.42,z,0x554400);
+ for(let x=SX+10;x<L1-4;x+=12)for(const dz of[-4.2,4.2]){cyl(.1,.12,4.4,0x2a2e3a,x,2.5,SZ+dz,VG,6);const l=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),neon(0xfff0b0));l.position.set(HW.x+x,4.8,HW.z+SZ+dz);VG.add(l);glow(x,4.8,SZ+dz,3.4,0xffd890);}
+ // もん
+ for(const dx of[-5.6,5.6]){cyl(.45,.55,6.4,0xffc84a,SX+dx,3.5,SZ-9,VG,8);}
+ sgn('🏪 ベガス しょうてんがい',10,1.5,'#2a0612','#ffd23a',SX,7.2,SZ-9,0);sgn('🚕 タクシーのりば ／ みせの とち',7,.9,'#0c3a5a','#fff3bf',SX+9,3.2,SZ-5.6,0);
+ sgn('⬆ ストリップ（カジノ）',8,.9,'#3a0c1c','#ffe066',SX,3.4,-22,0);
+ // みせの とち（サーバーきょうゆう）700〜707
+ const xs=[52,64,76,88];let id=700;
+ for(const [zc,f] of[[SZ-10,-1],[SZ+10,1]])for(const x of xs){const L={i:id++,cx:HW.x+x,cz:HW.z+zc,t:'biz',f:f};LOTS.push(L);LOTI[L.i]=L;const g=new THREE.Group();scene.add(g);LOTG[L.i]=g;renderLot(L.i);}
+ // うごく タクシー
+ const taxis=[];for(const [lane,dir] of[[SZ-1.9,1],[SZ+1.9,-1]])for(let k=0;k<2;k++){let cr=null;try{cr=makeCar(0,2,true);}catch(e){}if(!cr)continue;cr.rotation.y=dir>0?Math.PI/2:-Math.PI/2;VG.add(cr);taxis.push({cr,x:SX+8+k*28+(dir>0?0:14),z:lane,dir,sp:5+k*1.5});}
+ {const _vs=vegasStep;vegasStep=function(dt,t){_vs(dt,t);if(!inHawaii(P.x,P.z))return;for(const T of taxis){T.x+=T.dir*T.sp*dt;if(T.x>L1-4)T.x=SX+6;if(T.x<SX+6)T.x=L1-4;T.cr.position.set(HW.x+T.x,.45,HW.z+T.z);}};}
+ // タクシー（ベガスの なかの いどう）
+ {const _tdv=taxiDests;taxiDests=function(){const L=_tdv();if(inHawaii(P.x,P.z)){L.push({n:'🏪 しょうてんがい',x:HW.x+SX,z:HW.z+SZ-6,f:80},{n:'🎰 カジノ（いりぐち）',x:HW.x-30,z:HW.z+6,f:80});}return L;};}
+}
 }
 
 }
