@@ -6884,7 +6884,7 @@ VGW.inHall=inHall;
   c.lineWidth=1;for(let k=0;k<7;k++){c.strokeStyle='rgba(110,100,95,'+(.12+Math.random()*.2)+')';c.beginPath();let x=i*128+Math.random()*128,y=j*128;c.moveTo(x,y);for(let t=0;t<6;t++){x+=(Math.random()-.5)*34;y+=22;c.lineTo(Math.max(i*128,Math.min(i*128+128,x)),Math.min(j*128+128,y));}c.stroke();}
   c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(i*128+40,j*128+34,34,14,.5,0,7);c.fill();}
   c.strokeStyle='#c9a24a';c.lineWidth=3;c.strokeRect(0,0,w,h);c.beginPath();c.moveTo(128,0);c.lineTo(128,h);c.moveTo(0,128);c.lineTo(w,128);c.stroke();});
-  VGW.marble=mrb;mrb.wrapS=mrb.wrapT=THREE.RepeatWrapping;mrb.repeat.set(fw/8,fd/8);const fl=new THREE.Mesh(new THREE.PlaneGeometry(fw,fd),new THREE.MeshLambertMaterial({map:mrb,emissive:0x2a2724,color:0xeeeeee}));fl.rotation.x=-Math.PI/2;fl.position.set(HW.x+cx,.39,HW.z+cz);VG.add(fl);
+  VGW.marble=mrb;mrb.wrapS=mrb.wrapT=THREE.RepeatWrapping;mrb.repeat.set(fw/8,fd/8);const fl=new THREE.Mesh(new THREE.PlaneGeometry(fw,fd),new THREE.MeshLambertMaterial({map:mrb,emissive:0x1a1816,color:0xdddddd}));fl.rotation.x=-Math.PI/2;fl.position.set(HW.x+cx,.39,HW.z+cz);VG.add(fl);
   const wc=0x3a0c1c,tr=0xd8b050;
   bx(fw+.6,6.4,.5,wc,cx,3.55,HZ0);{const a0=HX0-.3,a1=SDX-2.4,b0=SDX+2.4,b1=HX1+.3;bx(a1-a0,6.4,.5,wc,(a0+a1)/2,3.55,HZ1);bx(b1-b0,6.4,.5,wc,(b0+b1)/2,3.55,HZ1);bx(4.8,2.4,.5,wc,SDX,5.35,HZ1);}bx(.5,6.4,fd,wc,HX0,3.55,cz);
   const dz0=DOORZ-2.4,dz1=DOORZ+2.4;bx(.5,6.4,dz0-HZ0,wc,HX1,3.55,(HZ0+dz0)/2);bx(.5,6.4,HZ1-dz1,wc,HX1,3.55,(HZ1+dz1)/2);bx(.5,2.4,dz1-dz0,wc,HX1,5.35,DOORZ);
@@ -6992,7 +6992,7 @@ function vegasRecv(ev,p){if(!p||p.id===ME.id)return;const m=VGW.m[p.m];if(!m)ret
   if(VGW.my&&VGW.my.idx===p.m){if(p.t<VGW.my.t||(p.t===VGW.my.t&&p.id<ME.id)){toast('🚫 おなじ だいを さきに '+p.n+'さんが つかってたよ');vgForceClose();VGW.seats[p.m]={id:p.id,n:p.n,t:p.t,exp:Date.now()+16000};plateDraw(m);}return;}
   VGW.seats[p.m]={id:p.id,n:p.n,t:p.t,exp:Date.now()+16000};plateDraw(m);}
 {const _r=net.recv.bind(net);net.recv=function(ev,p){if(ev==='vseat'||ev==='vleave'){vegasRecv(ev,p);return;}return _r(ev,p);};}
-function vegasStep(dt,t){VGW.t+=dt;if(!inHawaii(P.x,P.z))return;VGW.dcT=(VGW.dcT||0)-dt;if(VGW.dcT<=0){VGW.dcT=3;if(inHall(P.x,P.z))VGW.m.forEach(dcDraw);}const inH=inHall(P.x,P.z);if(VGW.hallLight)VGW.hallLight.intensity=inH?.3:0;
+function vegasStep(dt,t){VGW.t+=dt;if(!inHawaii(P.x,P.z))return;VGW.dcT=(VGW.dcT||0)-dt;if(VGW.dcT<=0){VGW.dcT=3;if(inHall(P.x,P.z))VGW.m.forEach(dcDraw);}const inH=inHall(P.x,P.z);if(VGW.hallLight)VGW.hallLight.intensity=inH?0:0;
   for(const r of VGW.roofs){const rc=r.userData.rc;r.visible=!!HWX.shown&&!(rc&&P.x>rc[0]&&P.x<rc[1]&&P.z>rc[2]&&P.z<rc[3]);}
   if(VGW.blink)for(const l of VGW.blink){l.visible=((Math.floor(VGW.t*3)+l.userData.k)%2===0);}
   for(const g of VGW.glows){const v=.85+.15*Math.sin(VGW.t*3+g.p);g.s.scale.set(g.b*v,g.b*v,1);}
@@ -7038,7 +7038,7 @@ VGSVC.ctx={coins:()=>SAVE.coins,en:()=>SAVE.en,pay:n=>pay(n),addEnergy:v=>{addEn
  for(const [x,z] of[[-60,-20],[-46,-20],[-40,-34],[-30,-34],[-52,-34],[-64,-34],[-60,-12],[-46,-12],[-30,-12]]){const ch=new THREE.Group();ch.position.set(HW.x+x,6.1,HW.z+z);VG.add(ch);
    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.0,.08,6,20),neon(0xffe9a8));ring.rotation.x=Math.PI/2;ch.add(ring);
    for(let k=0;k<8;k++){const a=k/8*6.283;const l=new THREE.Mesh(new THREE.SphereGeometry(.14,6,5),neon(0xfff4c8));l.position.set(Math.cos(a),-.1,Math.sin(a));ch.add(l);}
-   const dr=new THREE.Mesh(new THREE.ConeGeometry(.5,.9,6),neon(0xffd23a));dr.position.y=-.6;dr.rotation.x=Math.PI;ch.add(dr);glow(x,5.8,z,5,0xfff0c0);}
+   const dr=new THREE.Mesh(new THREE.ConeGeometry(.5,.9,6),neon(0xffd23a));dr.position.y=-.6;dr.rotation.x=Math.PI;ch.add(dr);glow(x,5.8,z,3.8,0xfff0c0);}
  const HL=new THREE.AmbientLight(0xffe2b0,.0);VG.add(HL);VGW.hallLight=HL;
  const _va2=vgAction;vgAction=function(){if(inHawaii(P.x,P.z)&&!FL&&!TOUR&&inHall(P.x,P.z)){
    for(const a of SV.atms)if(Math.hypot(P.x-a.x,P.z-a.z)<1.8)return {label:'🏧 ATM（ちょきん）',run:()=>VGSVC.atm()};
