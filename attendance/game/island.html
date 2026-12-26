@@ -4501,7 +4501,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v33.1227-0130';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v33.1227-0145';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -6014,7 +6014,11 @@ V.attach=function(ov,dk){if(!dk||ov.__vgs)return;ov.__vgs=1;var C=V.ctx,ST=windo
   bar.style.flexWrap='wrap';bar.insertBefore(hudRow,bar.firstChild);
   function hudUpd(){hudP.forEach(function(q){var src=document.getElementById(q[0]);if(src&&q[1].innerHTML!==src.innerHTML)q[1].innerHTML=src.innerHTML;});}
   var kz=Math.min(1,innerWidth/420,innerHeight/800)*(innerHeight<720?.85:1);if(kz<1)bar.style.zoom=String(kz);
-  function fit(){var z=kz;bar.style.zoom=String(z);var h0=bar.getBoundingClientRect().height,mx=innerHeight*.34;if(h0>mx){z=Math.max(.35,z*mx/h0);bar.style.zoom=String(z);}var h=Math.ceil(bar.getBoundingClientRect().height)+2;ov.style.paddingTop=h+'px';ov.style.boxSizing='border-box';if(dk.cvw)dk.cvw.style.transform='translateY(-6px)';if(dk.cvw)dk.cvw.style.width='min(100vw,calc((100vh - '+(h+150)+'px)*'+(dk.cvw.width/dk.cvw.height).toFixed(4)+'),420px)';}
+  function fit(){var z=kz;bar.style.zoom=String(z);var h0=bar.getBoundingClientRect().height,mx=innerHeight*.34;if(h0>mx){z=Math.max(.35,z*mx/h0);bar.style.zoom=String(z);}var h=Math.ceil(bar.getBoundingClientRect().height)+2;ov.style.paddingTop=h+'px';ov.style.boxSizing='border-box';
+    var cv=dk.cvw||ov.querySelector('#sp-cv');if(!cv)return;var oth=0;[].forEach.call(ov.children,function(ch){if(ch===cv||ch===bar)return;var cs=getComputedStyle(ch);if(cs.position==='absolute'||cs.position==='fixed'||cs.display==='none')return;oth+=ch.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);});
+    var gap=parseFloat(getComputedStyle(ov).rowGap)||0;oth+=gap*Math.max(0,ov.children.length-2);
+    var av=Math.max(180,innerHeight-h-oth-8);
+    if(dk.cvw){dk.cvw.style.width='min(100vw,'+Math.floor(av*dk.cvw.width/dk.cvw.height)+'px,560px)';}else{cv.style.height=Math.floor(av)+'px';}}
   fit();setTimeout(fit,300);
   var upd=function(){if(!ov.isConnected){clearInterval(iv);return;}
     if(ST&&dk.kind){try{var vw=ST.view(dk.kind,dk.idx,dk.set||1);l1.textContent=ST.line(vw);if(lcdx){ST.draw3D(lcdx,vw);}}catch(e){}}
