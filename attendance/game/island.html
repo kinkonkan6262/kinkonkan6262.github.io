@@ -4501,7 +4501,7 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v33.1228-2140';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const v=document.createElement('div');v.textContent='v33.1229-0020';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -6223,7 +6223,7 @@ function open(host,o){
   btn('もどる','#3a3a48',close,1.3);
   var c=cvw.getContext('2d');c.scale(2,2);
   var N=20,H=58,CY=166+93,FX=30,RW=100,rp=[Math.random()*N|0,Math.random()*N|0,Math.random()*N|0],spinning=[false,false,false],tgt=[0,0,0],sliding=[false,false,false],stopped=[true,true,true];
-  var mode='idle',flag='none',auto=false,run=true,T=0,last=performance.now(),st={n:host.ceilGet?host.ceilGet(K):0,P:o.p||0},rep=false,bonus=null,gogo=0,msg='',msgT=0,flash=0,paid=0,total=0,games=0,bigN=0,regN=0,lastPay=0,parts=[],lampPurple=false,jackFx=0,jackName='',autoT=0;
+  var mode='idle',flag='none',auto=false,run=true,T=0,last=performance.now(),st={n:host.ceilGet?host.ceilGet(K):0,P:o.p||0},rep=false,bonus=null,gogo=0,msg='',msgT=0,flash=0,paid=0,total=0,games=0,bigN=0,regN=0,lastPay=0,parts=[],lampPurple=false,pekaT=0,pekaK='',jackFx=0,jackName='',autoT=0;
   var cvPos=[0,0,0];
   function beep(f1,f2,d,ty,v,dl){var cx=window.VGM&&VGM.ctx();if(!cx||VGM.isMuted())return;var t=cx.currentTime+(dl||0),os=cx.createOscillator(),g=cx.createGain();os.type=ty||'square';os.frequency.setValueAtTime(f1,t);os.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);g.gain.setValueAtTime(v||.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);os.connect(g);g.connect(cx.destination);os.start(t);os.stop(t+d+.02);}
   function say(s,t){msg=s;msgT=t||2.2;}
@@ -6232,7 +6232,7 @@ function open(host,o){
     if(cost)host.add(-cost);if(rep){rep=false;}
     games++;st.n++;if(host.ceilSet)host.ceilSet(K,st.n);stats('g');
     var ff=CFG._force;CFG._force=null;flag=bonus?'bonus':(ff||draw(K,set,st));
-    if(bonus){}else if(flag==='big'||flag==='reg'||flag==='j7'||flag==='jb')gogo=1;
+    if(bonus){}else if(flag==='big'||flag==='reg'||flag==='j7'||flag==='jb')gogo=1;if(!bonus&&(flag==='big'||flag==='reg'||flag==='j7'||flag==='jb')){pekaK=(flag==='big'||flag==='j7')?'BIG':'REG';pekaT=.001;try{beep(1200,1800,.18,'triangle',.1);}catch(e){}}
     mode='spin';stopped=[false,false,false];for(var i=0;i<3;i++){spinning[i]=true;sliding[i]=false;}lampPurple=false;
     beep(260,90,.22,'sawtooth',.09);beep(800,200,.08,'square',.05,.12);
     VGM.unlock();}
@@ -6273,12 +6273,12 @@ function open(host,o){
     if(gogo===2&&!bonus&&flag!=='j7'&&flag!=='jb')gogo=0;
     if(flag==='big'||flag==='reg')gogo=0;if(flag==='j7'||flag==='jb')gogo=0;
     if(K==='A'&&!bonus&&VGM.current()==='march'&&flag!=='big'&&flag!=='reg')VGM.stop();
-    mode='idle';flag='none';lampPurple=false;
+    mode='idle';flag='none';lampPurple=false;pekaT=0;
     if(host.save)host.save();
     if(auto)autoT=.55;}
   function fanfare(){VGM.stop();VGM.oneshot('tp');setTimeout(function(){if(run&&bonus)VGM.play('march');},1100);}
   function seg(x,y,w,h,txt,col){c.fillStyle='#120008';rr(c,x,y,w,h,4);c.fill();c.strokeStyle='#5a4a6a';c.lineWidth=1;c.stroke();c.font='900 '+(h-6)+'px "Courier New",monospace';c.textAlign='right';c.textBaseline='middle';c.fillStyle=col||'#ff3a5a';c.shadowColor=col||'#ff3a5a';c.shadowBlur=6;c.fillText(txt,x+w-5,y+h/2+1);c.shadowBlur=0;}
-  function frame(){if(!run)return;requestAnimationFrame(frame);var now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+  function frame(){if(!run)return;requestAnimationFrame(frame);var now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(pekaT>0)pekaT+=dt;
     for(var i=0;i<3;i++){if(spinning[i]){if(sliding[i]){var d=tgt[i]-rp[i];var sp=Math.max(2,Math.min(26,d*14))*dt;if(d<=sp+.001){rp[i]=tgt[i];spinning[i]=false;sliding[i]=false;beep(300,120,.06,'square',.06);}else rp[i]+=sp;}else rp[i]+=22*dt;}}
     if(mode==='stopping'&&!spinning[0]&&!spinning[1]&&!spinning[2])finish();
     if(mode==='spin'&&auto&&!stopped[0]){autoT-=dt;}
@@ -6300,6 +6300,14 @@ function open(host,o){
     c.restore();
     // ペイライン ひょうじ
     c.fillStyle='#ff3040';c.beginPath();c.moveTo(FX-10,CY-7);c.lineTo(FX-2,CY);c.lineTo(FX-10,CY+7);c.fill();c.beginPath();c.moveTo(FX+310,CY-7);c.lineTo(FX+302,CY);c.lineTo(FX+310,CY+7);c.fill();
+    // せんペカ：うえの きゅうたい ランプ ＋ てまえの ひかり ＋ BIG/REG ひょうじ（あたりが きまると リールが とまる まえに ひかる）
+    var pk=pekaT>0,pp=pk?.5+.5*Math.sin(pekaT*14):0,sx=180,sy=15,sr=13,big=pekaK==='BIG';
+    c.save();var sg=c.createRadialGradient(sx-5,sy-6,2,sx,sy,sr);
+    if(pk){var c1=big?'255,60,60':'60,150,255',c2=big?'255,220,80':'180,230,255';sg.addColorStop(0,'rgba(255,255,255,1)');sg.addColorStop(.35,'rgba('+c2+','+(.7+.3*pp)+')');sg.addColorStop(1,'rgba('+c1+',1)');c.shadowColor='rgb('+c1+')';c.shadowBlur=18+14*pp;}
+    else{sg.addColorStop(0,'rgba(255,255,255,.75)');sg.addColorStop(.4,'#6a7388');sg.addColorStop(1,'#1c2130');}
+    c.fillStyle='#2a2e3c';c.fillRect(sx-12,sy+sr-3,24,8);c.fillStyle=sg;c.beginPath();c.arc(sx,sy,sr,0,7);c.fill();c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.5;c.stroke();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(sx-6,sy-7,5,3,-.6,0,7);c.fill();c.restore();
+    if(pk){c.save();c.globalAlpha=.25+.3*pp;var fg=c.createRadialGradient(180,392,10,180,392,190);fg.addColorStop(0,big?'rgba(255,230,120,.9)':'rgba(150,210,255,.9)');fg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=fg;c.fillRect(0,300,360,250);c.restore();
+      c.save();c.font='900 17px Impact,Arial Black,sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle=big?'#a00018':'#0a3a90';c.fillStyle='#fff';c.globalAlpha=.55+.45*pp;c.strokeText(pekaK,sx,sy+4);c.fillText(pekaK,sx,sy+4);c.restore();}
     // ランプ（まんなか した）
     var lx=180,ly=392;var gl=lampPurple||mode==='idle'&&gogo===2;
     c.fillStyle=lg(c,0,ly-30,0,ly+30,[[0,'#f5e6a0'],[1,'#a8741a']]);c.beginPath();c.arc(lx,ly,30,0,7);c.fill();
