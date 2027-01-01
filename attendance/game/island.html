@@ -5894,7 +5894,7 @@ function own(idx){var st=S.store&&S.store();if(!st)return {g:0,bb:0,rb:0,h:0,s:0
   return o;}
 S.rec=function(idx,ev){var o=own(idx);if(!S.store||!S.store())return;if(ev==='g'){o.g++;o.s++;}else if(ev==='bb'){o.bb++;o.s=0;o.rs=1;}else if(ev==='rb'){o.rb++;o.s=0;o.rs=1;}else if(ev==='h'){o.h++;o.s=0;o.rs=1;}
   if(o.g%10===0||ev!=='g')S.saveFn();};
-S.view=function(kind,idx,set){var re=!!(S.real&&S.real[idx]),z={g:0,bb:0,rb:0,h:0,s0:0},b0=re?z:base(kind,idx,set,0),b1=re?z:base(kind,idx,set,1),b2=re?z:base(kind,idx,set,2),o=own(idx);
+S.view=function(kind,idx,set){var re=true,z={g:0,bb:0,rb:0,h:0,s0:0},b0=re?z:base(kind,idx,set,0),b1=re?z:base(kind,idx,set,1),b2=re?z:base(kind,idx,set,2),o=own(idx);
   var v={real:re,kind:kind,g:b0.g+o.g,since:(o.rs?0:b0.s0)+o.s,
     bb:b0.bb+o.bb,rb:b0.rb+o.rb,h:b0.h+o.h,
     bb1:b1.bb+o.p1.bb,rb1:b1.rb+o.p1.rb,h1:b1.h+o.p1.h,bb2:b2.bb+o.p2.bb,rb2:b2.rb+o.p2.rb,h2:b2.h+o.p2.h};
@@ -7413,18 +7413,20 @@ function ryuOpen(onClose,host,dk){const ov=document.createElement('div');ov.styl
 function plateDraw(m){const s=VGW.seats[m.idx],now=Date.now(),used=s&&s.exp>now,c=m.pc;c.clearRect(0,0,256,64);c.fillStyle=used?'#a01820':'#14602a';c.fillRect(0,0,256,64);c.strokeStyle='#ffe066';c.lineWidth=4;c.strokeRect(2,2,252,60);c.fillStyle='#fff';c.font='900 22px sans-serif';c.textAlign='center';c.fillText('No.'+(m.idx+1)+' '+kname(m),128,26);c.font='900 20px sans-serif';c.fillStyle=used?'#ffe066':'#aef0b0';c.fillText(used?((s.n+'').slice(0,8)+' さん あそび中'):'あいてます',128,52);m.pt.needsUpdate=true;}
 
 VGSTAT.mp={4:1/600,5:1/400,6:1/200,7:1/165};VGSTAT.cfg=VGSlot.CFG;VGSTAT.dayFn=()=>dayKey();SAVE.vg.st=SAVE.vg.st||{};VGSTAT.store=()=>SAVE.vg.st;VGSTAT.saveFn=()=>save();
-// ---- 黄金の龍武者：住民みんなの データ（サーバー未設定なら この端末の分だけ） ----
-(function(){let SH=null,busy=false;const pend={},view=VGSTAT.view,rec=VGSTAT.rec,real=i=>VGSTAT.real&&VGSTAT.real[i];
-  function take(res){if(!res||!Array.isArray(res.rows))return false;const n={},at=i=>n[i]||(n[i]={g:0,h:0,h1:0,h2:0,since:0});
-    res.rows.forEach(r=>{const o=at(r.i);if(r.o===0){o.g=r.g;o.h=r.h;}else if(r.o===1)o.h1=r.h;else if(r.o===2)o.h2=r.h;});(res.since||[]).forEach(r=>{at(r.i).since=r.s;});SH=n;
-    for(const m of VGW.m)if(real(m.idx))dcDraw(m);return true;}
-  async function flush(){if(busy||!SH)return;const idx=Object.keys(pend).find(i=>pend[i].g||pend[i].h);if(idx===undefined)return;busy=true;
-    const g=Math.min(200,pend[idx].g),h=Math.min(1,pend[idx].h),ok=take(await srv('kk_pachi_add',{p_idx:+idx,p_g:g,p_h:h}));
-    if(ok){pend[idx].g-=g;pend[idx].h-=h;}busy=false;if(ok&&pend[idx].h)flush();}
+// ---- パチンコ・パチスロ：住民みんなの データ（サーバー未設定なら この端末の分だけ） ----
+(function(){let SH=null,busy=false;const pend={},view=VGSTAT.view,rec=VGSTAT.rec,K=['g','bb','rb','h'];
+  const id=i=>i==='OS'?199:+i,zero=()=>({g:0,bb:0,rb:0,h:0,bb1:0,rb1:0,h1:0,bb2:0,rb2:0,h2:0,since:0}),pz=()=>({g:0,bb:0,rb:0,h:0});
+  function take(res){if(!res||!Array.isArray(res.rows))return false;const n={},at=i=>n[i]||(n[i]=zero());
+    res.rows.forEach(r=>{const o=at(r.i),s=r.o===0?'':String(r.o);if(!s)o.g=r.g;o['bb'+s]=r.bb;o['rb'+s]=r.rb;o['h'+s]=r.h;});(res.since||[]).forEach(r=>{at(r.i).since=r.s;});SH=n;
+    for(const m of VGW.m)dcDraw(m);return true;}
+  async function flush(){if(busy||!SH)return;const i=Object.keys(pend).find(i=>K.some(k=>pend[i][k]));if(i===undefined)return;busy=true;
+    const p=pend[i],s={g:Math.min(200,p.g),bb:Math.min(1,p.bb),rb:Math.min(1,p.rb),h:Math.min(1,p.h)},ok=take(await srv('kk_pachi_add',{p_idx:+i,p_g:s.g,p_bb:s.bb,p_rb:s.rb,p_h:s.h}));
+    if(ok)K.forEach(k=>p[k]-=s[k]);busy=false;if(ok&&(p.bb||p.rb||p.h))flush();}
   const load=async()=>{if(!busy)take(await srv('kk_pachi_list',{}));};
-  VGSTAT.rec=(idx,ev)=>{rec(idx,ev);if(!real(idx)||!SH)return;const p=pend[idx]||(pend[idx]={g:0,h:0});if(ev==='g')p.g++;else if(ev==='h'){p.h++;flush();}};
-  VGSTAT.view=(kind,idx,set)=>{const v=view(kind,idx,set);if(!real(idx)||!SH)return v;const o=SH[idx]||{g:0,h:0,h1:0,h2:0,since:0},p=pend[idx]||{g:0,h:0};
-    v.g=o.g+p.g;v.h=o.h+p.h;v.h1=o.h1;v.h2=o.h2;v.since=p.h?0:o.since+p.g;v.ph=v.h?Math.round(v.g/v.h):0;return v;};
+  VGSTAT.rec=(idx,ev)=>{rec(idx,ev);if(!SH||!K.includes(ev))return;const p=pend[id(idx)]||(pend[id(idx)]=pz());p[ev]++;if(ev!=='g')flush();};
+  VGSTAT.view=(kind,idx,set)=>{const v=view(kind,idx,set);if(!SH)return v;const o=SH[id(idx)]||zero(),p=pend[id(idx)]||pz();
+    K.forEach(k=>v[k]=o[k]+p[k]);['bb1','rb1','h1','bb2','rb2','h2'].forEach(k=>v[k]=o[k]);v.since=(p.bb||p.rb||p.h)?0:o.since+p.g;
+    const r=(a,b)=>b?Math.round(a/b):0;v.pb=r(v.g,v.bb);v.pr=r(v.g,v.rb);v.pt=r(v.g,v.bb+v.rb);v.ph=r(v.g,v.h);return v;};
   let n=0;setInterval(()=>{if(!me||document.hidden)return;flush();n++;if(n===1||n%(VGW.game||(VGW.inHall&&VGW.inHall(P.x,P.z))?3:24)===0)load();},5000);
 })();
 function dcDraw(m){try{const set=(m.kind==='A'||m.kind==='B')?vgSetting(m.idx):1;VGSTAT.draw3D(m.dc,VGSTAT.view(m.kind==='R'?'S':m.kind,m.idx,set));m.dct.needsUpdate=true;}catch(e){}}
