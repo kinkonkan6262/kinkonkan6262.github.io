@@ -12,6 +12,7 @@ button{font-size:15px;font-weight:bold;border:2px solid #c89b2c;border-radius:10
 #pw{flex:1;height:34px;accent-color:#d9a521}
 #push{background:#b00;color:#fff;width:96%;font-size:22px;display:none}
 small{display:block;color:#a99;font-size:11px;margin:3px}
+body.island small{display:none}body.island canvas{max-height:calc(100vh - 104px)}body.island button{padding:6px 10px;font-size:14px}
 </style><script src="guard.js"></script></head><body><div id="wrap">
 <canvas id="c" width="420" height="790"></canvas>
 <button id="push">PUSH!!</button>
@@ -29,7 +30,7 @@ const rnd=n=>Math.floor(Math.random()*n),R=Math.random;
 // ---- 島のコイン(島から開いたときだけ)。1玉=5000コイン ----
 const RATE=5000,ODDS=1/210,RUSH_ODDS=1/10,RUSH_N=10,ATT_PAY=4;
 let host=null;
-window.ryuHost=h=>{host=h;document.getElementById('note').textContent='1玉 5,000コイン。大当たりとRUSH中の発射は無料です。通常時は1日500発まで。お金や景品とは交換できません。'};
+window.ryuHost=h=>{host=h;document.body.classList.add('island');document.getElementById('note').textContent='1玉 5,000コイン。大当たりとRUSH中の発射は無料です。通常時は1日500発まで。お金や景品とは交換できません。'};
 const give=n=>{save.balls+=n;if(host&&n)host.add(n*RATE)};
 let sound=true,calm=false,ac=null,firing=false,cool=0,t=0;
 let balls=[],parts=[],hold=[],spin=null,reels=[1,3,5],rush=0,chain=0,jp=null,msg='ハンドルを調整して始動口をねらえ',flash=0,shake=0,handle=0;
@@ -64,14 +65,14 @@ function lottery(){
 }
 function enter(pay){give(pay);if(!jp&&hold.length<4){hold.push(lottery());beep(1200,.12,'triangle',.08,1800)}else beep(900,.08,'triangle',.06)}
 function start(){
- const h=hold.shift(),a=1+rnd(7);let r=[a,a,a];
+ if(host&&host.stat)host.stat('g');const h=hold.shift(),a=1+rnd(7);let r=[a,a,a];
  if(!h.win)r=h.reach?[a,a%7+1,a]:[a,a%7+1,(a+2)%7+1];
  h.fx=makeFx(h);const pseudo=h.strong?2:(h.reach&&R()<.25?1:0);
  spin={...h,r,pseudo,t:0,len:h.strong?420:h.reach?210:(rush||hold.length>2?55:100),push:0};
  save.spins++;msg=rush?'龍撃RUSH':'変動中';beep(420,.1)
 }
 function win(){
- chain=rush?chain+1:1;save.wins++;
+ chain=rush?chain+1:1;save.wins++;if(host&&host.stat)host.stat('h');
  const big=R()<.5;jp={round:1,max:big?10:5,up:!big&&R()<.35,count:0,t:0,gap:100};
  msg=(big?'10R':'5R')+' 大当たり!! 右打ち!';flash=30;shake=40;burst(220,180,290);fanfare([523,659,784,1047,784,1047,1319])
 }
@@ -273,7 +274,7 @@ function drawBoard(){
  effects();
  // データカウンター
  g.fillStyle='#000';g.fillRect(22,512,316,76);g.strokeStyle='#c89b2c';g.lineWidth=2;g.strokeRect(22,512,316,76);
- [['大当り',save.wins,'#f44'],['回転',save.spins,'#4df'],host?['コイン',short(host.coins()),'#fd4']:['持ち玉',save.balls,'#fd4'],['残り発射',save.left,'#6f6']].forEach(([n,v,c],i)=>{const x=62+i*79;text(n,x,530,13,'#ccc');text(String(v),x,560,22,c)});
+ (host?[['コイン',short(host.coins()),'#fd4'],['残り発射',save.left,'#6f6']]:[['大当り',save.wins,'#f44'],['回転',save.spins,'#4df'],['持ち玉',save.balls,'#fd4'],['残り発射',save.left,'#6f6']]).forEach(([n,v,c],i)=>{const x=host?101+i*158:62+i*79;text(n,x,530,13,'#ccc');text(String(v),x,560,22,c)});
  for(const p of parts)dot(p.x,p.y,2,`hsl(${p.h},100%,60%)`);
  if(flash&&!calm&&flash>12){g.fillStyle=`rgba(255,240,180,${(flash-12)/40})`;g.fillRect(0,0,360,600)}
  if(!title&&!save.left&&!jp&&!rush&&!spin&&!balls.length&&!hold.length)text('今日はここまで。また明日!',180,170,21,'#fff','#f80');
