@@ -4502,8 +4502,8 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v36.0101-2135';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
-{const VER='v36.0101-2135';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
+{const v=document.createElement('div');v.textContent='v37.0101-2325';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const VER='v37.0101-2325';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -5261,7 +5261,7 @@ const JN={dest:0,Z:[{n:'ひろば',x:0,z:0,c:'#69db7c',t:'島'},{n:'とうきょ
 const n=document.createElement('div');n.id='jnav';n.innerHTML='<canvas id="jrad" width="128" height="128"></canvas><div id="jtxt"></div>';$('#snui').appendChild(n);
 const c=document.createElement('div');c.id='jcmp';$('#snui').appendChild(c);
 const b=document.createElement('button');b.id='jdest';b.textContent='📍 もくてき: なし';$('#snui').appendChild(b);
-b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();JN.dest=(JN.dest+1)%5;sfx.pop();});}
+b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();JN.dest=(JN.dest+1)%(JN.Z.length+1);sfx.pop();});}
 function jetNav(){const J=VEH;if(!J||SN.mode!=='jet')return;const cv=$('#jrad');if(!cv)return;const x=cv.getContext('2d'),W=128,C=64,RM=130;x.clearRect(0,0,W,W);
   const fx=Math.sin(J.h),fz=Math.cos(J.h),rx=-Math.cos(J.h),rz=Math.sin(J.h);
   const rel=(wx,wz)=>{const dx=wx-J.x,dz=wz-J.z;return{sx:dx*rx+dz*rz,sy:dx*fx+dz*fz,d:Math.hypot(dx,dz)};};
@@ -7908,7 +7908,7 @@ function build(){if(G.base)return;const B=BASE.z,g=G.base=new THREE.Group();g.us
   scene.add(g);refresh();}
 function refresh(){if(!G.base)return;const s=G.st,war=!!(s&&s.war);
   for(const k in FULL){const n=s?+s.us[k]:FULL[k];G.us[k].forEach((m,i)=>m.visible=i<n);}
-  for(const e of G.them)e.g.visible=war&&e.i<+s.them[e.w];}
+  for(const e of G.them)e.g.visible=(war&&e.i<+s.them[e.w])||(!war&&!!G.recon);}
 
 // ---- 政府の建物（島の中の あいている場所を さがす） ----
 let HQ=null;
@@ -7958,7 +7958,7 @@ async function sortie(w){if(!G.st||!G.st.war){toast('いまは 平和だよ');re
   const r=await srv('kk_war_sortie',{p_weapon:w});if(!r||!r.ok){toast('出撃できなかった');poll();return;}$('#panel').classList.remove('show');
   if(w==='mg'){SN.gun='mg';snStart('hunt');SN.t=60;}else{SN.gun='none';startVeh(w);}}
 {const h=snHuntEnts;snHuntEnts=function(){if(!inBase(P.x,P.z))return h();return G.them.filter(e=>e.g.visible);};}
-{const h=wpHit;wpHit=function(e){if(!e||e.k!=='war')return h(e);if(!e.g.visible)return;e.g.visible=false;SN.hit++;SN.streak++;SN.score+=100;
+{const h=wpHit;wpHit=function(e){if(!e||e.k!=='war')return h(e);if(!e.g.visible)return;if(!(G.st&&G.st.war)){snMsg('🕊️ いまは 平和。偵察だけだよ',900);return;}e.g.visible=false;SN.hit++;SN.streak++;SN.score+=100;
   wpExpl(e.g.position.clone());snMsg('💥 敵の '+NM[e.w]+'を たおした！',900);srv('kk_war_hit',{p_kind:e.w});};}
 // 戦闘中の 爆発エフェクト（基地にいる時だけ）
 setInterval(()=>{if(!me||!G.st||!G.st.war||!inBase(P.x,P.z)||!G.base)return;
@@ -7973,6 +7973,7 @@ async function menu(){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">�
   let h=`<p class="sm">👑 大統領：<b id="gvp"></b>${s.me?'（あなた）':''}<br>きんこんかん島・東京・大阪・ラスベガスを 治めています</p>`;
   h+=s.war?`<p class="sm">🚨 <b>戦争中</b><br>味方：${forces(s.us)}<br>敵：${forces(s.them)}<br>戦費 ${yen(s.war_cost)}コイン</p>`:`<p class="sm">🕊️ 平和です<br>軍：${forces(s.us)}</p>`;
   h+='<div class="shop">';
+  h+=SAVE.fighter?b('myjet','✈️ じぶんの せんとうきで とぶ','偵察と 攻撃（10分）'):b('buyjet','✈️ じぶんの せんとうきを かう',yen(MYJET)+'コイン（ずっと じぶんの もの）');
   if(inBase(P.x,P.z))h+=b('home','🏝️ もどる');else h+=b('base','🪖 ぐんじきちへ行く','町から はなれた きち');
   if(s.war){h+=b('jet','✈️ せんとうきで参加','戦費は 大統領もち')+b('tank','🪖 せんしゃで参加','戦費は 大統領もち')+b('mg','🔫 マシンガンで参加','戦費は 大統領もち');
     if(s.me)h+=b('missile','🚀 ミサイル5発 発射')+b('ceasefire','🤝 停戦する')+b('surrender','🏳️ 降伏する');}
@@ -7981,6 +7982,8 @@ async function menu(){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">�
   shopPanel('🏛️ せいふ・ぐんじ',h+'</div>');$('#gvp').textContent=s.president||'まだ いません';
   $('#panel').onclick=async e=>{const t=e.target.closest('[data-gv]');if(!t||G.busy)return;const a=t.dataset.gv;G.busy=true;try{
     if(a==='base')goBase();
+    else if(a==='myjet')myJet();
+    else if(a==='buyjet'){if(!confirm(yen(MYJET)+'コインで せんとうきを かいますか？'))return;if(!pay(MYJET))return;SAVE.fighter=1;save();sfx.big();bigCard('✈️','せんとうきを てにいれた！','🪖ボタンから とべるよ');menu();}
     else if(a==='home')goHome();
     else if(a==='jet'||a==='tank'||a==='mg'){if(!inBase(P.x,P.z))goBase();if(inBase(P.x,P.z))await sortie(a);}
     else if(a==='buy'){if(!confirm(yen(PRICE)+'コインで 大統領に なりますか？\n戦争の お金は ぜんぶ 大統領が はらいます。'))return;if(!pay(PRICE))return;
@@ -7998,6 +8001,27 @@ setTimeout(buildHQ,1500);
   if(inBase(P.x,P.z))return{label:'🪖 ぐんじ・政府',run:menu};return v();};}
 // 基地にいる間、海を 基地の まわりに 置く
 {const h=stepHawaii;stepHawaii=function(dt,t){h(dt,t);if(water&&inBase(P.x,P.z))water.position.set(0,water.position.y,BASE.z);};}
+// ---- じぶんの せんとうき: 基地・敵の国を 目的地に、偵察と 攻撃 ----
+const MYJET=5000000;
+JN.Z.push({n:'ぐんじきち',x:0,z:BASE.z+55,c:'#8ce99a',t:'基'},{n:'てきの くに',x:0,z:BASE.z-165,c:'#ff6b6b',t:'敵'});
+function myJet(){if(!SAVE.fighter){toast('せんとうきを もっていないよ');return;}if(DRIVE||RIDE||INDOOR||BLOCK||SN.on){toast('いまは とべないよ。そとで ためしてね');return;}
+  $('#panel').classList.remove('show');SN.gun='none';startVeh('jet');if(!SN.on)return;SN.t=600;G.my=1;G.scouted=0;G.billed=0;
+  toast('✈️ じぶんの せんとうき！「📍もくてき」で 基地や 敵の国を えらんで ⚡で とぼう');}
+{const h=stepVeh;stepVeh=function(dt,t){const r=h(dt,t);const J=VEH;
+  if(SN.on&&SN.mode==='jet'&&J&&J.z<-3300){build();
+    if(!G.recon){G.recon=1;refresh();}
+    if(water)water.position.set(Math.round(J.x/40)*40,water.position.y,Math.round(J.z/40)*40);
+    const war=!!(G.st&&G.st.war);
+    if(war&&!G.billed){G.billed=1;srv('kk_war_sortie',{p_weapon:'jet'});}
+    if(!G.scouted&&J.z<BASE.z-40){G.scouted=1;const f=war?G.st.them:FULL;bigCard('🔭','偵察 ほうこく','敵：'+forces(f)+(war?'':'（いまは 平和。攻撃は できないよ）'));}}
+  return r;};}
+// 基地の 上で おりると、基地に のこる
+{const h=snEnd;snEnd=function(done){const at=SN.on&&SN.mode==='jet'&&VEH&&VEH.z<-3300;const r=h(done);G.my=0;
+  if(G.recon){G.recon=0;refresh();}
+  if(at){build();P.x=0;P.z=BASE.z+62;P.r=Math.PI;if(meObj)meObj.position.set(P.x,.3,P.z);if(water)water.position.set(0,water.position.y,BASE.z);camera.position.set(P.x,14,P.z+16);toast('🪖 ぐんじきちに 着陸した');}
+  return r;};}
+// 戦争中の 敵の国での ばくだんは 軍もち
+{const h=dropBomb;dropBomb=function(){const free=G.st&&G.st.war&&VEH&&VEH.z<-3300&&!((SN.bcd||0)>0);if(free)SAVE.coins+=BOMB_PRICE;h();if(free){save();updateHud();}};}
 }
 
 
