@@ -1792,7 +1792,7 @@ function stepCars(dt,t){
     let ix=JOY.x+((K.ArrowRight||K.KeyD)?1:0)-((K.ArrowLeft||K.KeyA)?1:0),iz=JOY.y+((K.ArrowDown||K.KeyS)?1:0)-((K.ArrowUp||K.KeyW)?1:0);const m=Math.min(1,Math.hypot(ix,iz));
     d.tl=0;if(m>.15){const th=Math.atan2(ix,iz);let dh=th-d.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));const turn=Math.min(Math.abs(dh),dt*(1.2+Math.min(1.8,d.v*.18)));d.h+=Math.sign(dh)*turn;if(M.bike)d.tl=-Math.sign(dh)*Math.min(.45,turn/Math.max(dt,.001)*.22)*Math.min(1,d.v/8);const tv=M.v*m*(Math.abs(dh)>2?.3:1);d.v+=(tv-d.v)*Math.min(1,dt*(tv>d.v?1.1:3));}
     else d.v*=Math.pow(.18,dt);
-    const nx=d.x+Math.sin(d.h)*d.v*dt,nz=d.z+Math.cos(d.h)*d.v*dt;let [rx,rz]=resolve(nx,nz,1.3);const r=Math.hypot(rx,rz);if(inOsaka(rx,rz)){rx=Math.max(OSK.x-OSK.hw+3,Math.min(OSK.x+OSK.hw-3,rx));rz=Math.max(OSK.z-OSK.hd+2,Math.min(OSK.z+OSK.hd-2,rz));}else if(inTokyo(rx,rz)){rx=Math.max(TK.x-TK.hw+3,Math.min(TK.x+TK.hw-3,rx));rz=Math.max(TK.z-TK.hd+2,Math.min(TK.z+TK.hd-2,rz));}else if(inHawaii(rx,rz)){const q=Math.hypot(rx-HW.x,rz-HW.z);if(q>HW.R-12){rx=HW.x+(rx-HW.x)*(HW.R-12)/q;rz=HW.z+(rz-HW.z)*(HW.R-12)/q;}}else if(r>RT-3.5){rx*=(RT-3.5)/r;rz*=(RT-3.5)/r;}
+    const nx=d.x+Math.sin(d.h)*d.v*dt,nz=d.z+Math.cos(d.h)*d.v*dt;let [rx,rz]=resolve(nx,nz,1.3);const r=Math.hypot(rx,rz);if(inOsaka(rx,rz)){rx=Math.max(OSK.x-OSK.hw+3,Math.min(OSK.x+OSK.hw-3,rx));rz=Math.max(OSK.z-OSK.hd+2,Math.min(OSK.z+OSK.hd-2,rz));}else if(inTokyo(rx,rz)){rx=Math.max(TK.x-TK.hw+3,Math.min(TK.x+TK.hw-3,rx));rz=Math.max(TK.z-TK.hd+2,Math.min(TK.z+TK.hd-2,rz));}else if(inHawaii(rx,rz)){const q=Math.hypot(rx-HW.x,rz-HW.z);if(q>HW.R-12){rx=HW.x+(rx-HW.x)*(HW.R-12)/q;rz=HW.z+(rz-HW.z)*(HW.R-12)/q;}}else if(rz<-2000){[rx,rz]=clampWalk(rx,rz);}else if(r>RT-3.5){rx*=(RT-3.5)/r;rz*=(RT-3.5)/r;}
     if(Math.hypot(rx-nx,rz-nz)>.05&&d.v>3){if(!d.bumpT||t-d.bumpT>.6){d.bumpT=t;noiseHit(.15,250,.15);}d.v*=.4;}
     d.x=rx;d.z=rz;d.g.position.set(d.x,yAt(d.x,d.z)+.02,d.z);d.g.rotation.y=d.h;d.g.rotation.z=M.bike?(d.lean=(d.lean||0)+((d.tl||0)-(d.lean||0))*Math.min(1,dt*6)):Math.sin(t*20)*.004*d.v/10;
     const seat=(d.m>=3?new THREE.Vector3(0,CARM[d.m].sy,-.05):new THREE.Vector3(d.m===1?-.45:-.4,d.m===2?.75:d.m===1?.65:.55,d.m===2?2:d.m===1?-.5:0)).applyMatrix4(d.g.matrixWorld);P.x=seat.x;P.z=seat.z;P.r=d.h;meObj.position.copy(seat);meObj.rotation.y=d.h;
@@ -4502,8 +4502,8 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v37.0101-2325';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
-{const VER='v37.0101-2325';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
+{const v=document.createElement('div');v.textContent='v38.0102-0010';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const VER='v38.0102-0010';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -5300,7 +5300,7 @@ document.addEventListener('keydown',e=>{if(SN.on&&SN.mode==='jet'&&e.code==='Key
     P.x=J.x;P.z=J.z;}
   const r=_vb(dt,t);
   if(SN.on&&SN.mode==='jet'&&VEH){const J2=VEH;
-    J2.x=Math.max(-3450,Math.min(3450,J2.x));J2.z=Math.max(-4400,Math.min(4350,J2.z));
+    J2.x=Math.max(-3450,Math.min(3450,J2.x));J2.z=Math.max(-4600,Math.min(4350,J2.z));
     P.x=J2.x;P.z=J2.z;P.r=J2.h;}
   return r;};}
 {const _sh=stepHawaii;stepHawaii=function(dt,t){_sh(dt,t);if(SN.on&&SN.mode==='jet'&&VEH&&water){water.position.x=Math.round(VEH.x/40)*40;water.position.z=Math.round(VEH.z/40)*40;}};}
@@ -7857,11 +7857,11 @@ function vgFish(){if(VF)return;const rod=SAVE.vg.rod;VF={st:'wait',t0:performanc
 const PRICE=100000000;
 const BASE={x:0,z:-4000};const BW=120;
 const inBase=(x,z)=>z<-2000&&x>-1500&&x<1500;
-const onLand=(x,z)=>Math.abs(x-BASE.x)<BW&&z>BASE.z-70&&z<BASE.z+75;
+const onLand=(x,z)=>(Math.abs(x-BASE.x)<BW&&z>BASE.z-70&&z<BASE.z+75)||Math.hypot(x,z-(BASE.z-330))<190;
 {const h=hgt;hgt=function(x,z){if(inBase(x,z))return onLand(x,z)?.3:-1.2;return h(x,z);};}
 {const h=yAt;yAt=function(x,z){if(inBase(x,z))return onLand(x,z)?.3:-1.2;return h(x,z);};}
 {const h=isWaterAt;isWaterAt=function(x,z){if(inBase(x,z))return !onLand(x,z);return h(x,z);};}
-{const h=clampWalk;clampWalk=function(x,z){if(inBase(x,z))return[Math.max(-BW+1,Math.min(BW-1,x)),Math.max(BASE.z-69,Math.min(BASE.z+74,z))];return h(x,z);};}
+{const h=clampWalk;clampWalk=function(x,z){if(inBase(x,z)&&z<BASE.z-100){const Z=BASE.z-330,q=Math.hypot(x,z-Z);return q<188?[x,z]:[x*188/q,Z+(z-Z)*188/q];}if(inBase(x,z))return[Math.max(-BW+1,Math.min(BW-1,x)),Math.max(BASE.z-69,Math.min(BASE.z+74,z))];return h(x,z);};}
 {const w=whereNow;whereNow=function(){return inBase(P.x,P.z)?'ぐんじ きち':w();};}
 
 const G={st:null,busy:false,base:null,us:null,them:[],wasWar:null,lastAt:null,from:null};
@@ -7898,10 +7898,8 @@ function enemySpot(k,i){const B=BASE.z;
 function build(){if(G.base)return;const B=BASE.z,g=G.base=new THREE.Group();g.userData.dyn=1;
   const slab=(w,d,c,x,y,z)=>{const m=box(g,w,.4,d,c,x,y,z);m.userData.dyn=1;return m;};
   slab(BW*2,145,0x9aa88a,0,.1,B+2.5);slab(220,16,0x495057,-10,.14,B+60);slab(BW*2,56,0xc2b280,0,.12,B-40);
-  slab(260,50,0x7a5c4a,0,.1,B-165);
-  for(let i=0;i<14;i++)box(g,8,5+(i%4)*3,8,0x5c1f1f,-110+i*17,3,B-170);
   const sign=(t,y,z,bg,w)=>{const s=signMesh(t,w||18,2.4,bg,'#ffffff');s.position.set(0,y,z);g.add(s);};
-  {const s=signMesh('🪖 ぐんじきち',12,2.4,'#2b8a3e','#ffffff');s.position.set(-95,11,B+10.2);g.add(s);}sign('⚠️ てきの くに',14,B-172,'#c92a2a');
+  {const s=signMesh('🪖 ぐんじきち',12,2.4,'#2b8a3e','#ffffff');s.position.set(-95,11,B+10.2);g.add(s);}buildMaru();
   for(const x of[-105,-85])box(g,14,8,10,0x868e96,x,4.3,B+5);
   G.us={};for(const k in FULL){G.us[k]=[];for(let i=0;i<FULL[k];i++){const m=mk(k,false),p=spot(k,i);m.position.set(p[0],p[1],p[2]);if(k==='jet')m.rotation.y=Math.PI;if(k==='tank')m.rotation.y=Math.PI;g.add(m);G.us[k].push(m);}}
   for(const k of['jet','tank','ship','sub','drone'])for(let i=0;i<FULL[k];i++){const m=mk(k,true),p=enemySpot(k,i);m.position.set(p[0],p[1],p[2]);m.visible=false;g.add(m);G.them.push({g:m,k:'war',w:k,i,x:()=>m.position});}
@@ -7925,7 +7923,7 @@ function buildHQ(){if(HQ)return;
 // ---- サーバー ----
 async function poll(){const s=await srv('kk_gov_get',{p_owner:OWNER});if(!s||!s.us)return null;
   const first=G.wasWar===null;G.st=s;
-  if(s.war&&G.wasWar!==true){bigCard('🚨','敵の国が 攻めてきた！','右の 🪖 ボタンから 参加できるよ');try{speak('敵が攻めてきました');}catch(e){}}
+  if(s.war&&G.wasWar!==true){bigCard('🚨','丸山島が 攻めてきた！','右の 🪖 ボタンから 参加できるよ');try{speak('敵が攻めてきました');}catch(e){}}
   if(!s.war&&G.wasWar===true&&RES[s.result]){const r=RES[s.result];bigCard(r[0],r[1],r[2]);}
   G.wasWar=!!s.war;refresh();btn.textContent=s.war?'🚨':'🪖';btn.classList.toggle('war',!!s.war);
   if(s.me&&(+s.tax>0||+s.bill>0))await settle();
@@ -7971,9 +7969,10 @@ async function menu(){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">�
   if(!s){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">つながらないよ。通信を たしかめてね（はじめての時は SQL を入れてね）</p>');return;}
   const b=(a,t,sm)=>`<button data-gv="${a}">${t}${sm?`<small>${sm}</small>`:''}</button>`;
   let h=`<p class="sm">👑 大統領：<b id="gvp"></b>${s.me?'（あなた）':''}<br>きんこんかん島・東京・大阪・ラスベガスを 治めています</p>`;
-  h+=s.war?`<p class="sm">🚨 <b>戦争中</b><br>味方：${forces(s.us)}<br>敵：${forces(s.them)}<br>戦費 ${yen(s.war_cost)}コイン</p>`:`<p class="sm">🕊️ 平和です<br>軍：${forces(s.us)}</p>`;
+  h+=s.war?`<p class="sm">🚨 <b>戦争中</b><br>味方：${forces(s.us)}<br>丸山島(折田大統領)：${forces(s.them)}<br>戦費 ${yen(s.war_cost)}コイン</p>`:`<p class="sm">🕊️ 平和です<br>軍：${forces(s.us)}</p>`;
   h+='<div class="shop">';
   h+=SAVE.fighter?b('myjet','✈️ じぶんの せんとうきで とぶ','偵察と 攻撃（10分）'):b('buyjet','✈️ じぶんの せんとうきを かう',yen(MYJET)+'コイン（ずっと じぶんの もの）');
+  if(!s.war)h+=inMaru(P.x,P.z)?b('maruback','⛴️ きんこんかん島へ かえる'):b('maru','⛴️ 丸山島へ いく','折田大統領の 国。ぼうえきも できる');
   if(inBase(P.x,P.z))h+=b('home','🏝️ もどる');else h+=b('base','🪖 ぐんじきちへ行く','町から はなれた きち');
   if(s.war){h+=b('jet','✈️ せんとうきで参加','戦費は 大統領もち')+b('tank','🪖 せんしゃで参加','戦費は 大統領もち')+b('mg','🔫 マシンガンで参加','戦費は 大統領もち');
     if(s.me)h+=b('missile','🚀 ミサイル5発 発射')+b('ceasefire','🤝 停戦する')+b('surrender','🏳️ 降伏する');}
@@ -7982,6 +7981,8 @@ async function menu(){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">�
   shopPanel('🏛️ せいふ・ぐんじ',h+'</div>');$('#gvp').textContent=s.president||'まだ いません';
   $('#panel').onclick=async e=>{const t=e.target.closest('[data-gv]');if(!t||G.busy)return;const a=t.dataset.gv;G.busy=true;try{
     if(a==='base')goBase();
+    else if(a==='maru')goMaru();
+    else if(a==='maruback')leaveMaru();
     else if(a==='myjet')myJet();
     else if(a==='buyjet'){if(!confirm(yen(MYJET)+'コインで せんとうきを かいますか？'))return;if(!pay(MYJET))return;SAVE.fighter=1;save();sfx.big();bigCard('✈️','せんとうきを てにいれた！','🪖ボタンから とべるよ');menu();}
     else if(a==='home')goHome();
@@ -7998,12 +7999,12 @@ const css=document.createElement('style');css.textContent='#govb{position:absolu
 const btn=document.createElement('button');btn.id='govb';btn.textContent='🪖';btn.title='政府と軍事基地';btn.onclick=()=>{if(!me||SN.on)return;menu();};$('#app').appendChild(btn);
 setTimeout(buildHQ,1500);
 {const v=v3Action;v3Action=function(){if(HQ&&Math.hypot(P.x-HQ.x,P.z-HQ.z)<3.5)return{label:'🏛️ せいふ',run:menu};
-  if(inBase(P.x,P.z))return{label:'🪖 ぐんじ・政府',run:menu};return v();};}
+  if(inMaru(P.x,P.z))return maruAction();if(DRIVE||RIDE||(MYCAR&&Math.hypot(P.x-MYCAR.x,P.z-MYCAR.z)<3.2))return v();if(inBase(P.x,P.z))return{label:'🪖 ぐんじ・政府',run:menu};return v();};}
 // 基地にいる間、海を 基地の まわりに 置く
 {const h=stepHawaii;stepHawaii=function(dt,t){h(dt,t);if(water&&inBase(P.x,P.z))water.position.set(0,water.position.y,BASE.z);};}
 // ---- じぶんの せんとうき: 基地・敵の国を 目的地に、偵察と 攻撃 ----
 const MYJET=5000000;
-JN.Z.push({n:'ぐんじきち',x:0,z:BASE.z+55,c:'#8ce99a',t:'基'},{n:'てきの くに',x:0,z:BASE.z-165,c:'#ff6b6b',t:'敵'});
+JN.Z.push({n:'ぐんじきち',x:0,z:BASE.z+55,c:'#8ce99a',t:'基'},{n:'まるやま島',x:0,z:BASE.z-330,c:'#ff6b6b',t:'丸'});
 function myJet(){if(!SAVE.fighter){toast('せんとうきを もっていないよ');return;}if(DRIVE||RIDE||INDOOR||BLOCK||SN.on){toast('いまは とべないよ。そとで ためしてね');return;}
   $('#panel').classList.remove('show');SN.gun='none';startVeh('jet');if(!SN.on)return;SN.t=600;G.my=1;G.scouted=0;G.billed=0;
   toast('✈️ じぶんの せんとうき！「📍もくてき」で 基地や 敵の国を えらんで ⚡で とぼう');}
@@ -8016,12 +8017,99 @@ function myJet(){if(!SAVE.fighter){toast('せんとうきを もっていない�
     if(!G.scouted&&J.z<BASE.z-40){G.scouted=1;const f=war?G.st.them:FULL;bigCard('🔭','偵察 ほうこく','敵：'+forces(f)+(war?'':'（いまは 平和。攻撃は できないよ）'));}}
   return r;};}
 // 基地の 上で おりると、基地に のこる
-{const h=snEnd;snEnd=function(done){const at=SN.on&&SN.mode==='jet'&&VEH&&VEH.z<-3300;const r=h(done);G.my=0;
+{const h=snEnd;snEnd=function(done){const at=SN.on&&SN.mode==='jet'&&VEH&&VEH.z<-3300,mr=at&&VEH.z<BASE.z-140&&!warNow();const r=h(done);G.my=0;
   if(G.recon){G.recon=0;refresh();}
-  if(at){build();P.x=0;P.z=BASE.z+62;P.r=Math.PI;if(meObj)meObj.position.set(P.x,.3,P.z);if(water)water.position.set(0,water.position.y,BASE.z);camera.position.set(P.x,14,P.z+16);toast('🪖 ぐんじきちに 着陸した');}
+  if(mr){build();arrive(0,MZ+176,Math.PI);toast('✈️ 丸山島に 着陸した');}else if(at){build();P.x=0;P.z=BASE.z+62;P.r=Math.PI;if(meObj)meObj.position.set(P.x,.3,P.z);if(water)water.position.set(0,water.position.y,BASE.z);camera.position.set(P.x,14,P.z+16);toast('🪖 ぐんじきちに 着陸した');}
   return r;};}
 // 戦争中の 敵の国での ばくだんは 軍もち
 {const h=dropBomb;dropBomb=function(){const free=G.st&&G.st.war&&VEH&&VEH.z<-3300&&!((SN.bcd||0)>0);if(free)SAVE.coins+=BOMB_PRICE;h();if(free){save();updateHud();}};}
+// ===================== 丸山島(まるやまとう)：折田大統領の 国 =====================
+const MR=190,MZ=BASE.z-330,MARU={g:null,walk:[],cars:[],doors:[],pres:null};
+const inMaru=(x,z)=>inBase(x,z)&&Math.hypot(x,z-MZ)<MR+4;
+const warNow=()=>!!(G.st&&G.st.war);
+const WORDS=['まるやま島へ ようこそ！','きんこんかん島の やさいは おいしいね','港で ぼうえきが できるよ','折田大統領の 国は ひろいでしょう','平和が いちばん！','タクシーは べんりだよ'];
+function buildMaru(){if(MARU.g)return;const g=MARU.g=new THREE.Group(),S=new THREE.Group();g.userData.dyn=1;
+  const disk=(r,c,y)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.4,64),lm(c));m.position.set(0,y,MZ);S.add(m);return m;};
+  disk(MR,0xe9d8a6,.08);disk(MR-8,0x8fc66f,.1);
+  const road=(w,d,x,z)=>box(S,w,.4,d,0x495057,x,.13,z);
+  road(12,340,0,MZ);road(340,12,0,MZ);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(124,136,72),lm(0x495057));ring.rotation.x=-Math.PI/2;ring.position.set(0,.345,MZ);S.add(ring);
+  const sign=(t,x,y,z,w,bg,back)=>{const s=signMesh(t,w,1.6,bg,'#ffffff');s.position.set(x,y,z);if(back)s.rotation.y=Math.PI;S.add(s);};
+  // おみせ（ひがしにし の みち ぞい）
+  const SH=[['conbini','コンビニ まるやま','🏪',-96],['ramen','ラーメン まる','🍜',-72],['cafe','カフェ まるやま','☕',-48],['bread','パンや','🥐',-24],['bank','まるやま ぎんこう','🏦',24],['clothes','ようふくや','👕',48],['flower','はなや','💐',72],['dept','まるやま デパート','🏬',96]];
+  SH.forEach((a,i)=>{const x=a[3],z=MZ-20,h=a[0]==='dept'?12:6;box(S,16,h,11,[0xf3e5d0,0xffe8cc,0xe7f5ff,0xfff0f0][i%4],x,h/2+.3,z);box(S,17,.4,3,0xc92a2a,x,3.6,z+6.6);box(S,2.4,3,.2,0x5c3d2e,x,1.8,z+5.6);
+    sign(a[2]+' '+a[1],x,h+1.2,z+5.6,14,'#1c3a7a');addSolid(x-4,z,5);addSolid(x+4,z,5);MARU.doors.push({x,z:z+8,k:a[0],n:a[1],e:a[2]});});
+  // 大統領府
+  const pz=MZ-82;box(S,34,11,16,0xf8f9fa,0,5.8,pz);for(let i=0;i<8;i++)box(S,1,11,1,0xffffff,-14+i*4,5.8,pz+8.6);box(S,38,1.2,19,0xced4da,0,11.9,pz);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(7,18,10,0,6.3,0,1.6),lm(0xc92a2a));dome.position.set(0,12.4,pz);S.add(dome);sign('🏛️ まるやま 大統領府',0,14,pz+9.8,18,'#862e2e');for(const x of[-12,-4,4,12])addSolid(x,pz,7);
+  // たかい ビル（きたにし）と いえ（きたひがし・みなみ）
+  const rr=seeded(777);
+  for(let i=0;i<5;i++)for(let j=0;j<4;j++){const x=-108+i*20,z=MZ-42-j*22;if(Math.hypot(x,z-MZ)>118||x>-28)continue;const h=14+rr()*34;box(S,11,h,11,[0x74c0fc,0xaab7c8,0x91a7ff,0xdee2e6][(i+j)%4],x,h/2,z);for(let y=4;y<h-2;y+=4)box(S,11.2,.5,11.2,0x495057,x,y,z);addSolid(x,z,7);}
+  const house=(x,z,c)=>{box(S,7,4,6,0xfff4e6,x,2.3,z);const r=new THREE.Mesh(new THREE.ConeGeometry(5.6,3,4),lm(c));r.position.set(x,5.8,z);r.rotation.y=Math.PI/4;S.add(r);box(S,1.4,2.2,.2,0x5c3d2e,x,1.4,z+3.1);addSolid(x,z,4);};
+  for(let i=0;i<6;i++)for(let j=0;j<5;j++){const x=30+i*15,z=MZ-44-j*16;if(Math.hypot(x,z-MZ)<118)house(x,z,[0xe03131,0x1c7ed6,0x2f9e44][(i+j)%3]);}
+  for(let i=0;i<7;i++)for(let j=0;j<4;j++){const z=MZ+30+j*18;for(const x of[-116+i*15,26+i*15])if(Math.hypot(x,z-MZ)<116)house(x,z,[0xf08c00,0x7048e8,0x1098ad][(i+j)%3]);}
+  // こうえん・そとの き
+  for(let i=0;i<90;i++){const a=i/90*6.283,r=158+rr()*18,x=Math.cos(a)*r,z=MZ+Math.sin(a)*r;if(z>MZ+135&&Math.abs(x)<60)continue;box(S,.7,2.4,.7,0x8a5a3b,x,1.5,z);const t=new THREE.Mesh(new THREE.SphereGeometry(2,7,6),lm(0x2f9e44));t.position.set(x,3.8,z);S.add(t);addSolid(x,z,1);}
+  // みなと（みなみ）
+  box(S,90,.5,30,0xadb5bd,0,.2,MZ+168);box(S,8,.5,26,0x8a5a3b,28,.18,MZ+196);
+  [0xe03131,0x1c7ed6,0xf08c00,0x2f9e44].forEach((c,i)=>{for(let k=0;k<3;k++)box(S,6,2.6,2.6,c,-38+i*7,1.8+(k===2?2.7:0),MZ+166+(k%2)*4);addSolid(-38+i*7,MZ+168,3.5);});
+  box(S,26,5,10,0x1c3a7a,50,2,MZ+204);box(S,6,5,7,0xffffff,56,7,MZ+204);
+  box(S,14,6,8,0xd0ebff,20,3.4,MZ+164);sign('🚢 まるやま港 ぼうえき',20,7.4,MZ+168.3,14,'#1864ab');addSolid(20,MZ+163,6);
+  MARU.doors.push({x:20,z:MZ+171,k:'port',n:'まるやま港 ぼうえき',e:'🚢'},{x:0,z:MZ+180,k:'ferry',n:'ふねで きんこんかん島へ',e:'⛴️'});
+  sign('🏝️ ようこそ 丸山島へ',0,9,MZ+150,22,'#2b8a3e');
+  for(const x of[-11,11])box(S,.8,9,.8,0x868e96,x,4.5,MZ+150);
+  for(let z=-150;z<=140;z+=30)for(const x of[-8,8])box(S,.25,4,.25,0x2b2f33,x,2.3,MZ+z);
+  mergeStatic(S);g.add(S);
+  // 折田大統領
+  const p=mkPerson();p.scale.setScalar(1.5);p.position.set(0,.35,pz+15);g.add(p);const ps=signMesh('👑 折田大統領',5,1,'#862e2e','#ffffff');ps.position.set(0,4.2,pz+15);g.add(ps);MARU.pres={x:0,z:pz+15};
+  // じゅうみん
+  for(let i=0;i<36;i++){const m=mkPerson();g.add(m);const ax=i%3;const o={g:m,ax,s:rr()*300-150,v:(rr()<.5?-1:1)*(1+rr()),off:(rr()<.5?-1:1)*(ax===2?141:7.5),x:0,z:0,ph:0};MARU.walk.push(o);}
+  // くるま・タクシー・バイク
+  for(let i=0;i<18;i++){const taxi=i%6===0,m=taxi?0:i%2?3+(i%5):i%3;const c=makeCar(m,i,taxi);g.add(c);MARU.cars.push({g:c,a:i/18*6.283,d:i%2?1:-1,v:9+(i%4)*2});}
+  g.visible=false;scene.add(g);}
+function stepMaru(dt){if(!MARU.g)return;const show=P.z<-3500||(VEH&&VEH.z<-3400);MARU.g.visible=!!show;if(!show)return;
+  for(const o of MARU.walk){o.s+=o.v*dt;o.ph+=dt*6;let h;
+    if(o.ax===2){const a=o.s/o.off;o.x=Math.cos(a)*o.off;o.z=MZ+Math.sin(a)*o.off;h=Math.atan2(-Math.sin(a)*o.v,Math.cos(a)*o.v);}
+    else{if(Math.abs(o.s)>150){o.v*=-1;o.s=Math.sign(o.s)*150;}if(o.ax===0){o.x=o.off;o.z=MZ+o.s;h=o.v>0?0:Math.PI;}else{o.x=o.s;o.z=MZ+o.off;h=o.v>0?Math.PI/2:-Math.PI/2;}}
+    o.g.position.set(o.x,.35,o.z);o.g.rotation.y=h;const u=o.g.userData;if(u.legs){u.legs[0].rotation.x=Math.sin(o.ph)*.5;u.legs[1].rotation.x=-Math.sin(o.ph)*.5;}}
+  for(const c of MARU.cars){const r=c.d>0?127:133;c.a+=c.d*c.v*dt/r;c.g.position.set(Math.cos(c.a)*r,.37,MZ+Math.sin(c.a)*r);c.g.rotation.y=Math.atan2(-Math.sin(c.a)*c.d,Math.cos(c.a)*c.d);}}
+{let last=performance.now();const h=stepHawaii;stepHawaii=function(dt,t){h(dt,t);const n=performance.now(),d=Math.min(.1,(n-last)/1000);last=n;stepMaru(d);
+  if(water&&inBase(P.x,P.z))water.position.set(Math.round(P.x/40)*40,water.position.y,Math.round(P.z/40)*40);};}
+// ---- 行き来 ----
+function arrive(x,z,h){P.x=x;P.z=z;P.r=h;if(meObj)meObj.position.set(x,.3,z);camera.position.set(x,14,z+16);if(water)water.position.set(z<-2000?Math.round(x/40)*40:0,water.position.y,z<-2000?Math.round(z/40)*40:0);}
+function goMaru(){if(warNow()){toast('🚨 戦争中は 丸山島へ いけないよ');return;}if(DRIVE||RIDE||INDOOR||BLOCK||SN.on){toast('くるまや のりものから おりてね');return;}
+  $('#panel').classList.remove('show');build();arrive(0,MZ+176,Math.PI);stepMaru(0);sfx.big();bigCard('⛴️','丸山島に ついた！','折田大統領の 国だよ');}
+function leaveMaru(msg){if(DRIVE)exitCar();if(SN.on)snEnd(false);$('#panel').classList.remove('show');arrive(0,8,0);toast(msg||'🏝️ きんこんかん島に もどった');}
+setInterval(()=>{if(me&&warNow()&&inMaru(P.x,P.z)&&!SN.on)leaveMaru('🚨 戦争が はじまった！ きんこんかん島へ ひなんしたよ');},2000);
+{const t=tunnelGo;tunnelGo=function(d){if(d==='maru')return goMaru();if(d==='maruback')return leaveMaru();return t(d);};}
+{const t=taxiDests;taxiDests=function(){if(inMaru(P.x,P.z)){const L=MARU.doors.filter(d=>d.k!=='ferry').map(d=>({n:d.e+' '+d.n,x:d.x,z:d.z+1,f:120}));L.push({n:'🏛️ 大統領府',x:0,z:MZ-60,f:120},{n:'⛴️ きんこんかん島（ふね）',tun:'maruback',f:500});return L;}
+  const L=t();if(!inTokyo(P.x,P.z)&&!inOsaka(P.x,P.z)&&!inHawaii(P.x,P.z))L.push({n:'⛴️ 丸山島（ふね）',tun:'maru',f:500});return L;};}
+{const c=callTaxi;callTaxi=function(){if(!inMaru(P.x,P.z))return c();if(DRIVE||RIDE){toast('いまは よべないよ');return;}closePhone();openTaxi(null);};}
+// ---- ぼうえき（平和な時だけ）----
+const MK={fish:.7,rice:1.4,fruit:1.5,steel:.7};
+const NATION={maru:g=>Math.round(goodP(g,Date.now()/600000+2)*MK[g.k])};
+function tradeMenu(){if(warNow()){toast('🚨 戦争中は ぼうえき できないよ');return;}SAVE.cargo=SAVE.cargo||{};const tot=Object.values(SAVE.cargo).reduce((a,b)=>a+b,0);
+  const rows=GOODS.map(g=>{const p=NATION.maru(g),h=SAVE.cargo[g.k]||0;return `<div style="text-align:left;background:#f8f9fa;border-radius:12px;padding:6px 10px;margin:5px 0"><b>${g.e} ${g.n}</b>　丸山島 ${yen(p)}<br><small>きんこんかん島の そうば ${yen(goodP(g,Date.now()/600000))} ／ もってる ${h}こ</small><div style="display:flex;gap:4px;margin-top:4px"><button class="btn" data-mb="${g.k}" style="flex:1;padding:6px;font-size:13px">5こ かう</button><button class="btn" data-ms="${g.k}" style="flex:1;padding:6px;font-size:13px">ぜんぶ うる</button></div></div>`;}).join('');
+  shopPanel('🚢 まるやま港 ぼうえき',`<p class="sm">🪙 ${yen(SAVE.coins)}　にもつ ${tot}／40こ<br>ここで うると、1わりが きんこんかん島の 大統領の 税収に なるよ</p><div class="shop"><button data-mh="1">🏝️ きんこんかん島の そうばで うりかい</button></div>${rows}`);
+  $('#panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mh){portMenu();return;}const k=b.dataset.mb||b.dataset.ms;if(!k)return;const g=GOODS.find(x=>x.k===k),p=NATION.maru(g);
+    if(b.dataset.mb){if(tot+5>40){toast('にもつは 40こまで');return;}if(!pay(Math.ceil(p*1.03)*5))return;SAVE.cargo[k]=(SAVE.cargo[k]||0)+5;save();sfx.coin();}
+    else{const n=SAVE.cargo[k]||0;if(!n){toast('もってないよ');return;}const v=Math.floor(p*.97)*n,tax=Math.floor(v*.1);SAVE.coins+=v-tax;SAVE.cargo[k]=0;save();updateHud();sfx.coin();if(G.st&&G.st.president)srv('kk_gov_tax',{p_amount:tax});toast(`${g.e} ${n}こ うった ${yen(v-tax)}コイン（ぜい ${yen(tax)}）`);}
+    tradeMenu();};}
+function maruRun(d){if(d.k==='ferry')return leaveMaru();if(d.k==='port')return tradeMenu();if(d.k==='dept')return deptMenu();return townShopRun(d);}
+function maruAction(){if(DRIVE||RIDE||(MYCAR&&Math.hypot(P.x-MYCAR.x,P.z-MYCAR.z)<3.2))return townAction();
+  for(const d of MARU.doors)if(Math.hypot(P.x-d.x,P.z-d.z)<3.5)return{label:d.e+' '+d.n,run:()=>maruRun(d)};
+  if(MARU.pres&&Math.hypot(P.x-MARU.pres.x,P.z-MARU.pres.z)<4)return{label:'折田大統領と はなす 💬',run:()=>toast('👑 折田大統領：'+(warNow()?'勝負は まだ わからないぞ！':'平和な 時は なかよく ぼうえきを しよう'))};
+  for(const o of MARU.walk)if(Math.hypot(P.x-o.x,P.z-o.z)<2.2)return{label:'はなす 💬',run:()=>toast('👤 '+pick(WORDS))};
+  return{label:'🏝️ 丸山島 メニュー',run:()=>shopPanelMaru()};}
+function shopPanelMaru(){shopPanel('🏝️ 丸山島','<div class="shop"><button data-mm="taxi">🚕 タクシー<small>80コイン</small></button><button data-mm="car">🚗 じぶんの くるま・バイクを よぶ</button><button data-mm="trade">🚢 ぼうえき</button><button data-mm="gov">🪖 せいふ・ぐんじ</button><button data-mm="home">⛴️ きんこんかん島へ かえる</button></div>');
+  $('#panel').onclick=e=>{const b=e.target.closest('[data-mm]');if(!b)return;const k=b.dataset.mm;$('#panel').classList.remove('show');
+    if(k==='taxi')openTaxi(null);else if(k==='car'){if(!carSel()){toast('くるまや バイクを もっていないよ');return;}spawnCar(true);toast('🚗 くるまが きたよ');}else if(k==='trade')tradeMenu();else if(k==='gov')menu();else leaveMaru();};}
+{const h=whereNow;whereNow=function(){return inMaru(P.x,P.z)?'丸山島':h();};}
+{const h=drawMap;drawMap=function(){h();if(!inBase(P.x,P.z))return;try{const c=mctx,W=c.canvas.width,H=c.canvas.height,s=W/150,X=x=>W/2+(x-P.x)*s,Z=z=>H/2+(z-P.z)*s;
+  c.save();c.beginPath();c.arc(W/2,H/2,W/2,0,7);c.clip();c.fillStyle='#4d9fd6';c.fillRect(0,0,W,H);c.fillStyle='#9aa88a';c.fillRect(X(-BW),Z(BASE.z-70),BW*2*s,145*s);
+  c.fillStyle='#8fc66f';c.beginPath();c.arc(X(0),Z(MZ),MR*s,0,7);c.fill();c.strokeStyle='#495057';c.lineWidth=12*s;c.beginPath();c.moveTo(X(0),Z(MZ-170));c.lineTo(X(0),Z(MZ+170));c.moveTo(X(-170),Z(MZ));c.lineTo(X(170),Z(MZ));c.stroke();c.beginPath();c.arc(X(0),Z(MZ),130*s,0,7);c.stroke();
+  c.textAlign='center';c.textBaseline='middle';c.font=`${Math.round(12*s)}px sans-serif`;for(const d of MARU.doors)c.fillText(d.e,X(d.x),Z(d.z));c.fillStyle='#ff4d4d';c.beginPath();c.arc(W/2,H/2,4*s,0,7);c.fill();c.restore();}catch(e){}};}
+
 }
 
 
