@@ -4502,8 +4502,8 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v34.0101-1945';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
-{const VER='v34.0101-1945';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
+{const v=document.createElement('div');v.textContent='v35.0101-1950';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const VER='v35.0101-1950';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -7410,7 +7410,7 @@ function ryuArt(){const o=document.createElement('canvas');o.width=360;o.height=
   c.fillStyle='#b01810';c.beginPath();c.arc(180,505,32,0,7);c.fill();c.fillStyle='#fff';c.font='900 18px sans-serif';c.fillText('PUSH',180,505);return o;}
 function ryuOpen(onClose,host,dk){const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:35;background:#080506;display:flex;flex-direction:column;pointer-events:auto';
   const b=document.createElement('button');b.textContent='✕ やめて しまに もどる';b.style.cssText='flex:none;margin:calc(env(safe-area-inset-top) + 6px) 8px 4px;padding:10px;font:800 16px sans-serif;border:2px solid #ffd76a;border-radius:10px;background:#3a0c1c;color:#ffe066';
-  const f=document.createElement('iframe');f.src='ryumusha.html';f.title='黄金の龍武者';f.style.cssText='flex:1;border:0;width:100%';f.onload=()=>{try{f.contentWindow.ryuHost(host);}catch(e){console.error(e);}};ov.append(b,f);$('#app').appendChild(ov);if(window.VGSVC&&dk)VGSVC.attach(ov,dk);
+  const f=document.createElement('iframe');f.src='ryumusha.html?v=35';f.title='黄金の龍武者';f.style.cssText='flex:1;border:0;width:100%';f.onload=()=>{try{f.contentWindow.ryuHost(host);}catch(e){console.error(e);}};ov.append(b,f);$('#app').appendChild(ov);if(window.VGSVC&&dk)VGSVC.attach(ov,dk);
   let open=true;const close=()=>{if(!open)return;open=false;ov.remove();onClose();};b.onclick=close;return{close};}
 function plateDraw(m){const s=VGW.seats[m.idx],now=Date.now(),used=s&&s.exp>now,c=m.pc;c.clearRect(0,0,256,64);c.fillStyle=used?'#a01820':'#14602a';c.fillRect(0,0,256,64);c.strokeStyle='#ffe066';c.lineWidth=4;c.strokeRect(2,2,252,60);c.fillStyle='#fff';c.font='900 22px sans-serif';c.textAlign='center';c.fillText('No.'+(m.idx+1)+' '+kname(m),128,26);c.font='900 20px sans-serif';c.fillStyle=used?'#ffe066':'#aef0b0';c.fillText(used?((s.n+'').slice(0,8)+' さん あそび中'):'あいてます',128,52);m.pt.needsUpdate=true;}
 
