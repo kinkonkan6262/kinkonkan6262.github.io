@@ -7396,25 +7396,39 @@ function seaArt0(nm){const cv=document.createElement('canvas');cv.width=720;cv.h
   c.fillStyle='#10131c';c.fillRect(110,360,140,70);c.strokeStyle='#ffd23a';c.lineWidth=3;c.strokeRect(110,360,140,70);c.font='900 40px sans-serif';c.fillStyle='#ff3a5a';c.fillText('7 7 7',180,410);
   c.fillStyle='#d9dbe4';c.fillRect(0,462,360,98);c.fillStyle='#2a6bff';c.fillRect(80,470,200,70);return cv;}
 const THEMES=[{name:'ネオン ナイト',d:199,mul:.6,hue:55,big:'NEON BIG !!',col:0x5a2fd0,ch:'bot',pal:['#35e6ff','#ff3ad0','#0a1030']},{name:'ハッピー バブル',d:99,mul:.3,hue:-60,big:'HAPPY BIG !!',col:0x1fa070,ch:'bubble',pal:['#ff8ad8','#6affd8','#3a1040']},{name:'ロイヤル ドラゴン',d:349,mul:1.5,hue:150,big:'ROYAL BIG !!',col:0xb02040,ch:'dragon',pal:['#ff7a2a','#ffd23a','#2a0808']},{name:'ゴッド ジャックポット',d:399,mul:3,hue:-150,big:'GOD JACKPOT !!',col:0xc08a10,ch:'lion',pal:['#ffe066','#ff9a1a','#2a1c04']},{name:'スター ライト',d:129,mul:.45,hue:-25,big:'STAR BIG !!',col:0x1f9ac8,ch:'star',pal:['#ffe66a','#8a7aff','#0a0a2e']},{name:'ゴールド ナイト',d:319,mul:1.2,hue:-165,big:'GOLD KNIGHT !!',col:0x2a2a34,knight:1,ch:'knight',pal:['#ffd23a','#a04aff','#101018']},{name:'かぶき 武者',d:319,mul:1.3,hue:-20,big:'BUSHO BIG !!',col:0x8a1c20,knight:1,sam:1,ch:'sam',pal:['#ff4a3a','#ffd23a','#200808']},{name:'いくさ 風雲',d:159,mul:.6,hue:-110,big:'FUUN BIG !!',col:0x20305a,knight:1,sam:1,ch:'sam',pal:['#5aa0ff','#ff6ab0','#08102a']},{name:'ターボ セブン',d:199,mul:1,hue:0,big:'',col:0x1a3a7a,pk:'digi'},{name:'ドラゴン ラッシュ',d:319,mul:1,hue:0,big:'',col:0x8a1c20,pk:'st'},{name:'ミラクル ホイール',d:260,mul:1,hue:0,big:'',col:0x1a6a44,pk:'yaku'}];
-const artTex={};function tex(k){if(artTex[k])return artTex[k];const cv=k[0]==='S'&&k.length>1?(THEMES[+k.slice(2)].pk?VGPachi3.art(THEMES[+k.slice(2)].pk):seaArt(THEMES[+k.slice(2)])):k==='A'||k==='B'?VGSlot.art(k):k==='W'?VGWing.art():seaArt();const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return artTex[k]=t;}
+const artTex={};function tex(k){if(artTex[k])return artTex[k];const cv=k[0]==='S'&&k.length>1?(THEMES[+k.slice(2)].pk?VGPachi3.art(THEMES[+k.slice(2)].pk):seaArt(THEMES[+k.slice(2)])):k==='A'||k==='B'?VGSlot.art(k):k==='W'?VGWing.art():k==='R'?ryuArt():seaArt();const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return artTex[k]=t;}
 const KIND_C={A:0xd0267c,B:0xd9a010,W:0xc01818,S:0x1f4fd0},KIND_N={A:'ラッキー サーカス',B:'ゴールデン ビクトリー',W:'ラッキー ウイング',S:'ラッキー マリン'};
 const kname=m=>m.th!==undefined?THEMES[m.th].name:KIND_N[m.kind];
+KIND_C.R=0x16305c;KIND_N.R='黄金の龍武者';
+/* 黄金の龍武者(オリジナル台): ryumusha.html を 全画面で ひらく。1玉 5000コイン */
+function ryuArt(){const o=document.createElement('canvas');o.width=360;o.height=560;const c=o.getContext('2d');const g=c.createLinearGradient(0,0,0,560);g.addColorStop(0,'#1c3566');g.addColorStop(1,'#050a18');c.fillStyle=g;c.fillRect(0,0,360,560);
+  c.strokeStyle='#ffd76a';c.lineWidth=10;c.strokeRect(8,8,344,544);c.fillStyle='#8a140c';c.fillRect(34,28,292,80);c.strokeRect(34,28,292,80);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffe58a';c.font='900 38px serif';c.fillText('黄金の龍武者',180,70);
+  c.fillStyle='#3a0c10';c.beginPath();c.arc(180,300,150,0,7);c.fill();c.lineWidth=6;c.strokeStyle='#cfd6dd';c.stroke();c.fillStyle='#0d2440';c.fillRect(85,230,190,140);c.strokeStyle='#ffd76a';c.strokeRect(85,230,190,140);c.fillStyle='#ffd23f';c.font='900 130px serif';c.fillText('龍',180,305);
+  c.fillStyle='#d5a52a';for(let i=0;i<40;i++){const a=i/40*6.283;c.beginPath();c.arc(180+Math.cos(a)*122,300+Math.sin(a)*122,4,0,7);c.fill();}
+  c.fillStyle='#b01810';c.beginPath();c.arc(180,505,32,0,7);c.fill();c.fillStyle='#fff';c.font='900 18px sans-serif';c.fillText('PUSH',180,505);return o;}
+function ryuOpen(onClose,host){const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:9999;background:#080506;display:flex;flex-direction:column';
+  const b=document.createElement('button');b.textContent='✕ やめて しまに もどる';b.style.cssText='flex:none;margin:calc(env(safe-area-inset-top) + 6px) 8px 4px;padding:10px;font:800 16px sans-serif;border:2px solid #ffd76a;border-radius:10px;background:#3a0c1c;color:#ffe066';
+  const f=document.createElement('iframe');f.src='ryumusha.html';f.title='黄金の龍武者';f.style.cssText='flex:1;border:0;width:100%';f.onload=()=>{try{f.contentWindow.ryuHost(host);}catch(e){console.error(e);}};ov.append(b,f);document.body.appendChild(ov);
+  let open=true;const close=()=>{if(!open)return;open=false;ov.remove();onClose();};b.onclick=close;return{close};}
 function plateDraw(m){const s=VGW.seats[m.idx],now=Date.now(),used=s&&s.exp>now,c=m.pc;c.clearRect(0,0,256,64);c.fillStyle=used?'#a01820':'#14602a';c.fillRect(0,0,256,64);c.strokeStyle='#ffe066';c.lineWidth=4;c.strokeRect(2,2,252,60);c.fillStyle='#fff';c.font='900 22px sans-serif';c.textAlign='center';c.fillText('No.'+(m.idx+1)+' '+kname(m),128,26);c.font='900 20px sans-serif';c.fillStyle=used?'#ffe066':'#aef0b0';c.fillText(used?((s.n+'').slice(0,8)+' さん あそび中'):'あいてます',128,52);m.pt.needsUpdate=true;}
 
 VGSTAT.mp={4:1/600,5:1/400,6:1/200,7:1/165};VGSTAT.cfg=VGSlot.CFG;VGSTAT.dayFn=()=>dayKey();SAVE.vg.st=SAVE.vg.st||{};VGSTAT.store=()=>SAVE.vg.st;VGSTAT.saveFn=()=>save();
-function dcDraw(m){try{const set=(m.kind==='A'||m.kind==='B')?vgSetting(m.idx):1;VGSTAT.draw3D(m.dc,VGSTAT.view(m.kind,m.idx,set));m.dct.needsUpdate=true;}catch(e){}}
+function dcDraw(m){if(m.kind==='R'){const c=m.dc,w=c.canvas.width,h=c.canvas.height;c.fillStyle='#0b152c';c.fillRect(0,0,w,h);c.fillStyle='#ffe58a';c.textAlign='center';c.font='900 30px serif';c.fillText('黄金の龍武者',w/2,54);c.fillStyle='#7fffd4';c.font='800 20px sans-serif';c.fillText('しんだい 入荷！',w/2,98);m.dct.needsUpdate=true;return;}try{const set=(m.kind==='A'||m.kind==='B')?vgSetting(m.idx):1;VGSTAT.draw3D(m.dc,VGSTAT.view(m.kind,m.idx,set));m.dct.needsUpdate=true;}catch(e){}}
 function mkMachine(idx,kind,lx,lz,ry,th){const g=new THREE.Group();g.position.set(HW.x+lx,.38,HW.z+lz);g.rotation.y=ry;VG.add(g);
   const body=new THREE.Mesh(new THREE.BoxGeometry(1.14,2.0,.8),lam(th!==undefined?THEMES[th].col:KIND_C[kind]));body.position.y=1;g.add(body);
   const aspect=kind==='A'||kind==='B'?550/360:560/360,pw=1.06,ph=pw*aspect;const art=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),new THREE.MeshBasicMaterial({map:tex(th!==undefined?kind+'#'+th:kind)}));art.position.set(0,1.0,.41);g.add(art);
   const tray=new THREE.Mesh(new THREE.BoxGeometry(1.1,.1,.46),lam(0xcfd3da));tray.position.set(0,.56,.6);g.add(tray);const st=new THREE.Mesh(new THREE.CylinderGeometry(.27,.22,.5,10),lam(0x222a44));st.position.set(0,.25,1.25);g.add(st);const sc=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.08,10),lam(0xc01840));sc.position.set(0,.52,1.25);g.add(sc);
-  const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.0,.1,.1),neon([0xff4aa0,0xffd23a,0xff3030,0x33aaff][['A','B','W','S'].indexOf(kind)]));lamp.position.set(0,2.08,.35);g.add(lamp);
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.0,.1,.1),neon([0xff4aa0,0xffd23a,0xff3030,0x33aaff,0x2fd8b0][['A','B','W','S','R'].indexOf(kind)]));lamp.position.set(0,2.08,.35);g.add(lamp);
   const cv=document.createElement('canvas');cv.width=256;cv.height=64;const pt=new THREE.CanvasTexture(cv);const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.28),new THREE.MeshBasicMaterial({map:pt}));pl.position.set(0,2.3,.3);g.add(pl);
   const tl=(kind==='A'||kind==='B'),dcv=document.createElement('canvas');dcv.width=256;dcv.height=tl?376:128;const dct=new THREE.CanvasTexture(dcv);const dpl=new THREE.Mesh(new THREE.PlaneGeometry(tl?1.4:1.7,tl?2.06:.85),new THREE.MeshBasicMaterial({map:dct}));dpl.position.set(0,tl?3.65:3.0,.3);g.add(dpl);
   const m={dc:dcv.getContext('2d'),dct,idx,kind,x:HW.x+lx,z:HW.z+lz,ry,fx:HW.x+lx+Math.sin(ry)*1.25,fz:HW.z+lz+Math.cos(ry)*1.25,pc:cv.getContext('2d'),pt,th};if(th!==undefined){VGSTAT.hp=VGSTAT.hp||{};VGSTAT.hp[idx]=THEMES[th].d;}VGW.m.push(m);plateDraw(m);dcDraw(m);
   for(const s of[-.35,.35])addSolid(m.x+Math.cos(ry)*s,m.z-Math.sin(ry)*s,.5);return m;}
 {let i=0;const north=['A','A','A','A','B','B','B','B'];north.forEach((k,j)=>mkMachine(i++,k,-65+j*5.6,HZ0+1.5,0));
  const south=['W','W','W','W','W','S','S','S','S','S'];south.forEach((k,j)=>mkMachine(i++,k,-67.5+j*4.55,-31,0));
- THEMES.forEach((T,j)=>j<6?mkMachine(i++,'S',-65+j*4.55,-15,0,j):mkMachine(i++,'S',-65+(j-6)*4.55,-11,0,j));}
+ THEMES.forEach((T,j)=>j<6?mkMachine(i++,'S',-65+j*4.55,-15,0,j):mkMachine(i++,'S',-65+(j-6)*4.55,-11,0,j));
+ /* 黄金の龍武者 5台(ばんごうは いちばん うしろ → まえの 台の ばんごうは かわらない) */
+ for(let j=0;j<5;j++)mkMachine(i++,'R',-54+j*4.55,-11,0);
+ sgn('🐉 黄金の龍武者 コーナー 🐉',9,1.1,'#8a140c','#ffe58a',-44.9,5.2,-11,0);}
 // ---- ごうかな ベガスの みち・ネオン ----
 {const road=new THREE.Mesh(new THREE.PlaneGeometry(64,6),lam(0x2b2e33));road.rotation.x=-Math.PI/2;road.position.set(HW.x+10,.41,HW.z-27);VG.add(road);for(let x=-20;x<=40;x+=4)bx(2,.02,.25,0xf4e8a0,x,.43,-27);
   for(const z of[-30.8,-23.2])bx(64,.08,1.2,0x9a9aa6,10,.42,z);
@@ -7448,12 +7462,13 @@ function sendSeat(m){net.send('vseat',{m:m.idx,id:ME.id,n:SAVE.name||'だれか'
 function vgLeave(){const my=VGW.my;VGW.my=null;VGW.game=null;if(!my)return;const m=VGW.m[my.idx];delete VGW.seats[my.idx];plateDraw(m);net.send('vleave',{m:my.idx,id:ME.id});}
 function vgForceClose(){const g=VGW.game;VGW.my=null;VGW.game=null;if(g&&g.close)g.close();}
 function vgClaim(m){const now=Date.now(),s=VGW.seats[m.idx];if(s&&s.exp>now&&s.id!==ME.id){toast('🚫 いま '+s.n+'さんが つかってるよ');return;}
-  if(VGW.my)return;if(SAVE.coins<(m.kind==='S'?5000:m.kind==='W'?5000:9000)){toast('コインが たりないよ');return;}
+  if(VGW.my)return;if(SAVE.coins<(m.kind==='R'?5000:m.kind==='S'?5000:m.kind==='W'?5000:9000)){toast('コインが たりないよ');return;}
   VGW.my={idx:m.idx,t:now};VGW.seats[m.idx]={id:ME.id,n:SAVE.name||'だれか',t:now,exp:now+16000};plateDraw(m);sendSeat(m);
   const pb=BLOCK;BLOCK=true;$('#panel').classList.remove('show');VGM.unlock();
   const done=()=>{BLOCK=pb;vgLeave();save();updateHud();};
   try{
-    if(m.kind==='A'||m.kind==='B')VGW.game=VGSlot.open(vgHost({onClose:done,stat:ev=>VGSTAT.rec(m.idx,ev),dk:{kind:m.kind,idx:m.idx,set:vgSetting(m.idx)},ceilGet:k=>SAVE.vg.ceil[k+m.idx]||0,ceilSet:(k,n)=>{SAVE.vg.ceil[k+m.idx]=n;}}),{kind:m.kind,setting:vgSetting(m.idx),p:VGSTAT.mp[m.idx]||0});
+    if(m.kind==='R'){VGM.stop();VGW.game=ryuOpen(done,{coins:()=>SAVE.coins,add:n=>{SAVE.coins+=n;save();updateHud();}});}
+    else if(m.kind==='A'||m.kind==='B')VGW.game=VGSlot.open(vgHost({onClose:done,stat:ev=>VGSTAT.rec(m.idx,ev),dk:{kind:m.kind,idx:m.idx,set:vgSetting(m.idx)},ceilGet:k=>SAVE.vg.ceil[k+m.idx]||0,ceilSet:(k,n)=>{SAVE.vg.ceil[k+m.idx]=n;}}),{kind:m.kind,setting:vgSetting(m.idx),p:VGSTAT.mp[m.idx]||0});
     else if(m.kind==='W')VGW.game=VGWing.open(vgHost({onClose:done,stat:ev=>VGSTAT.rec(m.idx,ev),dk:{kind:'W',idx:m.idx,set:1}}));
     else if(m.th!==undefined&&THEMES[m.th].pk)VGW.game=VGPachi3.open(vgHost({variant:THEMES[m.th].pk,stat:ev=>VGSTAT.rec(m.idx,ev),dk:{kind:'S',idx:m.idx,set:1}}));
     else VGW.game=SeaPachinkoV.open(vgHost({theme:m.th!==undefined?THEMES[m.th]:null,ball:()=>{if(SAVE.coins<5000)return false;SAVE.coins-=5000;save();updateHud();return true;},info:()=>({spent:0,cap:Infinity}),kkLoad:()=>SAVE.vkk||null,kkSave:v=>{SAVE.vkk=v;save();},bgm:md=>{if(md==='spin')VGM.play('sea');else if(md==='hit')VGM.play('hit');else VGM.stop();},stat:ev=>VGSTAT.rec(m.idx,ev),dk:{kind:'S',idx:m.idx,set:1},onClose:done}));
