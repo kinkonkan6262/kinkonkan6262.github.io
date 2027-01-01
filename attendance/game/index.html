@@ -23,7 +23,7 @@ a.b{display:inline-block;color:#e8f3ec;border:1px solid #3f7a60;border-radius:24
 <a class="g" href="race.html">🏎️ きんこんかん グランプリ<small>3Dカーレース／インターネットで 6だいまで</small></a>
 <a class="g" href="otopingpong.html">🔊 おとたっきゅう<small>おとで あそぶ たっきゅう（めが みえなくても OK）</small></a>
 <a class="g" href="orita.html">🔥 ドンキー折田<small>たるを よけて はしごを のぼれ！ おべんとうを とりかえせ</small></a>
-<a class="g" href="island.html">🏝️ きんこんかん島<small>みんなで あつまる しま（インターネット）</small></a>
+<a class="g" id="isl" href="island.html?v=34">🏝️ きんこんかん島<small>みんなで あつまる しま（インターネット）</small></a>
 <a class="g" href="block.html">🧱 ブロックの しま<small>みんなで ブロックを つんで まちを つくる（インターネット）</small></a>
 <a id="back" class="b" href="../user.html">← 出欠れんらくに もどる</a>
 <script>
@@ -31,4 +31,5 @@ a.b{display:inline-block;color:#e8f3ec;border:1px solid #3f7a60;border-radius:24
 if(f==='staff'){var a=document.getElementById('back');a.href='../staff.html';a.textContent='← 職員画面に もどる';
  var h=document.querySelector('h1');if(h)h.insertAdjacentHTML('afterend','<p style="margin:-8px 0 14px;color:#cfe6d8">職員として あそびます。インターネット対戦で 利用者さんと たいせん できます。</p>');}})();
 </script>
-</div></body></html>
+</div><script>document.getElementById('isl').href='island.html?t='+Date.now();</script>
+</body></html>
