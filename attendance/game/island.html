@@ -7493,6 +7493,15 @@ function vegasStep(dt,t){VGW.t+=dt;if(!inHawaii(P.x,P.z))return;VGW.dcT=(VGW.dcT
   VGW.hb-=dt;if(VGW.my&&VGW.hb<=0){VGW.hb=5;const s=VGW.seats[VGW.my.idx];if(s)s.exp=Date.now()+16000;sendSeat(VGW.m[VGW.my.idx]);}
   VGW.sweep-=dt;if(VGW.sweep<=0){VGW.sweep=2;const now=Date.now();for(const k in VGW.seats){if(VGW.seats[k].exp<now&&!(VGW.my&&VGW.my.idx==k)){delete VGW.seats[k];plateDraw(VGW.m[k]);}}}}
 {const _s=stepHawaii;stepHawaii=function(dt,t){_s(dt,t);vegasStep(dt,t);};}
+/* カジノの中に いる間は、手前(南)の かべ・タワー・もん・かんばん・シャンデリアを かくして、手前の台が 見えるようにする */
+{let cut=null,was=false;const _v=vegasStep;vegasStep=function(dt,t){_v(dt,t);if(!inHawaii(P.x,P.z))return;
+  const inside=inHall(P.x,P.z);if(!inside&&!was)return;
+  if(!cut){const bb=new THREE.Box3(),c=new THREE.Vector3();cut=VG.children.filter(o=>{if(VGW.roofs.includes(o))return false;o.updateMatrixWorld(true);bb.setFromObject(o);if(bb.isEmpty())bb.set(o.position,o.position);bb.getCenter(c);
+    const x=c.x-HW.x,z=c.z-HW.z;if(x<HX0-6||x>HX1+3)return false;
+    const south=z>HZ1-.9&&z<HZ1+18&&bb.max.y>1.3;
+    const high=z>HZ0+2&&z<=HZ1-.9&&bb.min.y>4.3;
+    return south||high;});}
+  for(const o of cut)o.visible=!inside;was=inside;};}
 {const _w=whereNow;whereNow=function(){if(!FL&&inHawaii(P.x,P.z)){const lx=P.x-HW.x,lz=P.z-HW.z;if(inHall(P.x,P.z))return 'ラスベガス・カジノ フロア';for(const S of VGW.shops)if(Math.abs(lx-(S.x-HW.x))<6.5&&lz<-33&&lz>-44.5)return 'ラスベガス・'+S.t.replace(/^\S+ /,'');if(lz<-21&&lz>-33&&lx>-24&&lx<42)return 'ラスベガス・ストリップ';}return _w();};}
 
 // ---- タクシーの いきさきに ラスベガス（100,000コイン） ----
