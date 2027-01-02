@@ -4502,8 +4502,8 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v44.0102-1045';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
-{const VER='v44.0102-1045';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
+{const v=document.createElement('div');v.textContent='v45.0102-1245';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const VER='v45.0102-1245';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -8305,6 +8305,17 @@ function ruin(){if($('#ruin'))return;const d=document.createElement('div');d.id=
   d.style.cssText='position:fixed;inset:0;z-index:9999;background:radial-gradient(circle,#5c1f00,#000 75%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font:800 18px "M PLUS Rounded 1c",sans-serif';
   d.innerHTML='<div style="font-size:72px">🌋</div><h2>すべての島が 消えました</h2><p>戦争に 負けて、きんこんかん島も 丸山島も 光ヶ島も<br>爆発して しまいました。<br>もう 直すことは できません。</p>';
   document.body.appendChild(d);BLOCK=true;try{$('#panel').classList.remove('show');speak('すべての島が消えました');}catch(e){}}
+
+// ===================== 有事の サイレン =====================
+// 戦争が はじまった時に 15秒。その後は 3分ごと。🔈（音を消す）で 止まる
+let SRN=null,srnAt=0;
+function sirenStop(){if(!SRN)return;try{SRN.o.stop();SRN.l.stop();}catch(e){}SRN=null;const b=$('#srnb');if(b)b.remove();}
+function siren(){if(SRN)return;try{const a=ac();a.resume&&a.resume();const t=a.currentTime,o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();
+  o.type='sawtooth';o.frequency.value=650;l.frequency.value=.25;lg.gain.value=230;l.connect(lg);lg.connect(o.frequency);
+  g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.07,t+1);g.gain.setValueAtTime(.07,t+13);g.gain.linearRampToValueAtTime(.001,t+15);
+  o.connect(g);g.connect(a.destination);o.start();l.start();o.stop(t+15);l.stop(t+15);const me0=SRN={o,l};o.onended=()=>{if(SRN===me0)sirenStop();};
+  const b=document.createElement('div');b.id='srnb';b.textContent='🚨 有事サイレン 🚨';b.style.cssText='position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:30;pointer-events:none;background:#e03131;color:#fff;border-radius:14px;padding:8px 16px;font:800 18px "M PLUS Rounded 1c",sans-serif;white-space:nowrap';document.body.appendChild(b);}catch(e){}}
+setInterval(()=>{if(!me||!G.st||!G.st.war||G.st.destroyed){srnAt=0;sirenStop();return;}if(!soundOn||document.hidden){sirenStop();return;}const now=Date.now();if(now-srnAt>=180000){srnAt=now;siren();}},1000);
 
 }
 
