@@ -4502,8 +4502,8 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v41.0102-0940';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
-{const VER='v41.0102-0940';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
+{const v=document.createElement('div');v.textContent='v42.0102-1005';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const VER='v42.0102-1005';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -7857,7 +7857,7 @@ function vgFish(){if(VF)return;const rod=SAVE.vg.rod;VF={st:'wait',t0:performanc
 const PRICE=100000000;
 const BASE={x:0,z:-4000};const BW=120;
 const inBase=(x,z)=>z<-2000&&x>-1500&&x<1500;
-const onLand=(x,z)=>(Math.abs(x-BASE.x)<BW&&z>BASE.z-70&&z<BASE.z+75)||Math.hypot(x,z-(BASE.z-330))<190;
+const onLand=(x,z)=>(Math.abs(x-BASE.x)<BW&&z>BASE.z-70&&z<BASE.z+75)||Math.hypot(x,z-(BASE.z-330))<190||Math.hypot(x-430,z-(BASE.z-330))<120;
 {const h=hgt;hgt=function(x,z){if(inBase(x,z))return onLand(x,z)?.3:-1.2;return h(x,z);};}
 {const h=yAt;yAt=function(x,z){if(inBase(x,z))return onLand(x,z)?.3:-1.2;return h(x,z);};}
 {const h=isWaterAt;isWaterAt=function(x,z){if(inBase(x,z))return !onLand(x,z);return h(x,z);};}
@@ -7970,8 +7970,8 @@ async function menu(){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">�
   const b=(a,t,sm)=>`<button data-gv="${a}">${t}${sm?`<small>${sm}</small>`:''}</button>`;
   let h=`<p class="sm">👑 大統領：<b id="gvp"></b>${s.me?'（あなた）':''}<br>きんこんかん島・東京・大阪・ラスベガスを 治めています</p>`;
   h+=s.war?`<p class="sm">🚨 <b>戦争中</b><br>味方：${forces(s.us)}<br>　${armyText(s.us)}<br>丸山島(折田大統領)：${forces(s.them)}<br>　${armyText(s.them)}<br>戦費 ${yen(s.war_cost)}コイン</p>`:`<p class="sm">🕊️ 平和です<br>軍：${forces(s.us)}<br>${armyText(s.us)}<br>管制官・整備士・衛生兵 ほか</p>`;
-  h+=`<p class="sm">${oilText(s.war)}</p>`;
-  h+='<div class="shop">'+b('mapb','🗺️ ぐんじきちの ちず')+b('mapm','🗺️ 丸山島の ちず');
+  h+=`<p class="sm">${oilText(s.war)}<br>💎 光ヶ島：レアアース・半導体を きんこんかん島へ 輸出中${s.war?'。応援金 '+yen(AID)+'コイン（5分ごと）':''}</p>`;
+  h+='<div class="shop">'+b('mapb','🗺️ ぐんじきちの ちず')+b('mapm','🗺️ 丸山島の ちず')+b('maph','🗺️ 光ヶ島の ちず')+b('hikari','💎 光ヶ島へ いく','ゆたかな 友だちの 島');
   h+=SAVE.fighter?b('myjet','✈️ じぶんの せんとうきで とぶ','偵察と 攻撃（10分）'):b('buyjet','✈️ じぶんの せんとうきを かう',yen(MYJET)+'コイン（ずっと じぶんの もの）');
   if(!s.war)h+=inMaru(P.x,P.z)?b('maruback','⛴️ きんこんかん島へ かえる'):b('maru','⛴️ 丸山島へ いく','折田大統領の 国。ぼうえきも できる');
   if(inBase(P.x,P.z))h+=b('home','🏝️ もどる');else h+=b('base','🪖 ぐんじきちへ行く','町から はなれた きち');
@@ -7983,6 +7983,8 @@ async function menu(){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">�
   $('#panel').onclick=async e=>{const t=e.target.closest('[data-gv]');if(!t||G.busy)return;const a=t.dataset.gv;G.busy=true;try{
     if(a==='base')goBase();
     else if(a==='maru')goMaru();
+    else if(a==='hikari')goHikari();
+    else if(a==='maph'){$('#panel').classList.remove('show');openMil(HK.x,HK.z);}
     else if(a==='mapb'){$('#panel').classList.remove('show');openMil(0,BASE.z+10);}
     else if(a==='mapm'){$('#panel').classList.remove('show');openMil(0,BASE.z-330);}
     else if(a==='maruback')leaveMaru();
@@ -8209,6 +8211,93 @@ function milBigMap(){const dpr=Math.min(2,devicePixelRatio||1),W=bmc.clientWidth
 {const h=openBigMap;openBigMap=function(){if(inBase(P.x,P.z))return openMil(P.x,P.z);BM.mil=0;return h();};}
 {const h=drawMap;drawMap=function(){h();if(!inBase(P.x,P.z))return;const c=mctx,W=c.canvas.width,H=c.canvas.height,s=W/150,X=x=>W/2+(x-P.x)*s,Z=z=>H/2+(z-P.z)*s;
   c.save();c.beginPath();c.arc(W/2,H/2,W/2,0,7);c.clip();milPaint(c,X,Z,s);c.fillStyle='#ff4d4d';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(W/2,H/2,7,0,7);c.fill();c.stroke();c.restore();};}
+
+// ===================== 光ヶ島(ひかりがしま)：レアアースと半導体の 国（丸山島の 統治ではない） =====================
+const HK={x:430,z:BASE.z-330,R:120},HIK={g:null,walk:[],cars:[],doors:[],pm:null,ship:null,war:null,aidAt:0};
+const inHikari=(x,z)=>Math.hypot(x-HK.x,z-HK.z)<HK.R+4;
+GOODS.push({k:'rare',n:'レアアース',e:'💎',b:5000,per:.9,ph:2.2},{k:'chip',n:'はんどうたい',e:'💾',b:8000,per:.7,ph:5.1});
+MK.rare=1.15;MK.chip=1.15;
+const HWORDS=['光ヶ島へ ようこそ！','はんどうたいは 世界一だよ','レアアースを きんこんかん島に 送っています','丸山島には まけないぞ','きんこんかん島は たいせつな 友だち','この島は 世界一 ゆたかなんだ'];
+{const h=clampWalk;clampWalk=function(x,z){const q=Math.hypot(x-HK.x,z-HK.z),m=HK.R-2;if(q<HK.R+40)return q<m?[x,z]:[HK.x+(x-HK.x)*m/q,HK.z+(z-HK.z)*m/q];return h(x,z);};}
+function buildHikari(){if(HIK.g)return;const g=HIK.g=new THREE.Group(),S=new THREE.Group(),cx=HK.x,cz=HK.z;g.userData.dyn=1;
+  const disk=(r,c,y)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.4,56),lm(c));m.position.set(cx,y,cz);S.add(m);};
+  disk(HK.R,0xfff3bf,.08);disk(HK.R-7,0x69db7c,.1);box(S,10,.4,214,0xf1c40f,cx,.13,cz);box(S,214,.4,10,0xf1c40f,cx,.13,cz);
+  const sign=(t,x,y,z,w,bg,fg)=>{const s=signMesh(t,w,1.8,bg,fg||'#ffffff');s.position.set(x,y,z);S.add(s);};
+  // 首相官邸（きん色）
+  const pz=cz-72;box(S,30,12,14,0xffd43b,cx,6.3,pz);for(let i=0;i<7;i++)box(S,1,12,1,0xffffff,cx-12+i*4,6.3,pz+7.6);box(S,34,1.2,17,0xf59f00,cx,12.9,pz);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(6,18,10,0,6.3,0,1.6),lm(0xffd43b));dome.position.set(cx,13.4,pz);S.add(dome);sign('💎 光ヶ島 首相官邸',cx,15,pz+9,17,'#5f3dc4');for(const x of[-10,0,10])addSolid(cx+x,pz,7);
+  // はんどうたい 工場（ほくせい）
+  for(let i=0;i<3;i++){const x=cx-72+i*4,z=cz-16-i*22;if(Math.hypot(x-cx,z-cz)>100)continue;box(S,34,9,14,0xf8f9fa,x,4.8,z);box(S,34.4,2,14.4,0x4dabf7,x,6,z);for(const a of[-10,0,10]){box(S,2.4,5,2.4,0xced4da,x+a,11.5,z);}addSolid(x-9,z,9);addSolid(x+9,z,9);}
+  sign('💾 はんどうたい こうじょう',cx-62,16,cz-9,18,'#1864ab');
+  // レアアース こうざん（ほくとう）
+  const mx=cx+62,mz=cz-45;const pit=new THREE.Mesh(new THREE.CylinderGeometry(24,24,.5,30),lm(0x8d6e63));pit.position.set(mx,.2,mz);S.add(pit);const pit2=new THREE.Mesh(new THREE.CylinderGeometry(13,13,.5,24),lm(0x5d4037));pit2.position.set(mx,.35,mz);S.add(pit2);
+  [0x845ef7,0x22b8cf,0xf06595,0xfcc419,0x51cf66].forEach((c,i)=>{const a=i*1.26,x=mx+Math.cos(a)*17,z=mz+Math.sin(a)*17;const m=new THREE.Mesh(new THREE.ConeGeometry(4,5,6),lm(c));m.position.set(x,2.8,z);S.add(m);addSolid(x,z,3);});
+  sign('💎 レアアース こうざん',mx,9,mz+22,17,'#862e9c');
+  // おみせ
+  [['bank','ひかり ぎんこう','🏦',-84],['cafe','カフェ ひかり','☕',-62],['clothes','ブティック','👗',-40],['flower','はなや','💐',-18],['dept','ゴールド デパート','🏬',22],['conbini','コンビニ ひかり','🏪',48],['bread','パンや','🥐',72]].forEach((a,i)=>{const x=cx+a[3],z=cz+19,h=a[0]==='dept'?10:5.5;box(S,15,h,10,[0xfff9db,0xf3f0ff,0xe6fcf5][i%3],x,h/2+.3,z);box(S,16,.4,3,0xf59f00,x,3.5,z+6);box(S,2.2,2.8,.2,0x5c3d2e,x,1.7,z+5.1);
+    sign(a[2]+' '+a[1],x,h+1.3,z+5.1,13,'#5f3dc4');addSolid(x-4,z,4.5);addSolid(x+4,z,4.5);HIK.doors.push({x,z:z+7.5,k:a[0],n:a[1],e:a[2]});});
+  // ごうてい（プールつき）
+  const rr=seeded(999);
+  for(let i=0;i<5;i++)for(let j=0;j<2;j++)for(const side of[-1,1]){const x=cx+side*(16+i*18),z=cz+46+j*24;if(Math.hypot(x-cx,z-cz)>100)continue;box(S,10,5,8,0xffffff,x,2.8,z);const r=new THREE.Mesh(new THREE.ConeGeometry(8,3.4,4),lm([0xf59f00,0x7048e8,0x1098ad][(i+j)%3]));r.position.set(x,7,z);r.rotation.y=Math.PI/4;S.add(r);box(S,8,.3,4,0x3bc9db,x,.4,z+8);addSolid(x,z,5);}
+  for(let i=0;i<60;i++){const a=i/60*6.283,r=104+rr()*8,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(z>cz+75&&Math.abs(x-cx)<40)continue;box(S,.6,3,.6,0x8a5a3b,x,1.8,z);const t=new THREE.Mesh(new THREE.SphereGeometry(1.8,7,6),lm(0x2b8a3e));t.position.set(x,4,z);S.add(t);addSolid(x,z,1);}
+  // みなと（みなみにし）
+  box(S,34,.5,20,0xadb5bd,cx-22,.25,cz+100);box(S,11,5,6,0xd0ebff,cx-30,3,cz+100);sign('🚢 ひかり港',cx-30,6.5,cz+103.3,9,'#1864ab');addSolid(cx-30,cz+99,5);
+  HIK.doors.push({x:cx-18,z:cz+103,k:'port',n:'ひかり港 ぼうえき',e:'🚢'},{x:cx+6,z:cz+103,k:'ferry',n:'ふねで きんこんかん島へ',e:'⛴️'});
+  sign('💎 ようこそ 光ヶ島へ',cx,9,cz+88,19,'#e67700');for(const x of[-9.5,9.5])box(S,.8,9,.8,0xffd43b,cx+x,4.5,cz+88);
+  mergeStatic(S);g.add(S);
+  const p=mkPerson();p.scale.setScalar(1.4);p.position.set(cx,.35,pz+13);g.add(p);const ps=signMesh('💎 ひかり首相',5,1,'#5f3dc4','#ffffff');ps.position.set(cx,4,pz+13);g.add(ps);HIK.pm={x:cx,z:pz+13};
+  for(let i=0;i<22;i++){const m=mkPerson();g.add(m);HIK.walk.push({g:m,ax:i%2,s:rr()*180-90,v:(rr()<.5?-1:1)*(1+rr()),off:(rr()<.5?-1:1)*6,x:0,z:0,ph:0});}
+  for(let i=0;i<8;i++){const c=makeCar(i%3,i,i===0);g.add(c);HIK.cars.push({g:c,a:i/8*6.283,v:9});}
+  // 丸山島の 船（ねらって いる）と、光ヶ島の 船
+  const ship=(c,x,z,ry)=>{const s=mk('ship',c);s.position.set(x,-.3,z);s.rotation.y=ry;g.add(s);return s;};
+  for(let i=0;i<3;i++){ship(true,cx+150,cz-50+i*45,0);ship(false,cx+134,cz-50+i*45,0).traverse(o=>{if(o.isMesh&&o.position.y<1)o.material=lm(0xf59f00);});}
+  const sh=HIK.ship=new THREE.Group();box(sh,7,3,20,0x5f3dc4,0,.8,0);box(sh,5,4,4,0xffffff,0,4.2,-7);[0x845ef7,0x22b8cf,0xfcc419].forEach((c,i)=>box(sh,4,2.4,3.4,c,0,3.4,-2+i*4));const ss=signMesh('💎 レアアース・はんどうたい',11,1.4,'#5f3dc4','#ffffff');ss.position.set(0,8,0);sh.add(ss);g.add(sh);
+  // 戦争の時の 応援部隊（きんこんかん基地の ひがし）
+  const W=HIK.war=new THREE.Group();for(let i=0;i<5;i++){const j=mk('jet',false);j.traverse(o=>{if(o.isMesh)o.material=lm(0xffd43b);});j.position.set(-40+i*20,22,BASE.z+10);j.rotation.y=Math.PI;W.add(j);}
+  const ws=signMesh('💎 光ヶ島 おうえんぶたい',16,2,'#e67700','#ffffff');ws.position.set(0,28,BASE.z+10);W.add(ws);W.visible=false;g.add(W);
+  g.visible=false;scene.add(g);}
+{const h=build;build=function(){h();if(!HIK.g&&G.base)buildHikari();};}
+function stepHikari(dt){if(!HIK.g)return;const show=P.z<-3500||(VEH&&VEH.z<-3400);HIK.g.visible=!!show;if(!show)return;const T=performance.now()/1000;
+  for(const o of HIK.walk){o.s+=o.v*dt;o.ph+=dt*6;if(Math.abs(o.s)>95){o.v*=-1;o.s=Math.sign(o.s)*95;}let h;if(o.ax===0){o.x=HK.x+o.off;o.z=HK.z+o.s;h=o.v>0?0:Math.PI;}else{o.x=HK.x+o.s;o.z=HK.z+o.off;h=o.v>0?Math.PI/2:-Math.PI/2;}
+    o.g.position.set(o.x,.35,o.z);o.g.rotation.y=h;const u=o.g.userData;if(u.legs){u.legs[0].rotation.x=Math.sin(o.ph)*.5;u.legs[1].rotation.x=-Math.sin(o.ph)*.5;}}
+  for(const c of HIK.cars){c.a+=c.v*dt/92;c.g.position.set(HK.x+Math.cos(c.a)*92,.37,HK.z+Math.sin(c.a)*92);c.g.rotation.y=Math.atan2(-Math.sin(c.a),Math.cos(c.a));}
+  const A=[HK.x-40,HK.z+135],B=[200,BASE.z-30],k=(T/45)%1;HIK.ship.position.set(A[0]+(B[0]-A[0])*k,0,A[1]+(B[1]-A[1])*k);HIK.ship.rotation.y=Math.atan2(B[0]-A[0],B[1]-A[1]);
+  HIK.war.visible=warNow();}
+{let last=performance.now();const h=stepHawaii;stepHawaii=function(dt,t){h(dt,t);const n=performance.now(),d=Math.min(.1,(n-last)/1000);last=n;stepHikari(d);};}
+// 丸山島が 光ヶ島を 攻撃している（沖の しぶきと 爆発）
+setInterval(()=>{if(!me||document.hidden||!HIK.g||!HIK.g.visible||!inHikari(P.x,P.z)||SN.on)return;wpExpl(new THREE.Vector3(HK.x+128+Math.random()*30,3+Math.random()*8,HK.z-70+Math.random()*140));setTimeout(()=>{const e=SN.ex.pop();if(e)scene.remove(e.m);},600);},3500);
+// 戦争の時は 大統領に 応援金（5分ごと、はじまって すぐも）
+const AID=1000000;
+setInterval(()=>{if(!me||document.hidden||!G.st||!G.st.president||!G.st.war)return;const now=Date.now();if(now-(+SAVE.aidAt||0)<300000)return;SAVE.aidAt=now;save();srv('kk_gov_tax',{p_amount:AID});toast(`💎 光ヶ島から 応援金 ${yen(AID)}コイン`);},10000);
+// ---- 行き来・お店・ぼうえき ----
+function goHikari(){if(DRIVE||RIDE||INDOOR||BLOCK||SN.on){toast('くるまや のりものから おりてね');return;}$('#panel').classList.remove('show');build();arrive(HK.x,HK.z+96,Math.PI);stepHikari(0);sfx.big();bigCard('💎','光ヶ島に ついた！','世界一 ゆたかな 島。きんこんかん島の 友だちだよ');}
+{const t=tunnelGo;tunnelGo=function(d){if(d==='hikari')return goHikari();return t(d);};}
+{const t=taxiDests;taxiDests=function(){if(inHikari(P.x,P.z)){const L=HIK.doors.filter(d=>d.k!=='ferry').map(d=>({n:d.e+' '+d.n,x:d.x,z:d.z+1,f:120}));L.push({n:'💎 首相官邸',x:HK.x,z:HK.z-52,f:120},{n:'⛴️ きんこんかん島（ふね）',tun:'maruback',f:500});return L;}
+  const L=t();if(!inTokyo(P.x,P.z)&&!inOsaka(P.x,P.z)&&!inHawaii(P.x,P.z))L.push({n:'💎 光ヶ島（ふね）',tun:'hikari',f:500});return L;};}
+{const c=callTaxi;callTaxi=function(){if(!inHikari(P.x,P.z))return c();if(DRIVE||RIDE){toast('いまは よべないよ');return;}closePhone();openTaxi(null);};}
+function hikariTrade(){SAVE.cargo=SAVE.cargo||{};const tot=Object.values(SAVE.cargo).reduce((a,b)=>a+b,0),gs=GOODS.filter(g=>g.k==='rare'||g.k==='chip'),pr=g=>Math.round(goodP(g,Date.now()/600000)*.85);
+  const rows=gs.map(g=>`<div style="text-align:left;background:#f8f9fa;border-radius:12px;padding:6px 10px;margin:5px 0"><b>${g.e} ${g.n}</b>　光ヶ島 ${yen(pr(g))}<br><small>きんこんかん島の そうば ${yen(goodP(g,Date.now()/600000))} ／ もってる ${SAVE.cargo[g.k]||0}こ</small><div style="display:flex;gap:4px;margin-top:4px"><button class="btn" data-hb="${g.k}" style="flex:1;padding:6px;font-size:13px">5こ かう</button><button class="btn" data-hs="${g.k}" style="flex:1;padding:6px;font-size:13px">ぜんぶ うる</button></div></div>`).join('');
+  shopPanel('🚢 ひかり港 ぼうえき',`<p class="sm">🪙 ${yen(SAVE.coins)}　にもつ ${tot}／40こ<br>きんこんかん島の 港で うると もうかるよ</p>${rows}`);
+  $('#panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.hb||b.dataset.hs;if(!k)return;const g=GOODS.find(x=>x.k===k),p=pr(g);
+    if(b.dataset.hb){if(tot+5>40){toast('にもつは 40こまで');return;}if(!pay(Math.ceil(p*1.03)*5))return;SAVE.cargo[k]=(SAVE.cargo[k]||0)+5;save();sfx.coin();}
+    else{const n=SAVE.cargo[k]||0;if(!n){toast('もってないよ');return;}SAVE.coins+=Math.floor(p*.97)*n;SAVE.cargo[k]=0;save();updateHud();sfx.coin();}
+    hikariTrade();};}
+function hikariRun(d){if(d.k==='ferry')return leaveMaru();if(d.k==='port')return hikariTrade();if(d.k==='dept')return deptMenu();return townShopRun(d);}
+function hikariAction(){if(DRIVE||RIDE||(MYCAR&&Math.hypot(P.x-MYCAR.x,P.z-MYCAR.z)<3.2))return townAction();
+  for(const d of HIK.doors)if(Math.hypot(P.x-d.x,P.z-d.z)<3.5)return{label:d.e+' '+d.n,run:()=>hikariRun(d)};
+  if(HIK.pm&&Math.hypot(P.x-HIK.pm.x,P.z-HIK.pm.z)<4)return{label:'ひかり首相と はなす 💬',run:()=>toast('💎 ひかり首相：丸山島の 領地には ならない。きんこんかん島を 全力で 応援します！')};
+  for(const o of HIK.walk)if(Math.hypot(P.x-o.x,P.z-o.z)<2.2)return{label:'はなす 💬',run:()=>toast('👤 '+pick(HWORDS))};
+  return{label:'💎 光ヶ島 メニュー',run:()=>{shopPanel('💎 光ヶ島','<div class="shop"><button data-hm="taxi">🚕 タクシー<small>80コイン</small></button><button data-hm="car">🚗 じぶんの くるま・バイクを よぶ</button><button data-hm="trade">🚢 ぼうえき</button><button data-hm="gov">🪖 せいふ・ぐんじ</button><button data-hm="home">⛴️ きんこんかん島へ かえる</button></div>');
+    $('#panel').onclick=e=>{const b=e.target.closest('[data-hm]');if(!b)return;const k=b.dataset.hm;$('#panel').classList.remove('show');if(k==='taxi')openTaxi(null);else if(k==='car'){if(!carSel()){toast('くるまや バイクを もっていないよ');return;}spawnCar(true);toast('🚗 くるまが きたよ');}else if(k==='trade')hikariTrade();else if(k==='gov')menu();else leaveMaru();};}};}
+{const v=v3Action;v3Action=function(){return inHikari(P.x,P.z)?hikariAction():v();};}
+{const h=whereNow;whereNow=function(){return inHikari(P.x,P.z)?'光ヶ島':h();};}
+JN.Z.push({n:'ひかりがしま',x:HK.x,z:HK.z,c:'#ffd43b',t:'光'});
+{const h=snEnd;snEnd=function(done){const at=SN.on&&SN.mode==='jet'&&VEH&&inHikari(VEH.x,VEH.z);const r=h(done);if(at){build();arrive(HK.x,HK.z+96,Math.PI);toast('✈️ 光ヶ島に 着陸した');}return r;};}
+// ちず
+{const h=milPaint;milPaint=function(c,X,Z,s){h(c,X,Z,s);const rc=(x,z,w,d,col)=>{c.fillStyle=col;c.fillRect(X(x-w/2),Z(z-d/2),w*s,d*s);},ci=(x,z,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(X(x),Z(z),r*s,0,7);c.fill();},x=HK.x,z=HK.z;
+  ci(x,z,HK.R,'#fff3bf');ci(x,z,HK.R-7,'#69db7c');rc(x,z,10,214,'#f1c40f');rc(x,z,214,10,'#f1c40f');rc(x,z-72,30,14,'#ffd43b');for(let i=0;i<3;i++)rc(x-72+i*4,z-16-i*22,34,14,'#f8f9fa');ci(x+62,z-45,24,'#8d6e63');for(const a of[-84,-62,-40,-18,22,48,72])rc(x+a,z+19,15,10,'#9775fa');rc(x-22,z+100,34,20,'#adb5bd');};}
+{const h=milPlaces;milPlaces=function(){const x=HK.x,z=HK.z;return h().concat([['💎 光ヶ島 首相官邸',x,z-62],['💾 はんどうたい工場',x-66,z-38],['⛏️ レアアース鉱山',x+62,z-45],['🏘️ ごうてい',x+40,z+58]].map(a=>({n:a[0],x:a[1],z:a[2]})),HIK.doors.map(d=>({n:d.e+' '+d.n,x:d.x,z:d.z})));};}
+{const h=milBigMap;milBigMap=function(){h();if(inHikari(BM.cx,BM.cz))$('#bmwhere').textContent='🗺️ 光ヶ島';};}
 
 }
 
