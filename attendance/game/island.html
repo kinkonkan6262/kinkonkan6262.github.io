@@ -4502,8 +4502,8 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v46.0102-1250';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
-{const VER='v46.0102-1250';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
+{const v=document.createElement('div');v.textContent='v47.0102-1605';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const VER='v47.0102-1605';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -4650,6 +4650,7 @@ function stepVeh(dt,t){SN.t-=dt;SN.cd-=dt;if(SN.t<=0){snEnd(true);return;}
   for(let i=SN.fx.length-1;i>=0;i--){const f=SN.fx[i];f.l-=dt;f.m.position.addScaledVector(f.v,dt);if(f.l<=0){scene.remove(f.m);SN.fx.splice(i,1);}}
   $('#snt').textContent=`⏱ ${Math.ceil(SN.t)}`;$('#sns').textContent=`⭐ ${SN.score}`;$('#snk').textContent=SN.streak>1?`🔥 ${SN.streak}`:'';}
 {const _e1=snEnd;snEnd=function(done){if(!SN.on)return;if(SN.mode==='tank'||SN.mode==='jet'){try{scene.remove(VEH.g);}catch(e){}VEH=null;SN.mode='hunt';}$('#snui').classList.remove('veh');$('#snzoom').style.display='';SN.hold=0;_e1(done);};}
+{const st=document.createElement('style');st.textContent='body.jetfly #blastb,body.jetfly #blastm{display:none!important}';document.head.appendChild(st);setInterval(()=>document.body.classList.toggle('jetfly',!!(SN.on&&SN.mode==='jet')),300);}
 {const b=$('#snfire');b.addEventListener('pointerdown',()=>{SN.hold=1;});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{SN.hold=0;});}
 {const st=document.createElement('style');st.textContent='#snui.veh .scope,#snui.veh .dot{display:none}';document.head.appendChild(st);}
 function snMenu(){shopPanel('🔫 ぶき',`<div class="shop"><button data-sn="b">🎈 ふうせん うち<small>むりょう ／ 60びょう ／ ごほうび さいだい 300コイン</small></button><button data-sn="h">🎯 スナイパー<small>${SN_PRICE.toLocaleString()}コイン ／ 90びょう</small></button><button data-sn="m">🔫 マシンガン<small>${WPR.mg.toLocaleString()}コイン ／ 60びょう ／ ながおしで れんしゃ</small></button><button data-sn="t">🪖 せんしゃ<small>${WPR.tank.toLocaleString()}コイン ／ 90びょう ／ はしって ほうげき</small></button><button data-sn="j">✈️ せんとうき<small>${WPR.jet.toLocaleString()}コイン ／ 180びょう ／ そらから きかんじゅう ＋ 💣ばくだん（1かい 2,000コイン）＋ 🧭ナビ</small></button></div><p class="sm">まとは まちの ひと・けいかん（ほんものの プレイヤーは うてないよ）。あたると ぐるぐる ころぶだけ。うったあと けいさつが おいかけてくるから ばっきんに ちゅうい！</p>`);
@@ -5190,7 +5191,7 @@ const b=document.createElement('button');b.id='snbomb';b.textContent='💣';$('#
 const n=document.createElement('div');n.id='snbn';n.textContent='ばくだん 2,000コイン';$('#snui').appendChild(n);
 b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dropBomb();});
 document.addEventListener('keydown',e=>{if(SN.on&&SN.mode==='jet'&&e.code==='KeyB'){e.preventDefault();dropBomb();}});}
-function dropBomb(){if(!SN.on||SN.mode!=='jet'||!VEH||(SN.bcd||0)>0)return;if(!pay(BOMB_PRICE))return;SN.bcd=1.2;const J=VEH,sp=34*.3;
+function dropBomb(){if(!SN.on||SN.mode!=='jet'||!VEH||(SN.bcd||0)>0)return;if(!pay(BOMB_PRICE))return;SN.bcd=1.2;const J=VEH,sp=(typeof JB!=='undefined'&&JB.on)?JB.sp*1.8:34*2.6;
   const m=new THREE.Mesh(new THREE.SphereGeometry(.5,8,6),new THREE.MeshLambertMaterial({color:0x222222}));m.scale.set(1,1,1.8);m.position.set(J.x,J.y-1.2,J.z);scene.add(m);
   BOMBS.push({m,x:J.x,y:J.y-1.2,z:J.z,vx:Math.sin(J.h)*Math.cos(J.p)*sp,vz:Math.cos(J.h)*Math.cos(J.p)*sp,vy:Math.sin(J.p)*sp*.5});
   noiseHit(.1,300,.2);tone(700,200,.6,'sine',.06);snMsg('💣 とうか！',500);try{updateHud();}catch(e){}}
