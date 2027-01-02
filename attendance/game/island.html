@@ -4502,8 +4502,8 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v45.0102-1245';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
-{const VER='v45.0102-1245';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
+{const v=document.createElement('div');v.textContent='v46.0102-1250';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const VER='v46.0102-1250';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -7923,7 +7923,7 @@ function buildHQ(){if(HQ)return;
 // ---- サーバー ----
 async function poll(){const s=await srv('kk_gov_get',{p_owner:OWNER});if(!s||!s.us)return null;
   const first=G.wasWar===null;G.st=s;if(s.destroyed){ruin();return s;}
-  if(s.war&&G.wasWar!==true){bigCard('🚨','丸山島が 攻めてきた！','きんこんかん島の 原油が ねらいだ！ 右の 🪖 ボタンから 参加できるよ');try{speak('敵が攻めてきました');}catch(e){}}
+  if(s.war&&G.wasWar!==true){bigCard('🚨','敵が 襲って きた！','きんこんかん島の 原油が ねらいだ！ 右の 🪖 ボタンから 参加できるよ');try{speak('敵が攻めてきました');}catch(e){}}
   if(!s.war&&G.wasWar===true&&RES[s.result]){const r=RES[s.result];bigCard(r[0],r[1],r[2]);}
   G.wasWar=!!s.war;refresh();btn.textContent=s.war?'🚨':'🪖';btn.classList.toggle('war',!!s.war);
   if(s.me&&(+s.tax>0||+s.bill>0))await settle();
@@ -8314,7 +8314,7 @@ function siren(){if(SRN)return;try{const a=ac();a.resume&&a.resume();const t=a.c
   o.type='sawtooth';o.frequency.value=650;l.frequency.value=.25;lg.gain.value=230;l.connect(lg);lg.connect(o.frequency);
   g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.07,t+1);g.gain.setValueAtTime(.07,t+13);g.gain.linearRampToValueAtTime(.001,t+15);
   o.connect(g);g.connect(a.destination);o.start();l.start();o.stop(t+15);l.stop(t+15);const me0=SRN={o,l};o.onended=()=>{if(SRN===me0)sirenStop();};
-  const b=document.createElement('div');b.id='srnb';b.textContent='🚨 有事サイレン 🚨';b.style.cssText='position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:30;pointer-events:none;background:#e03131;color:#fff;border-radius:14px;padding:8px 16px;font:800 18px "M PLUS Rounded 1c",sans-serif;white-space:nowrap';document.body.appendChild(b);}catch(e){}}
+  const b=document.createElement('div');b.id='srnb';b.textContent='🚨 敵が襲って来た！ 🚨';b.style.cssText='position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:30;pointer-events:none;background:#e03131;color:#fff;border-radius:14px;padding:8px 16px;font:800 18px "M PLUS Rounded 1c",sans-serif;white-space:nowrap';document.body.appendChild(b);try{toast('📢 敵が襲って来た！ みんなで応援してください');speak('敵が襲って来た');}catch(e){}}catch(e){}}
 setInterval(()=>{if(!me||!G.st||!G.st.war||G.st.destroyed){srnAt=0;sirenStop();return;}if(!soundOn||document.hidden){sirenStop();return;}const now=Date.now();if(now-srnAt>=180000){srnAt=now;siren();}},1000);
 
 }
