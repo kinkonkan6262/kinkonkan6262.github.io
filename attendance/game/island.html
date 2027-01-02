@@ -4502,8 +4502,8 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v43.0102-1020';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
-{const VER='v43.0102-1020';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
+{const v=document.createElement('div');v.textContent='v44.0102-1045';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const VER='v44.0102-1045';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -7970,7 +7970,7 @@ async function menu(){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">�
   const b=(a,t,sm)=>`<button data-gv="${a}">${t}${sm?`<small>${sm}</small>`:''}</button>`;
   let h=`<p class="sm">👑 大統領：<b id="gvp"></b>${s.me?'（あなた）':''}<br>きんこんかん島・東京・大阪・ラスベガスを 治めています</p>`;
   h+=s.war?`<p class="sm">🚨 <b>戦争中</b><br>味方：${forces(s.us)}<br>　${armyText(s.us)}<br>丸山島(折田大統領)：${forces(s.them)}<br>　${armyText(s.them)}<br>戦費 ${yen(s.war_cost)}コイン</p>`:`<p class="sm">🕊️ 平和です<br>軍：${forces(s.us)}<br>${armyText(s.us)}<br>管制官・整備士・衛生兵 ほか</p>`;
-  if(s.destroyed===false)h+='<p class="sm">⚠️ 戦争は 30分まで。大統領が 負けたり 降伏すると、全部の島が 消えて 二度と直せません</p>';
+  if(s.destroyed===false)h+='<p class="sm">⚠️ 戦争は コンピュータが 戦います。残った戦力が 敵より 少ないと 負け（30分まで）。町の みんなで 応援しよう！ 負けや 降伏で 全部の島が 消えて 二度と直せません</p>';
   h+=`<p class="sm">${oilText(s.war)}<br>💎 光ヶ島：レアアース・半導体を きんこんかん島へ 輸出中${s.war?'。応援金 '+yen(AID)+'コイン（5分ごと）':''}</p>`;
   h+='<div class="shop">'+b('mapb','🗺️ ぐんじきちの ちず')+b('mapm','🗺️ 丸山島の ちず')+b('maph','🗺️ 光ヶ島の ちず')+b('hikari','💎 光ヶ島へ いく','ゆたかな 友だちの 島');
   h+=SAVE.fighter?b('myjet','✈️ じぶんの せんとうきで とぶ','偵察と 攻撃（10分）'):b('buyjet','✈️ じぶんの せんとうきを かう',yen(MYJET)+'コイン（ずっと じぶんの もの）');
