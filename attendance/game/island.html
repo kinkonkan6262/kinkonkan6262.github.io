@@ -4502,8 +4502,8 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v47.0102-1605';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
-{const VER='v47.0102-1605';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
+{const v=document.createElement('div');v.textContent='v48.0102-1650';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const VER='v48.0102-1650';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -8029,8 +8029,6 @@ function myJet(){if(!SAVE.fighter){toast('せんとうきを もっていない�
   if(G.recon){G.recon=0;refresh();}
   if(mr){build();arrive(0,MZ+176,Math.PI);toast('✈️ 丸山島に 着陸した');}else if(at){build();P.x=0;P.z=BASE.z+62;P.r=Math.PI;if(meObj)meObj.position.set(P.x,.3,P.z);if(water)water.position.set(0,water.position.y,BASE.z);camera.position.set(P.x,14,P.z+16);toast('🪖 ぐんじきちに 着陸した');}
   return r;};}
-// 戦争中の 敵の国での ばくだんは 軍もち
-{const h=dropBomb;dropBomb=function(){const free=G.st&&G.st.war&&VEH&&VEH.z<-3300&&!((SN.bcd||0)>0);if(free)SAVE.coins+=BOMB_PRICE;h();if(free){save();updateHud();}};}
 // ===================== 丸山島(まるやまとう)：折田大統領の 国 =====================
 const MR=190,MZ=BASE.z-330,MARU={g:null,walk:[],cars:[],doors:[],pres:null};
 const inMaru=(x,z)=>inBase(x,z)&&Math.hypot(x,z-MZ)<MR+4;
@@ -8318,6 +8316,22 @@ function siren(){if(SRN)return;try{const a=ac();a.resume&&a.resume();const t=a.c
   const b=document.createElement('div');b.id='srnb';b.textContent='🚨 敵が襲って来た！ 🚨';b.style.cssText='position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:30;pointer-events:none;background:#e03131;color:#fff;border-radius:14px;padding:8px 16px;font:800 18px "M PLUS Rounded 1c",sans-serif;white-space:nowrap';document.body.appendChild(b);try{toast('📢 敵が襲って来た！ みんなで応援してください');speak('敵が襲って来た');}catch(e){}}catch(e){}}
 setInterval(()=>{if(!me||!G.st||!G.st.war||G.st.destroyed){srnAt=0;sirenStop();return;}if(!soundOn||document.hidden){sirenStop();return;}const now=Date.now();if(now-srnAt>=180000){srnAt=now;siren();}},1000);
 
+// ===== 戦闘機の経費・爆弾代・相手の復旧費は 大統領が 支払う =====
+{const mil=()=>!!(SN.on&&SN.mode==='jet'&&VEH&&VEH.z<-3300);
+ const pres=()=>!!(G.st&&G.st.president&&!G.st.destroyed);
+ const bill=async k=>{const r=await srv('kk_gov_expense',{p_kind:k});return !!(r&&r.ok);};
+ // 爆弾: 大統領もち。請求できない時は いままで通り（戦争中は軍もち・平和な時は自分）
+ {const h=dropBomb;dropBomb=function(){if(!mil()||(SN.bcd||0)>0||!(pres()||warNow()))return h();
+   const n=BOMBS.length,war=warNow();SAVE.coins+=BOMB_PRICE;h();
+   if(BOMBS.length===n){SAVE.coins-=BOMB_PRICE;}
+   else if(pres())bill('bomb').then(ok=>{if(!ok&&!war){SAVE.coins=Math.max(0,SAVE.coins-BOMB_PRICE);save();updateHud();}});
+   save();updateHud();};}
+ // 出撃費: 基地や丸山島の 空を 飛んだら 1回
+ {const h=stepVeh;stepVeh=function(dt,t){const r=h(dt,t);if(mil()&&!VEH.billed&&pres()){VEH.billed=1;bill('sortie').then(ok=>{if(ok)toast('🏛️ 出撃費は 大統領が はらいます');});}return r;};}
+ // 復旧費: 丸山島の 建物を こわしたら
+ {const h=bombBoom;bombBoom=function(b){const n=BZ.rest.filter(r=>r.idx||r.g).length;h(b);
+   if(pres()&&Math.hypot(b.x,b.z-MZ)<MR&&BZ.rest.filter(r=>r.idx||r.g).length>n)bill('rebuild').then(ok=>{if(ok)toast('🏚️ 丸山島の 復旧費 50万コインは 大統領が はらいます');});};}
+}
 }
 
 
