@@ -4502,8 +4502,8 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v42.0102-1005';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
-{const VER='v42.0102-1005';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
+{const v=document.createElement('div');v.textContent='v43.0102-1020';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const VER='v43.0102-1020';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -7922,7 +7922,7 @@ function buildHQ(){if(HQ)return;
 
 // ---- サーバー ----
 async function poll(){const s=await srv('kk_gov_get',{p_owner:OWNER});if(!s||!s.us)return null;
-  const first=G.wasWar===null;G.st=s;
+  const first=G.wasWar===null;G.st=s;if(s.destroyed){ruin();return s;}
   if(s.war&&G.wasWar!==true){bigCard('🚨','丸山島が 攻めてきた！','きんこんかん島の 原油が ねらいだ！ 右の 🪖 ボタンから 参加できるよ');try{speak('敵が攻めてきました');}catch(e){}}
   if(!s.war&&G.wasWar===true&&RES[s.result]){const r=RES[s.result];bigCard(r[0],r[1],r[2]);}
   G.wasWar=!!s.war;refresh();btn.textContent=s.war?'🚨':'🪖';btn.classList.toggle('war',!!s.war);
@@ -7970,6 +7970,7 @@ async function menu(){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">�
   const b=(a,t,sm)=>`<button data-gv="${a}">${t}${sm?`<small>${sm}</small>`:''}</button>`;
   let h=`<p class="sm">👑 大統領：<b id="gvp"></b>${s.me?'（あなた）':''}<br>きんこんかん島・東京・大阪・ラスベガスを 治めています</p>`;
   h+=s.war?`<p class="sm">🚨 <b>戦争中</b><br>味方：${forces(s.us)}<br>　${armyText(s.us)}<br>丸山島(折田大統領)：${forces(s.them)}<br>　${armyText(s.them)}<br>戦費 ${yen(s.war_cost)}コイン</p>`:`<p class="sm">🕊️ 平和です<br>軍：${forces(s.us)}<br>${armyText(s.us)}<br>管制官・整備士・衛生兵 ほか</p>`;
+  if(s.destroyed===false)h+='<p class="sm">⚠️ 戦争は 30分まで。大統領が 負けたり 降伏すると、全部の島が 消えて 二度と直せません</p>';
   h+=`<p class="sm">${oilText(s.war)}<br>💎 光ヶ島：レアアース・半導体を きんこんかん島へ 輸出中${s.war?'。応援金 '+yen(AID)+'コイン（5分ごと）':''}</p>`;
   h+='<div class="shop">'+b('mapb','🗺️ ぐんじきちの ちず')+b('mapm','🗺️ 丸山島の ちず')+b('maph','🗺️ 光ヶ島の ちず')+b('hikari','💎 光ヶ島へ いく','ゆたかな 友だちの 島');
   h+=SAVE.fighter?b('myjet','✈️ じぶんの せんとうきで とぶ','偵察と 攻撃（10分）'):b('buyjet','✈️ じぶんの せんとうきを かう',yen(MYJET)+'コイン（ずっと じぶんの もの）');
@@ -7998,7 +7999,7 @@ async function menu(){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">�
       if(r&&r.ok){sfx.big();bigCard('👑','大統領に なりました！',SAVE.name+' 大統領');$('#panel').classList.remove('show');poll();}
       else{SAVE.coins+=PRICE;save();updateHud();toast('なれなかった。コインは 返したよ');menu();}}
     else if(a==='resign'){if(!confirm('大統領を やめますか？ 1億コインは もどりません'))return;await settle();const r=await srv('kk_gov_resign',{p_owner:OWNER});toast(r&&r.ok?'大統領を やめたよ':'いまは やめられないよ');menu();}
-    else{if(a==='surrender'&&!confirm('ほんとうに 降伏しますか？'))return;const r=await srv('kk_war_decide',{p_owner:OWNER,p_choice:a});
+    else{if(a==='surrender'&&!confirm(s.destroyed===false?'降伏すると、全部の島が 消えて 二度と直せません。\nほんとうに 降伏しますか？':'ほんとうに 降伏しますか？'))return;const r=await srv('kk_war_decide',{p_owner:OWNER,p_choice:a});
       if(r&&r.ok&&a==='missile'){build();tomaFly();}toast(r&&r.ok?(a==='missile'?'🚀 トマホーク発射！':'決定しました'):(r&&r.why==='empty'?'ミサイルが ないよ':'できなかった'));menu();}
   }finally{G.busy=false;}};}
 const css=document.createElement('style');css.textContent='#govb{position:absolute;right:10px;top:38%;z-index:6;width:52px;height:52px;border-radius:50%;background:#d3f9d8;border:3px solid #2b8a3e;font-size:24px;padding:0}#govb.war{background:#ffc9c9;border-color:#c92a2a}';document.head.appendChild(css);
@@ -8298,6 +8299,12 @@ JN.Z.push({n:'ひかりがしま',x:HK.x,z:HK.z,c:'#ffd43b',t:'光'});
   ci(x,z,HK.R,'#fff3bf');ci(x,z,HK.R-7,'#69db7c');rc(x,z,10,214,'#f1c40f');rc(x,z,214,10,'#f1c40f');rc(x,z-72,30,14,'#ffd43b');for(let i=0;i<3;i++)rc(x-72+i*4,z-16-i*22,34,14,'#f8f9fa');ci(x+62,z-45,24,'#8d6e63');for(const a of[-84,-62,-40,-18,22,48,72])rc(x+a,z+19,15,10,'#9775fa');rc(x-22,z+100,34,20,'#adb5bd');};}
 {const h=milPlaces;milPlaces=function(){const x=HK.x,z=HK.z;return h().concat([['💎 光ヶ島 首相官邸',x,z-62],['💾 はんどうたい工場',x-66,z-38],['⛏️ レアアース鉱山',x+62,z-45],['🏘️ ごうてい',x+40,z+58]].map(a=>({n:a[0],x:a[1],z:a[2]})),HIK.doors.map(d=>({n:d.e+' '+d.n,x:d.x,z:d.z})));};}
 {const h=milBigMap;milBigMap=function(){h();if(inHikari(BM.cx,BM.cz))$('#bmwhere').textContent='🗺️ 光ヶ島';};}
+
+// ===================== 島の消滅 =====================
+function ruin(){if($('#ruin'))return;const d=document.createElement('div');d.id='ruin';
+  d.style.cssText='position:fixed;inset:0;z-index:9999;background:radial-gradient(circle,#5c1f00,#000 75%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font:800 18px "M PLUS Rounded 1c",sans-serif';
+  d.innerHTML='<div style="font-size:72px">🌋</div><h2>すべての島が 消えました</h2><p>戦争に 負けて、きんこんかん島も 丸山島も 光ヶ島も<br>爆発して しまいました。<br>もう 直すことは できません。</p>';
+  document.body.appendChild(d);BLOCK=true;try{$('#panel').classList.remove('show');speak('すべての島が消えました');}catch(e){}}
 
 }
 
