@@ -4502,8 +4502,8 @@ function tokyoTownAction(){if(!inTokyo(P.x,P.z)||TKX.busy||DRIVE)return null;
 {const _va=v3Action;v3Action=function(){const a=tokyoTownAction();if(a)return a;return _va();};}
 
 // ===================== update19: とうきょうの がいとう・じゅうみん・バージョン ひょうじ =====================
-{const v=document.createElement('div');v.textContent='v39.0102-0900';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
-{const VER='v39.0102-0900';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
+{const v=document.createElement('div');v.textContent='v40.0102-0915';v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff;opacity:.55;z-index:9999;pointer-events:none;text-shadow:0 0 3px #000';document.body.appendChild(v);}
+{const VER='v40.0102-0915';const chk=()=>{if(document.hidden)return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(!/^v\d/.test(t)||t===VER)return;let done='';try{done=sessionStorage.getItem('kk_ver');if(done===t)return;sessionStorage.setItem('kk_ver',t);}catch(e){return;}location.replace('island.html?v='+encodeURIComponent(t));}).catch(()=>{});};chk();document.addEventListener('visibilitychange',chk);}
 function tokyoLampsAndPeople(G){
   const rr=seeded(1919);
   for(let z=-72;z<=72;z+=12){streetLamp(TK.x-8,TK.z+z,G);streetLamp(TK.x+8,TK.z+z,G);}
@@ -7969,13 +7969,13 @@ async function menu(){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">�
   if(!s){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">つながらないよ。通信を たしかめてね（はじめての時は SQL を入れてね）</p>');return;}
   const b=(a,t,sm)=>`<button data-gv="${a}">${t}${sm?`<small>${sm}</small>`:''}</button>`;
   let h=`<p class="sm">👑 大統領：<b id="gvp"></b>${s.me?'（あなた）':''}<br>きんこんかん島・東京・大阪・ラスベガスを 治めています</p>`;
-  h+=s.war?`<p class="sm">🚨 <b>戦争中</b><br>味方：${forces(s.us)}<br>丸山島(折田大統領)：${forces(s.them)}<br>戦費 ${yen(s.war_cost)}コイン</p>`:`<p class="sm">🕊️ 平和です<br>軍：${forces(s.us)}</p>`;
+  h+=s.war?`<p class="sm">🚨 <b>戦争中</b><br>味方：${forces(s.us)}<br>　${armyText(s.us)}<br>丸山島(折田大統領)：${forces(s.them)}<br>　${armyText(s.them)}<br>戦費 ${yen(s.war_cost)}コイン</p>`:`<p class="sm">🕊️ 平和です<br>軍：${forces(s.us)}<br>${armyText(s.us)}<br>管制官・整備士・衛生兵 ほか</p>`;
   h+='<div class="shop">';
   h+=SAVE.fighter?b('myjet','✈️ じぶんの せんとうきで とぶ','偵察と 攻撃（10分）'):b('buyjet','✈️ じぶんの せんとうきを かう',yen(MYJET)+'コイン（ずっと じぶんの もの）');
   if(!s.war)h+=inMaru(P.x,P.z)?b('maruback','⛴️ きんこんかん島へ かえる'):b('maru','⛴️ 丸山島へ いく','折田大統領の 国。ぼうえきも できる');
   if(inBase(P.x,P.z))h+=b('home','🏝️ もどる');else h+=b('base','🪖 ぐんじきちへ行く','町から はなれた きち');
-  if(s.war){h+=b('jet','✈️ せんとうきで参加','戦費は 大統領もち')+b('tank','🪖 せんしゃで参加','戦費は 大統領もち')+b('mg','🔫 マシンガンで参加','戦費は 大統領もち');
-    if(s.me)h+=b('missile','🚀 ミサイル5発 発射')+b('ceasefire','🤝 停戦する')+b('surrender','🏳️ 降伏する');}
+  if(s.war){h+=b('jet','✈️ せんとうきで参加','戦費は 大統領もち')+b('stealth','🦇 ステルス戦闘機で参加','戦費は 大統領もち')+b('tank','🪖 せんしゃで参加','戦費は 大統領もち')+b('mg','🔫 マシンガンで参加','戦費は 大統領もち');
+    if(s.me)h+=b('missile','🚀 トマホーク発射','ミサイル5発 つかう')+b('ceasefire','🤝 停戦する')+b('surrender','🏳️ 降伏する');}
   if(!s.president)h+=b('buy','👑 大統領になる',yen(PRICE)+'コイン。税金は 収入、戦費は 自分もち');
   if(s.me&&!s.war)h+=b('resign','🚪 大統領を やめる（交代）');
   shopPanel('🏛️ せいふ・ぐんじ',h+'</div>');$('#gvp').textContent=s.president||'まだ いません';
@@ -7986,6 +7986,7 @@ async function menu(){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">�
     else if(a==='myjet')myJet();
     else if(a==='buyjet'){if(!confirm(yen(MYJET)+'コインで せんとうきを かいますか？'))return;if(!pay(MYJET))return;SAVE.fighter=1;save();sfx.big();bigCard('✈️','せんとうきを てにいれた！','🪖ボタンから とべるよ');menu();}
     else if(a==='home')goHome();
+    else if(a==='stealth'){if(!inBase(P.x,P.z))goBase();if(inBase(P.x,P.z))await stealthSortie();}
     else if(a==='jet'||a==='tank'||a==='mg'){if(!inBase(P.x,P.z))goBase();if(inBase(P.x,P.z))await sortie(a);}
     else if(a==='buy'){if(!confirm(yen(PRICE)+'コインで 大統領に なりますか？\n戦争の お金は ぜんぶ 大統領が はらいます。'))return;if(!pay(PRICE))return;
       const r=await srv('kk_gov_buy',{p_owner:OWNER,p_name:SAVE.name});
@@ -7993,7 +7994,7 @@ async function menu(){shopPanel('🏛️ せいふ・ぐんじ','<p class="sm">�
       else{SAVE.coins+=PRICE;save();updateHud();toast('なれなかった。コインは 返したよ');menu();}}
     else if(a==='resign'){if(!confirm('大統領を やめますか？ 1億コインは もどりません'))return;await settle();const r=await srv('kk_gov_resign',{p_owner:OWNER});toast(r&&r.ok?'大統領を やめたよ':'いまは やめられないよ');menu();}
     else{if(a==='surrender'&&!confirm('ほんとうに 降伏しますか？'))return;const r=await srv('kk_war_decide',{p_owner:OWNER,p_choice:a});
-      toast(r&&r.ok?(a==='missile'?'🚀 ミサイル発射！':'決定しました'):(r&&r.why==='empty'?'ミサイルが ないよ':'できなかった'));menu();}
+      if(r&&r.ok&&a==='missile'){build();tomaFly();}toast(r&&r.ok?(a==='missile'?'🚀 トマホーク発射！':'決定しました'):(r&&r.why==='empty'?'ミサイルが ないよ':'できなかった'));menu();}
   }finally{G.busy=false;}};}
 const css=document.createElement('style');css.textContent='#govb{position:absolute;right:10px;top:38%;z-index:6;width:52px;height:52px;border-radius:50%;background:#d3f9d8;border:3px solid #2b8a3e;font-size:24px;padding:0}#govb.war{background:#ffc9c9;border-color:#c92a2a}';document.head.appendChild(css);
 const btn=document.createElement('button');btn.id='govb';btn.textContent='🪖';btn.title='政府と軍事基地';btn.onclick=()=>{if(!me||SN.on)return;menu();};$('#app').appendChild(btn);
@@ -8047,7 +8048,7 @@ function buildMaru(){if(MARU.g)return;const g=MARU.g=new THREE.Group(),S=new THR
   for(let i=0;i<5;i++)for(let j=0;j<4;j++){const x=-108+i*20,z=MZ-42-j*22;if(Math.hypot(x,z-MZ)>118||x>-28)continue;const h=14+rr()*34;box(S,11,h,11,[0x74c0fc,0xaab7c8,0x91a7ff,0xdee2e6][(i+j)%4],x,h/2,z);for(let y=4;y<h-2;y+=4)box(S,11.2,.5,11.2,0x495057,x,y,z);addSolid(x,z,7);}
   const house=(x,z,c)=>{box(S,7,4,6,0xfff4e6,x,2.3,z);const r=new THREE.Mesh(new THREE.ConeGeometry(5.6,3,4),lm(c));r.position.set(x,5.8,z);r.rotation.y=Math.PI/4;S.add(r);box(S,1.4,2.2,.2,0x5c3d2e,x,1.4,z+3.1);addSolid(x,z,4);};
   for(let i=0;i<6;i++)for(let j=0;j<5;j++){const x=30+i*15,z=MZ-44-j*16;if(Math.hypot(x,z-MZ)<118)house(x,z,[0xe03131,0x1c7ed6,0x2f9e44][(i+j)%3]);}
-  for(let i=0;i<7;i++)for(let j=0;j<4;j++){const z=MZ+30+j*18;for(const x of[-116+i*15,26+i*15])if(Math.hypot(x,z-MZ)<116)house(x,z,[0xf08c00,0x7048e8,0x1098ad][(i+j)%3]);}
+  for(let i=0;i<7;i++)for(let j=0;j<4;j++){const z=MZ+30+j*18;for(const x of[26+i*15])if(Math.hypot(x,z-MZ)<116)house(x,z,[0xf08c00,0x7048e8,0x1098ad][(i+j)%3]);}
   // こうえん・そとの き
   for(let i=0;i<90;i++){const a=i/90*6.283,r=158+rr()*18,x=Math.cos(a)*r,z=MZ+Math.sin(a)*r;if(z>MZ+135&&Math.abs(x)<60)continue;box(S,.7,2.4,.7,0x8a5a3b,x,1.5,z);const t=new THREE.Mesh(new THREE.SphereGeometry(2,7,6),lm(0x2f9e44));t.position.set(x,3.8,z);S.add(t);addSolid(x,z,1);}
   // みなと（みなみ）
@@ -8109,6 +8110,53 @@ function shopPanelMaru(){shopPanel('🏝️ 丸山島','<div class="shop"><butto
   c.save();c.beginPath();c.arc(W/2,H/2,W/2,0,7);c.clip();c.fillStyle='#4d9fd6';c.fillRect(0,0,W,H);c.fillStyle='#9aa88a';c.fillRect(X(-BW),Z(BASE.z-70),BW*2*s,145*s);
   c.fillStyle='#8fc66f';c.beginPath();c.arc(X(0),Z(MZ),MR*s,0,7);c.fill();c.strokeStyle='#495057';c.lineWidth=12*s;c.beginPath();c.moveTo(X(0),Z(MZ-170));c.lineTo(X(0),Z(MZ+170));c.moveTo(X(-170),Z(MZ));c.lineTo(X(170),Z(MZ));c.stroke();c.beginPath();c.arc(X(0),Z(MZ),130*s,0,7);c.stroke();
   c.textAlign='center';c.textBaseline='middle';c.font=`${Math.round(12*s)}px sans-serif`;for(const d of MARU.doors)c.fillText(d.e,X(d.x),Z(d.z));c.fillStyle='#ff4d4d';c.beginPath();c.arc(W/2,H/2,4*s,0,7);c.fill();c.restore();}catch(e){}};}
+
+// ===================== 追加部隊：トマホーク・ステルス戦闘機・兵士2万人・管制塔 =====================
+// 数は サーバーの ぶきの数から 計算（ミサイル→トマホーク、せんとうき→ステルス、全体の戦力→兵士）
+const ARMY={us:null,them:null};
+const pw=f=>+f.jet*3+ +f.tank*2+ +f.ship*5+ +f.sub*5+ +f.drone;
+const armyNum=f=>({toma:Math.ceil(+f.missile/10),stealth:Math.ceil(+f.jet/2),men:Math.round(200*pw(f)/pw(FULL))*100});
+const armyText=f=>{const n=armyNum(f);return `トマホーク ${n.toma}機 ／ ステルス戦闘機 ${n.stealth}機 ／ 兵士 ${yen(n.men)}人`;};
+function mkStealth(c){const g=new THREE.Group();const tri=(w,len,y,z)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(w,len,3),lm(c));m.rotation.x=Math.PI/2;m.scale.set(1,1,.16);m.position.set(0,y,z);g.add(m);return m;};
+  tri(4.2,6.5,0,-.4);tri(1.2,7,.25,.6);box(g,.6,.3,1.3,0x212529,0,.55,1.2);for(const s of[-1,1]){const f=box(g,.12,1.1,1.1,c,s*1,.8,-2);f.rotation.z=-s*.5;}return g;}
+function mkToma(c){const g=new THREE.Group();box(g,2.6,1.1,6,c,0,.9,0);box(g,2.6,1.4,1.8,c,0,1.7,2.4);for(const x of[-1.3,1.3])for(const z of[-2,0,2.2]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.4,8),lm(0x212529));w.rotation.z=Math.PI/2;w.position.set(x,.55,z);g.add(w);}
+  for(const x of[-.6,.6]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,4.6,8),lm(0xdee2e6));t.rotation.x=-1.05;t.position.set(x,2.5,-1);g.add(t);}return g;}
+function troops(g,cx,cz,cols,rows,dx,dz,color){const n=cols*rows,body=new THREE.InstancedMesh(new THREE.BoxGeometry(.8,1.3,.5),lm(color),n),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.38,6,5),lm(0x5c6b3a),n),m=new THREE.Matrix4();
+  for(let i=0;i<n;i++){const x=cx+(i%cols-(cols-1)/2)*dx,z=cz+(Math.floor(i/cols)-(rows-1)/2)*dz;m.setPosition(x,.95,z);body.setMatrixAt(i,m);m.setPosition(x,1.9,z);head.setMatrixAt(i,m);}
+  body.frustumCulled=head.frustumCulled=false;g.add(body,head);return c=>{body.count=head.count=Math.max(0,Math.min(n,c));};}
+function tower(g,x,z,roof,label){box(g,3,14,3,0xced4da,x,7,z);box(g,7,3,7,0x74c0fc,x,15.5,z);box(g,8,.6,8,roof,x,17.3,z);
+  const dish=new THREE.Group();const d=new THREE.Mesh(new THREE.SphereGeometry(2.2,10,6,0,6.3,0,1),lm(0xf8f9fa));d.rotation.x=-1.9;d.position.y=1.5;dish.add(d);box(dish,.3,1.6,.3,0x495057,0,.8,0);dish.position.set(x,17.6,z);g.add(dish);
+  const s=signMesh(label,11,1.6,'#343a40','#ffffff');s.position.set(x,11.5,z+2);g.add(s);return dish;}
+function staff(g,x,z,t){const p=mkPerson();p.position.set(x,.35,z);g.add(p);const s=signMesh(t,3.4,.8,'#1c3a7a','#ffffff');s.position.set(x,3,z);g.add(s);}
+function camp(g,enemy,o){const A={toma:[],stealth:[],dish:[]};
+  for(let i=0;i<5;i++){const t=mkToma(enemy?0x7a2f2f:0x4d6a30);t.position.set(o.tx+i*o.tdx,.3,o.tz);t.rotation.y=o.rot;g.add(t);A.toma.push(t);
+    const j=mkStealth(enemy?0x5c1f1f:0x2b2f38);j.position.set(o.sx+i*o.sdx,1.2,o.sz);j.rotation.y=o.rot;g.add(j);A.stealth.push(j);}
+  A.men=troops(g,o.mx,o.mz,o.cols,o.rows,o.mdx,o.mdz,enemy?0x8a2f2f:0x4d6a30);
+  A.dish.push(tower(g,o.cx,o.cz,enemy?0x8a2f2f:0x2b8a3e,'🗼 かんせいとう'));return A;}
+function armyBuild(){const B=BASE.z,g=G.base;
+  ARMY.us=camp(g,false,{tx:-114,tdx:9,tz:B+31,sx:54,sdx:10,sz:B+67,rot:Math.PI,mx:0,mz:B+8,cols:25,rows:8,mdx:3,mdz:1.9,cx:106,cz:B+26});
+  const s=signMesh('🪖 へいたい 2万人',12,1.8,'#2b8a3e','#ffffff');s.position.set(0,5,B-7);g.add(s);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(4,14,10),lm(0xf1f3f5));dome.position.set(108,5,B-2);g.add(dome);box(g,2,3,2,0x868e96,108,1.8,B-2);
+  for(const x of[-108,-90]){const h=new THREE.Mesh(new THREE.CylinderGeometry(7,7,14,14,1,false,0,Math.PI),lm(0x6c757d));h.rotation.z=Math.PI/2;h.rotation.y=Math.PI/2;h.position.set(x,.3,B-4);g.add(h);}
+  staff(g,97,B+33,'🎧 かんせいかん');staff(g,101,B+35,'📡 レーダー係');staff(g,50,B+73,'🔧 せいびし');staff(g,-70,B+19,'🩺 えいせいへい');staff(g,0,B+22,'⭐ しれいかん');
+  // 丸山島の ぐんじしせつ（なんせい）
+  const M=MARU.g;box(M,90,.1,58,0x9aa88a,-60,.37,MZ+45);
+  ARMY.them=camp(M,true,{tx:-94,tdx:9,tz:MZ+27,sx:-94,sdx:10,sz:MZ+42,rot:0,mx:-58,mz:MZ+62,cols:20,rows:10,mdx:2.2,mdz:1.6,cx:-24,cz:MZ+32});
+  const t=signMesh('🎖️ まるやま ぐんじきち',18,2,'#862e2e','#ffffff');t.position.set(-60,8,MZ+16);M.add(t);for(const x of[-68,-52])box(M,.5,7,.5,0x868e96,x,3.8,MZ+16);
+  staff(M,-24,MZ+42,'🎧 かんせいかん');addSolid(-24,MZ+32,3);
+  armyRefresh();}
+function armyRefresh(){if(!ARMY.us)return;const s=G.st,war=!!(s&&s.war);
+  for(const[A,f]of[[ARMY.us,s?s.us:FULL],[ARMY.them,war?s.them:FULL]]){const n=armyNum(f);A.toma.forEach((m,i)=>m.visible=i<n.toma);A.stealth.forEach((m,i)=>m.visible=i<n.stealth);A.men(n.men/100);}}
+{const h=build;build=function(){const had=!!G.base;h();if(!had)armyBuild();};}
+{const h=refresh;refresh=function(){h();armyRefresh();};}
+{const h=stepHawaii;stepHawaii=function(dt,t){h(dt,t);if(ARMY.us&&P.z<-3500)for(const d of[...ARMY.us.dish,...ARMY.them.dish])d.rotation.y+=.03;};}
+// ステルス戦闘機で 出撃
+async function stealthSortie(){await sortie('jet');if(!SN.on||SN.mode!=='jet'||!VEH)return;const g=mkStealth(0x2b2f38);g.rotation.order='YXZ';g.position.copy(VEH.g.position);scene.remove(VEH.g);scene.add(g);VEH.g=g;snMsg('🦇 ステルス戦闘機 発進！',1200);}
+// トマホークが とんでいく ようす
+function tomaFly(){if(!ARMY.us)return;for(let i=0;i<5;i++)setTimeout(()=>{const a=ARMY.us.toma[i].position.clone().add(new THREE.Vector3(0,3,0)),b=new THREE.Vector3(-90+i*18,1,MZ+45);
+  const m=new THREE.Group(),c=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,4,8),lm(0xf8f9fa));c.rotation.x=Math.PI/2;m.add(c);box(m,3,.15,.8,0xadb5bd,0,0,0);box(m,.9,.9,1,0xff922b,0,0,-2.4);scene.add(m);let k=0;
+  const at=k=>new THREE.Vector3().lerpVectors(a,b,k).add(new THREE.Vector3(0,Math.sin(k*Math.PI)*55,0));
+  const iv=setInterval(()=>{k+=.015;if(k>=1){clearInterval(iv);scene.remove(m);wpExpl(b.clone());setTimeout(()=>{const e=SN.ex.pop();if(e)scene.remove(e.m);},700);return;}m.position.copy(at(k));m.lookAt(at(Math.min(1,k+.02)));},40);},i*350);}
 
 }
 
